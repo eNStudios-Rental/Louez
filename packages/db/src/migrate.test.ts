@@ -79,9 +79,7 @@ function replayMigrationsSchema(
       }
 
       // Match direct or dynamic-SQL ALTER TABLE statements (e.g. 0031_whole_wraith.sql)
-      for (const alterMatch of stmt.matchAll(
-        /ALTER\s+TABLE\s+[`"]?(\w+)[`"]?\s+([^\n;']+)/gi,
-      )) {
+      for (const alterMatch of stmt.matchAll(/ALTER\s+TABLE\s+[`"]?(\w+)[`"]?\s+([^\n;']+)/gi)) {
         const tableName = alterMatch[1].toLowerCase();
         const action = alterMatch[2];
         const cols = migratedTables.get(tableName) ?? new Set<string>();
@@ -164,6 +162,21 @@ describe("database migrations & schema parity", () => {
         curr.when > prev.when,
         `Journal entry ${curr.tag} timestamp (${curr.when}) must be greater than ${prev.tag} (${prev.when})`,
       );
+    }
+  });
+
+  it("keeps constraint identifiers within MySQL's 64-character limit", () => {
+    const sqlFiles = fs.readdirSync(MIGRATIONS_FOLDER).filter((file) => file.endsWith(".sql"));
+
+    for (const file of sqlFiles) {
+      const sql = fs.readFileSync(path.join(MIGRATIONS_FOLDER, file), "utf8");
+      for (const match of sql.matchAll(/\bCONSTRAINT\s+`([^`]+)`/gi)) {
+        const name = match[1];
+        assert.ok(
+          name.length <= 64,
+          `${file} defines constraint "${name}" with ${name.length} characters`,
+        );
+      }
     }
   });
 
@@ -276,7 +289,9 @@ describe("shouldPreSkipPendingMigration", () => {
 
     assert.equal(
       shouldPreSkipPendingMigration(
-        ["ALTER TABLE `reservations` ADD CONSTRAINT `fk_test` FOREIGN KEY (`store_id`) REFERENCES `stores`(`id`);"],
+        [
+          "ALTER TABLE `reservations` ADD CONSTRAINT `fk_test` FOREIGN KEY (`store_id`) REFERENCES `stores`(`id`);",
+        ],
         existingTables,
         existingColumns,
       ).shouldSkip,

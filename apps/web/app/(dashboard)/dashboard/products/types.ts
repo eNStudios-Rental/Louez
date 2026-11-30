@@ -24,6 +24,10 @@ export const PRODUCT_STATUS_FILTERS = ["all", "active", "draft", "archived"] as 
 
 export type ProductStatusFilter = (typeof PRODUCT_STATUS_FILTERS)[number];
 
+export const PRODUCTS_TABS = ["products", "inventory-reports"] as const;
+
+export type ProductsTab = (typeof PRODUCTS_TABS)[number];
+
 /** A row of the products list, as returned by `dashboard.products.list`. */
 export interface ProductListItem {
   id: string;
