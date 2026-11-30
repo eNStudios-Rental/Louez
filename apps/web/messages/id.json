@@ -905,7 +905,8 @@
       "settings": "Pengaturan",
       "store": "Toko saya",
       "multiStore": "Multi-toko",
-      "aiCredits": "Kredit AI"
+      "aiCredits": "Kredit AI",
+      "inventoryAudits": "Audit inventaris"
     },
     "multiStore": {
       "title": "Multi-toko",
@@ -1190,7 +1191,16 @@
           "cancel": "Kembali",
           "confirmComplete": "Selesaikan inventaris",
           "completed": "Inventaris selesai.",
-          "completeError": "Inventaris ini tidak dapat diselesaikan."
+          "completeError": "Inventaris ini tidak dapat diselesaikan.",
+          "missing": "Tidak ada",
+          "photoAttachment": "Foto lampiran untuk catatan",
+          "addPhoto": "Tambah foto",
+          "uploadingPhoto": "Mengunggah?",
+          "photosLimit": "Anda dapat melampirkan hingga 5 foto per barang.",
+          "photoUploadError": "Tidak dapat mengunggah atau menyimpan foto.",
+          "photoDeleteError": "Foto telah dilepas, tetapi tidak dapat dihapus dari penyimpanan.",
+          "attachmentPhoto": "Foto bukti inventaris",
+          "removePhoto": "Hapus foto {number}"
         },
         "assignees": "Petugas",
         "scope": "Cakupan",
@@ -1216,8 +1226,22 @@
           "noCategories": "Tidak ada kategori.",
           "scopeRequired": "Pilih setidaknya satu barang atau kategori.",
           "cancel": "Batal",
-          "submit": "Jadwalkan inventaris"
-        }
+          "submit": "Jadwalkan inventaris",
+          "detailsTitle": "Detail inventaris",
+          "detailsDescription": "Tentukan tanggal dan pilih orang yang akan melakukan inventarisasi.",
+          "scopeTitle": "Barang yang diperiksa",
+          "scopeDescription": "Cari barang satu per satu atau tambahkan semua barang dari kategori.",
+          "membersError": "Tidak dapat memuat pengguna toko.",
+          "categoryProductsAdded": "{count} barang ditambahkan dari kategori.",
+          "categoryProductCount": "{count} barang",
+          "addCategory": "Tambah kategori",
+          "submitting": "Menjadwalkan?"
+        },
+        "heading": "Audit inventaris",
+        "scheduledDateLabel": "Dijadwalkan untuk",
+        "startedAt": "Dimulai",
+        "completedAt": "Selesai",
+        "description": "Jadwalkan dan tinjau audit inventaris barang."
       },
       "form": {
         "photos": "Foto",
@@ -6274,7 +6298,9 @@
       "settingsReviewBooster": "Tinjau penguat",
       "settingsTaxes": "Pajak",
       "productsEdit": "Sunting",
-      "reservationsEdit": "Sunting"
+      "reservationsEdit": "Sunting",
+      "inventoryAudits": "Audit inventaris",
+      "inventoryAuditsNew": "Audit inventaris baru"
     },
     "notificationsCenter": {
       "title": "Pemberitahuan",

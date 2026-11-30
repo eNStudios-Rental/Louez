@@ -905,7 +905,8 @@
       "analyticsSales": "Ventas",
       "analyticsTraffic": "Tráfico",
       "multiStore": "Multi-tienda",
-      "aiCredits": "Créditos IA"
+      "aiCredits": "Créditos IA",
+      "inventoryAudits": "Inventarios"
     },
     "multiStore": {
       "title": "Multi-tienda",
@@ -1190,7 +1191,16 @@
           "cancel": "Volver",
           "confirmComplete": "Finalizar inventario",
           "completed": "Inventario finalizado.",
-          "completeError": "No se pudo finalizar este inventario."
+          "completeError": "No se pudo finalizar este inventario.",
+          "missing": "Falta",
+          "photoAttachment": "Fotos adjuntas a la nota",
+          "addPhoto": "A?adir foto",
+          "uploadingPhoto": "Subiendo?",
+          "photosLimit": "Puedes adjuntar hasta 5 fotos por art?culo.",
+          "photoUploadError": "No se pudo subir o guardar la foto.",
+          "photoDeleteError": "La foto se desvincul?, pero no se pudo eliminar del almacenamiento.",
+          "attachmentPhoto": "Foto de evidencia del inventario",
+          "removePhoto": "Eliminar foto {number}"
         },
         "assignees": "Responsables",
         "scope": "Ámbito",
@@ -1216,8 +1226,22 @@
           "noCategories": "No hay categorías disponibles.",
           "scopeRequired": "Selecciona al menos un artículo o una categoría.",
           "cancel": "Cancelar",
-          "submit": "Programar inventario"
-        }
+          "submit": "Programar inventario",
+          "detailsTitle": "Detalles del inventario",
+          "detailsDescription": "Define la fecha y qui?n realizar? el inventario.",
+          "scopeTitle": "Art?culos que revisar",
+          "scopeDescription": "Busca art?culos individuales o a?ade todos los de una categor?a.",
+          "membersError": "No se pudieron cargar los usuarios de la tienda.",
+          "categoryProductsAdded": "Se a?adieron {count} art?culo(s) de la categor?a.",
+          "categoryProductCount": "{count} art?culo(s)",
+          "addCategory": "A?adir categor?a",
+          "submitting": "Programando?"
+        },
+        "heading": "Inventarios",
+        "scheduledDateLabel": "Programado para",
+        "startedAt": "Iniciado",
+        "completedAt": "Finalizado",
+        "description": "Programa y consulta los inventarios de tus art?culos."
       },
       "form": {
         "photos": "Fotos",
@@ -6274,7 +6298,9 @@
       "settingsReviewBooster": "Impulso de reseñas",
       "settingsTaxes": "Impuestos",
       "productsEdit": "Editar",
-      "reservationsEdit": "Editar"
+      "reservationsEdit": "Editar",
+      "inventoryAudits": "Inventarios",
+      "inventoryAuditsNew": "Nuevo inventario"
     },
     "notificationsCenter": {
       "title": "Notificaciones",

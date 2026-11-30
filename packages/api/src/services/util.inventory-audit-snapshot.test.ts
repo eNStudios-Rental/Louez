@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   buildInventoryAuditRecordSeeds,
+  canUpdateInventoryAuditRecord,
   mergeInventoryAuditProducts,
 } from "./util.inventory-audit-snapshot";
 
@@ -73,4 +74,13 @@ test("category selection does not duplicate individually selected products", () 
     { id: "product-2" },
     { id: "product-3" },
   ]);
+});
+
+test("checked records can only be changed by explicitly undoing confirmation", () => {
+  const checkedAt = new Date();
+
+  assert.equal(canUpdateInventoryAuditRecord(checkedAt, true, false), false);
+  assert.equal(canUpdateInventoryAuditRecord(checkedAt, false, true), false);
+  assert.equal(canUpdateInventoryAuditRecord(checkedAt, false, false), true);
+  assert.equal(canUpdateInventoryAuditRecord(null, true, false), true);
 });

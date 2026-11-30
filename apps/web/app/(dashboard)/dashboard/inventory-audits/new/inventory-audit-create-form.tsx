@@ -1,24 +1,25 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+
 import { useState } from "react";
 
 import { revalidateLogic } from "@tanstack/react-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, LoaderCircle, Search, X } from "lucide-react";
+import { ArrowLeft, Check, LoaderCircle, Search, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { z } from "zod";
 
 import {
   Badge,
   Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
   Checkbox,
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogPanel,
-  DialogPopup,
-  DialogTitle,
   Input,
   Label,
   Skeleton,
@@ -27,16 +28,15 @@ import {
 import { cn } from "@louez/utils";
 
 import { RootError } from "@/components/form/root-error";
-import { useDebounce } from "@/hooks/use-debounce";
 import { useAppForm } from "@/hooks/form/form";
+import { useDebounce } from "@/hooks/use-debounce";
 import { categoriesQueries } from "@/lib/queries/categories.queries";
 import { inventoryAuditsQueries } from "@/lib/queries/inventory-audits.queries";
 import { orpc } from "@/lib/orpc/react";
 
-interface InventoryAuditAssignee {
+interface SelectedProduct {
   id: string;
-  name: string | null;
-  email: string;
+  name: string;
 }
 
 interface InventoryAuditFormValues {
@@ -47,11 +47,6 @@ interface InventoryAuditFormValues {
   categoryIds: string[];
 }
 
-interface InventoryAuditCreateDialogProps {
-  members: InventoryAuditAssignee[];
-  onOpenChange: (open: boolean) => void;
-}
-
 function getLocalDateInputValue() {
   const today = new Date();
   const year = today.getFullYear();
@@ -60,34 +55,19 @@ function getLocalDateInputValue() {
   return `${year}-${month}-${day}`;
 }
 
-export const InventoryAuditCreateDialog = ({
-  members,
-  onOpenChange,
-}: InventoryAuditCreateDialogProps) => {
+export const InventoryAuditCreateForm = () => {
   const t = useTranslations("dashboard.products.inventoryReports");
   const tErrors = useTranslations("errors");
+  const router = useRouter();
   const queryClient = useQueryClient();
   const [productSearch, setProductSearch] = useState("");
-  const [selectedProducts, setSelectedProducts] = useState<Array<{ id: string; name: string }>>([]);
+  const [selectedProducts, setSelectedProducts] = useState<SelectedProduct[]>([]);
   const debouncedProductSearch = useDebounce(productSearch.trim(), 250);
+  const membersQuery = useQuery(inventoryAuditsQueries.members());
   const categoriesQuery = useQuery(categoriesQueries.list());
   const productsQuery = useQuery({
     ...inventoryAuditsQueries.searchProducts(debouncedProductSearch),
     enabled: debouncedProductSearch.length > 0,
-  });
-
-  const createMutation = useMutation({
-    ...inventoryAuditsQueries.create(),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({
-        queryKey: orpc.dashboard.inventoryAudits.list.key(),
-      });
-      toastManager.add({ title: t("created"), type: "success" });
-      onOpenChange(false);
-    },
-    onError: () => {
-      toastManager.add({ title: tErrors("generic"), type: "error" });
-    },
   });
 
   const defaultValues: InventoryAuditFormValues = {
@@ -98,18 +78,27 @@ export const InventoryAuditCreateDialog = ({
     categoryIds: [],
   };
 
-  const formSchema = z
-    .object({
-      title: z.string().max(255),
-      scheduledDate: z.string().min(1, t("dateRequired")),
-      assigneeIds: z.array(z.string()).min(1, t("assigneesRequired")),
-      productIds: z.array(z.string()),
-      categoryIds: z.array(z.string()),
-    })
-    .refine((value) => value.productIds.length > 0 || value.categoryIds.length > 0, {
-      message: t("scopeRequired"),
-      path: ["productIds"],
-    });
+  const formSchema = z.object({
+    title: z.string().max(255),
+    scheduledDate: z.string().min(1, t("form.dateRequired")),
+    assigneeIds: z.array(z.string()).min(1, t("form.assigneesRequired")),
+    productIds: z.array(z.string()).min(1, t("form.scopeRequired")),
+    categoryIds: z.array(z.string()),
+  });
+
+  const createMutation = useMutation({
+    ...inventoryAuditsQueries.create(),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: orpc.dashboard.inventoryAudits.list.key(),
+      });
+      toastManager.add({ title: t("created"), type: "success" });
+      router.push("/dashboard/inventory-audits");
+    },
+    onError: () => {
+      toastManager.add({ title: tErrors("generic"), type: "error" });
+    },
+  });
 
   const form = useAppForm({
     defaultValues,
@@ -125,6 +114,35 @@ export const InventoryAuditCreateDialog = ({
     },
   });
 
+  const categoryProductsMutation = useMutation({
+    mutationFn: (categoryId: string) =>
+      queryClient.fetchQuery(inventoryAuditsQueries.categoryProducts(categoryId)),
+    onSuccess: (products) => {
+      setSelectedProducts((current) => {
+        const byId = new Map(current.map((product) => [product.id, product]));
+        for (const product of products) {
+          byId.set(product.id, product);
+        }
+        return [...byId.values()];
+      });
+      form.setFieldValue("productIds", (current) => [
+        ...new Set([...current, ...products.map((product) => product.id)]),
+      ]);
+      toastManager.add({
+        title: t("form.categoryProductsAdded", { count: products.length }),
+        type: "success",
+      });
+    },
+    onError: () => {
+      toastManager.add({ title: t("form.categoriesError"), type: "error" });
+    },
+  });
+
+  const removeProduct = (productId: string) => {
+    form.setFieldValue("productIds", (current) => current.filter((id) => id !== productId));
+    setSelectedProducts((current) => current.filter((product) => product.id !== productId));
+  };
+
   const mutationError = createMutation.error;
   const submitError = mutationError
     ? mutationError.message.startsWith("errors.")
@@ -133,23 +151,39 @@ export const InventoryAuditCreateDialog = ({
     : null;
 
   return (
-    <Dialog open onOpenChange={onOpenChange}>
-      <DialogPopup className="sm:max-w-2xl">
-        <form.AppForm>
-          <form.Form className="flex min-h-0 flex-col" formName="inventory-audit-create">
-            <DialogHeader>
-              <DialogTitle>{t("form.title")}</DialogTitle>
-              <DialogDescription>{t("form.description")}</DialogDescription>
-            </DialogHeader>
+    <div className="mx-auto w-full max-w-4xl space-y-6">
+      <div className="space-y-3">
+        <Button
+          variant="outline"
+          render={<Link href="/dashboard/inventory-audits" />}
+          className="w-fit"
+        >
+          <ArrowLeft aria-hidden="true" />
+          {t("form.cancel")}
+        </Button>
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">{t("form.title")}</h1>
+          <p className="text-muted-foreground mt-1">{t("form.description")}</p>
+        </div>
+      </div>
 
-            <DialogPanel className="space-y-5">
-              <RootError error={submitError} />
+      <form.AppForm>
+        <form.Form className="space-y-6" formName="inventory-audit-create">
+          <RootError error={submitError} />
 
-              <form.AppField name="title">
-                {(field) => (
-                  <field.Input label={t("form.name")} placeholder={t("form.namePlaceholder")} />
-                )}
-              </form.AppField>
+          <Card>
+            <CardHeader>
+              <CardTitle>{t("form.detailsTitle")}</CardTitle>
+              <CardDescription>{t("form.detailsDescription")}</CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-5 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <form.AppField name="title">
+                  {(field) => (
+                    <field.Input label={t("form.name")} placeholder={t("form.namePlaceholder")} />
+                  )}
+                </form.AppField>
+              </div>
 
               <form.Field name="scheduledDate">
                 {(field) => (
@@ -162,24 +196,31 @@ export const InventoryAuditCreateDialog = ({
                       onChange={(event) => field.handleChange(event.target.value)}
                       aria-invalid={field.state.meta.errors.length > 0}
                     />
-                    {field.state.meta.errors[0] && (
+                    {field.state.meta.errors[0] ? (
                       <p className="text-destructive text-sm">
                         {field.state.meta.errors[0].message}
                       </p>
-                    )}
+                    ) : null}
                   </div>
                 )}
               </form.Field>
 
               <form.Field name="assigneeIds">
                 {(field) => (
-                  <div className="space-y-2">
+                  <div className="space-y-2 sm:col-span-2">
                     <Label>{t("form.assignees")} *</Label>
-                    {members.length === 0 ? (
-                      <p className="text-muted-foreground text-sm">{t("form.noMembers")}</p>
-                    ) : (
-                      <div className="grid max-h-40 gap-2 overflow-y-auto rounded-lg border p-3 sm:grid-cols-2">
-                        {members.map((member) => (
+                    {membersQuery.isPending ? (
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        <Skeleton className="h-10" />
+                        <Skeleton className="h-10" />
+                      </div>
+                    ) : membersQuery.isError ? (
+                      <p role="alert" className="text-destructive text-sm">
+                        {t("form.membersError")}
+                      </p>
+                    ) : membersQuery.data?.length ? (
+                      <div className="grid max-h-52 gap-2 overflow-y-auto rounded-lg border p-3 sm:grid-cols-2">
+                        {membersQuery.data.map((member) => (
                           <label
                             key={member.id}
                             className="flex cursor-pointer items-center gap-2 text-sm"
@@ -198,16 +239,26 @@ export const InventoryAuditCreateDialog = ({
                           </label>
                         ))}
                       </div>
+                    ) : (
+                      <p className="text-muted-foreground text-sm">{t("form.noMembers")}</p>
                     )}
-                    {field.state.meta.errors[0] && (
+                    {field.state.meta.errors[0] ? (
                       <p className="text-destructive text-sm">
                         {field.state.meta.errors[0].message}
                       </p>
-                    )}
+                    ) : null}
                   </div>
                 )}
               </form.Field>
+            </CardContent>
+          </Card>
 
+          <Card>
+            <CardHeader>
+              <CardTitle>{t("form.scopeTitle")}</CardTitle>
+              <CardDescription>{t("form.scopeDescription")}</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
               <div className="space-y-3">
                 <div className="space-y-2">
                   <Label htmlFor="inventory-product-search">{t("form.products")}</Label>
@@ -222,7 +273,7 @@ export const InventoryAuditCreateDialog = ({
                     />
                   </div>
 
-                  {selectedProducts.length > 0 && (
+                  {selectedProducts.length > 0 ? (
                     <div className="flex flex-wrap gap-1.5">
                       {selectedProducts.map((product) => (
                         <Badge key={product.id} variant="outline" className="gap-1">
@@ -230,14 +281,7 @@ export const InventoryAuditCreateDialog = ({
                           <button
                             type="button"
                             aria-label={t("form.removeProduct", { name: product.name })}
-                            onClick={() => {
-                              setSelectedProducts((current) =>
-                                current.filter((item) => item.id !== product.id),
-                              );
-                              form.setFieldValue("productIds", (current) =>
-                                current.filter((id) => id !== product.id),
-                              );
-                            }}
+                            onClick={() => removeProduct(product.id)}
                             className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"
                           >
                             <X className="size-3" />
@@ -245,10 +289,10 @@ export const InventoryAuditCreateDialog = ({
                         </Badge>
                       ))}
                     </div>
-                  )}
+                  ) : null}
 
-                  {productSearch.trim().length > 0 && (
-                    <div className="max-h-40 overflow-y-auto rounded-lg border p-2">
+                  {productSearch.trim().length > 0 ? (
+                    <div className="max-h-52 overflow-y-auto rounded-lg border p-2">
                       {productsQuery.isFetching ? (
                         <div className="text-muted-foreground flex items-center gap-2 p-2 text-sm">
                           <LoaderCircle className="size-4 animate-spin" />
@@ -270,12 +314,7 @@ export const InventoryAuditCreateDialog = ({
                                     aria-pressed={isSelected}
                                     onClick={() => {
                                       if (isSelected) {
-                                        field.handleChange(
-                                          field.state.value.filter((id) => id !== product.id),
-                                        );
-                                        setSelectedProducts((current) =>
-                                          current.filter((item) => item.id !== product.id),
-                                        );
+                                        removeProduct(product.id);
                                       } else {
                                         field.handleChange([...field.state.value, product.id]);
                                         setSelectedProducts((current) => [...current, product]);
@@ -300,73 +339,89 @@ export const InventoryAuditCreateDialog = ({
                         <p className="text-muted-foreground p-2 text-sm">{t("form.noProducts")}</p>
                       )}
                     </div>
-                  )}
+                  ) : null}
                 </div>
 
-                <form.Field name="categoryIds">
-                  {(field) => (
-                    <div className="space-y-2">
-                      <Label>{t("form.categories")}</Label>
-                      {categoriesQuery.isPending ? (
-                        <div className="space-y-2">
-                          <Skeleton className="h-9" />
-                          <Skeleton className="h-9" />
-                        </div>
-                      ) : categoriesQuery.isError ? (
-                        <p role="alert" className="text-destructive text-sm">
-                          {t("form.categoriesError")}
-                        </p>
-                      ) : categoriesQuery.data?.length ? (
-                        <div className="grid max-h-40 gap-2 overflow-y-auto rounded-lg border p-3 sm:grid-cols-2">
-                          {categoriesQuery.data.map((category) => (
-                            <label
-                              key={category.id}
-                              className="flex cursor-pointer items-center gap-2 text-sm"
-                            >
-                              <Checkbox
-                                checked={field.state.value.includes(category.id)}
-                                onCheckedChange={(checked) => {
-                                  field.handleChange(
-                                    checked
-                                      ? [...field.state.value, category.id]
-                                      : field.state.value.filter((id) => id !== category.id),
-                                  );
-                                }}
-                              />
-                              <span className="min-w-0 truncate">{category.name}</span>
-                            </label>
-                          ))}
-                        </div>
-                      ) : (
-                        <p className="text-muted-foreground text-sm">{t("form.noCategories")}</p>
-                      )}
+                <div className="space-y-2">
+                  <Label>{t("form.categories")}</Label>
+                  {categoriesQuery.isPending ? (
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <Skeleton className="h-12" />
+                      <Skeleton className="h-12" />
                     </div>
+                  ) : categoriesQuery.isError ? (
+                    <p role="alert" className="text-destructive text-sm">
+                      {t("form.categoriesError")}
+                    </p>
+                  ) : categoriesQuery.data?.length ? (
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      {categoriesQuery.data.map((category) => {
+                        const isAdding =
+                          categoryProductsMutation.isPending &&
+                          categoryProductsMutation.variables === category.id;
+                        return (
+                          <div
+                            key={category.id}
+                            className="flex items-center justify-between gap-3 rounded-lg border p-3"
+                          >
+                            <div className="min-w-0">
+                              <p className="truncate text-sm font-medium">{category.name}</p>
+                              <p className="text-muted-foreground text-xs">
+                                {t("form.categoryProductCount", {
+                                  count: category.productCount ?? 0,
+                                })}
+                              </p>
+                            </div>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              disabled={
+                                categoryProductsMutation.isPending ||
+                                (category.productCount ?? 0) === 0
+                              }
+                              onClick={() => categoryProductsMutation.mutate(category.id)}
+                            >
+                              {isAdding ? (
+                                <LoaderCircle className="size-4 animate-spin" />
+                              ) : (
+                                t("form.addCategory")
+                              )}
+                            </Button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="text-muted-foreground text-sm">{t("form.noCategories")}</p>
                   )}
-                </form.Field>
-
-                <form.Field name="productIds">
-                  {(field) =>
-                    field.state.meta.errors[0] ? (
-                      <p className="text-destructive text-sm">
-                        {field.state.meta.errors[0].message}
-                      </p>
-                    ) : null
-                  }
-                </form.Field>
+                </div>
               </div>
-            </DialogPanel>
 
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                {t("form.cancel")}
-              </Button>
-              <form.SubscribeButton disabled={createMutation.isPending}>
-                {t("form.submit")}
-              </form.SubscribeButton>
-            </DialogFooter>
-          </form.Form>
-        </form.AppForm>
-      </DialogPopup>
-    </Dialog>
+              <form.Field name="productIds">
+                {(field) =>
+                  field.state.meta.errors[0] ? (
+                    <p className="text-destructive text-sm">{field.state.meta.errors[0].message}</p>
+                  ) : null
+                }
+              </form.Field>
+            </CardContent>
+          </Card>
+
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              render={<Link href="/dashboard/inventory-audits" />}
+            >
+              {t("form.cancel")}
+            </Button>
+            <form.SubscribeButton disabled={createMutation.isPending}>
+              {createMutation.isPending ? t("form.submitting") : t("form.submit")}
+            </form.SubscribeButton>
+          </div>
+        </form.Form>
+      </form.AppForm>
+    </div>
   );
 };

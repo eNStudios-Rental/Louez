@@ -905,7 +905,8 @@
       "analyticsSales": "Vendas",
       "analyticsTraffic": "Tráfego",
       "multiStore": "Multi-lojas",
-      "aiCredits": "Créditos IA"
+      "aiCredits": "Créditos IA",
+      "inventoryAudits": "Invent?rios"
     },
     "home": {
       "viewAll": "Ver tudo",
@@ -1151,7 +1152,16 @@
           "cancel": "Voltar",
           "confirmComplete": "Concluir inventário",
           "completed": "Inventário concluído.",
-          "completeError": "Não foi possível concluir este inventário."
+          "completeError": "Não foi possível concluir este inventário.",
+          "missing": "Em falta",
+          "photoAttachment": "Fotos anexadas ? observa??o",
+          "addPhoto": "Adicionar foto",
+          "uploadingPhoto": "Enviando?",
+          "photosLimit": "Voc? pode anexar at? 5 fotos por item.",
+          "photoUploadError": "N?o foi poss?vel enviar ou salvar a foto.",
+          "photoDeleteError": "A foto foi desvinculada, mas n?o foi poss?vel remov?-la do armazenamento.",
+          "attachmentPhoto": "Foto de evid?ncia do invent?rio",
+          "removePhoto": "Remover foto {number}"
         },
         "assignees": "Responsáveis",
         "scope": "Âmbito",
@@ -1177,8 +1187,22 @@
           "noCategories": "Não há categorias disponíveis.",
           "scopeRequired": "Escolha pelo menos um artigo ou uma categoria.",
           "cancel": "Cancelar",
-          "submit": "Agendar inventário"
-        }
+          "submit": "Agendar inventário",
+          "detailsTitle": "Detalhes do invent?rio",
+          "detailsDescription": "Defina a data e escolha quem realizar? o invent?rio.",
+          "scopeTitle": "Itens a verificar",
+          "scopeDescription": "Pesquise itens individuais ou adicione todos os itens de uma categoria.",
+          "membersError": "N?o foi poss?vel carregar os usu?rios da loja.",
+          "categoryProductsAdded": "{count} item(ns) adicionado(s) da categoria.",
+          "categoryProductCount": "{count} item(ns)",
+          "addCategory": "Adicionar categoria",
+          "submitting": "Agendando?"
+        },
+        "heading": "Invent?rios",
+        "scheduledDateLabel": "Agendado para",
+        "startedAt": "Iniciado",
+        "completedAt": "Conclu?do",
+        "description": "Agende e consulte os invent?rios dos seus itens."
       },
       "form": {
         "photos": "Fotos",
@@ -6274,7 +6298,9 @@
       "settingsReviewBooster": "Impulso de avaliações",
       "settingsTaxes": "Impostos",
       "productsEdit": "Editar",
-      "reservationsEdit": "Editar"
+      "reservationsEdit": "Editar",
+      "inventoryAudits": "Invent?rios",
+      "inventoryAuditsNew": "Novo invent?rio"
     },
     "notificationsCenter": {
       "title": "Notificações",

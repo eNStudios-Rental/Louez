@@ -1214,6 +1214,8 @@ export const inventoryAudits = mysqlTable(
     status: mysqlEnum("status", ["pending", "in_progress", "completed"])
       .notNull()
       .default("pending"),
+    startedAt: timestamp("started_at", { mode: "date" }),
+    completedAt: timestamp("completed_at", { mode: "date" }),
     createdBy: varchar("created_by", { length: 21 }).notNull(),
     createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { mode: "date" }).defaultNow().notNull(),
@@ -1258,8 +1260,9 @@ export const inventoryAuditRecords = mysqlTable(
     recordNumber: int("record_number").notNull(),
     referenceNumber: varchar("reference_number", { length: 255 }),
     serialNumber: varchar("serial_number", { length: 255 }),
-    condition: mysqlEnum("condition", ["good", "worn", "damaged"]),
+    condition: mysqlEnum("condition", ["good", "worn", "damaged", "missing"]),
     notes: text("notes"),
+    photoUrls: json("photo_urls").$type<string[]>(),
     checkedAt: timestamp("checked_at", { mode: "date" }),
     createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { mode: "date" }).defaultNow().notNull(),

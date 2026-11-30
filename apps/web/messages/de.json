@@ -905,7 +905,8 @@
       "analyticsSales": "Verkäufe",
       "analyticsTraffic": "Traffic",
       "multiStore": "Multi-Shop",
-      "aiCredits": "KI-Guthaben"
+      "aiCredits": "KI-Guthaben",
+      "inventoryAudits": "Inventuren"
     },
     "multiStore": {
       "title": "Multi-Shop",
@@ -1190,7 +1191,16 @@
           "cancel": "Zurück",
           "confirmComplete": "Inventur abschließen",
           "completed": "Inventur abgeschlossen.",
-          "completeError": "Inventur konnte nicht abgeschlossen werden."
+          "completeError": "Inventur konnte nicht abgeschlossen werden.",
+          "missing": "Fehlt",
+          "photoAttachment": "Fotobelege zur Notiz",
+          "addPhoto": "Foto hinzuf?gen",
+          "uploadingPhoto": "Wird hochgeladen?",
+          "photosLimit": "Du kannst bis zu 5 Fotos pro Artikel anh?ngen.",
+          "photoUploadError": "Foto konnte nicht hochgeladen oder gespeichert werden.",
+          "photoDeleteError": "Das Foto wurde entfernt, konnte aber nicht aus dem Speicher gel?scht werden.",
+          "attachmentPhoto": "Inventurbelegfoto",
+          "removePhoto": "Foto {number} entfernen"
         },
         "assignees": "Zuständig",
         "scope": "Umfang",
@@ -1216,8 +1226,22 @@
           "noCategories": "Keine Kategorien verfügbar.",
           "scopeRequired": "Wähle mindestens einen Artikel oder eine Kategorie.",
           "cancel": "Abbrechen",
-          "submit": "Inventur planen"
-        }
+          "submit": "Inventur planen",
+          "detailsTitle": "Inventurdetails",
+          "detailsDescription": "Lege den Termin fest und w?hle die Personen aus, die die Inventur durchf?hren.",
+          "scopeTitle": "Zu pr?fende Artikel",
+          "scopeDescription": "Suche einzelne Artikel oder f?ge alle Artikel einer Kategorie hinzu.",
+          "membersError": "Teammitglieder konnten nicht geladen werden.",
+          "categoryProductsAdded": "{count} Artikel aus der Kategorie hinzugef?gt.",
+          "categoryProductCount": "{count} Artikel",
+          "addCategory": "Kategorie hinzuf?gen",
+          "submitting": "Wird geplant?"
+        },
+        "heading": "Inventuren",
+        "scheduledDateLabel": "Geplant f?r",
+        "startedAt": "Begonnen",
+        "completedAt": "Abgeschlossen",
+        "description": "Plane und verwalte Inventuren f?r deine Artikel."
       },
       "form": {
         "photos": "Fotos",
@@ -6274,7 +6298,9 @@
       "settingsReviewBooster": "Bewertungs-Booster",
       "settingsTaxes": "Steuern",
       "productsEdit": "Bearbeiten",
-      "reservationsEdit": "Bearbeiten"
+      "reservationsEdit": "Bearbeiten",
+      "inventoryAudits": "Inventuren",
+      "inventoryAuditsNew": "Neue Inventur"
     },
     "notificationsCenter": {
       "title": "Benachrichtigungen",
