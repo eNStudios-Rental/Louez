@@ -905,7 +905,8 @@
       "settings": "设置",
       "store": "我的商店",
       "multiStore": "多店",
-      "aiCredits": "AI 额度"
+      "aiCredits": "AI 额度",
+      "inventoryAudits": "????"
     },
     "multiStore": {
       "title": "多店",
@@ -1190,7 +1191,16 @@
           "cancel": "返回",
           "confirmComplete": "结束盘点",
           "completed": "盘点已完成。",
-          "completeError": "无法结束此盘点。"
+          "completeError": "无法结束此盘点。",
+          "missing": "??",
+          "photoAttachment": "???????",
+          "addPhoto": "????",
+          "uploadingPhoto": "?????",
+          "photosLimit": "????????? 5 ????",
+          "photoUploadError": "??????????",
+          "photoDeleteError": "??????????????????",
+          "attachmentPhoto": "??????",
+          "removePhoto": "???? {number}"
         },
         "assignees": "负责人",
         "scope": "范围",
@@ -1216,8 +1226,22 @@
           "noCategories": "没有可选类别。",
           "scopeRequired": "请至少选择一个商品或类别。",
           "cancel": "取消",
-          "submit": "计划库存盘点"
-        }
+          "submit": "计划库存盘点",
+          "detailsTitle": "????",
+          "detailsDescription": "??????????????",
+          "scopeTitle": "?????",
+          "scopeDescription": "?????????????????????",
+          "membersError": "?????????",
+          "categoryProductsAdded": "?????? {count} ????",
+          "categoryProductCount": "{count} ???",
+          "addCategory": "????",
+          "submitting": "?????"
+        },
+        "heading": "????",
+        "scheduledDateLabel": "????",
+        "startedAt": "????",
+        "completedAt": "????",
+        "description": "????????????"
       },
       "form": {
         "photos": "照片",
@@ -6274,7 +6298,9 @@
       "settingsReviewBooster": "评论助推器",
       "settingsTaxes": "税收",
       "productsEdit": "编辑",
-      "reservationsEdit": "编辑"
+      "reservationsEdit": "编辑",
+      "inventoryAudits": "????",
+      "inventoryAuditsNew": "??????"
     },
     "notificationsCenter": {
       "title": "通知",

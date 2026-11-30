@@ -7,7 +7,7 @@ import { Loader2, Package } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Badge, Tabs, TabsList, TabsTab } from "@louez/ui";
-import { cn, formatCurrency } from "@louez/utils";
+import { formatCurrency } from "@louez/utils";
 
 import { SearchInput } from "@/components/ui/search-input";
 import { useStore } from "@/contexts/store-context";
@@ -15,12 +15,7 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { searchQueries } from "@/lib/queries/search.queries";
 
 import { CategoryFilterCombobox, type CategoryFilterOption } from "./category-filter-combobox";
-import {
-  PRODUCT_STATUS_FILTERS,
-  type ProductCounts,
-  type ProductStatusFilter,
-  type ProductsTab,
-} from "./types";
+import { PRODUCT_STATUS_FILTERS, type ProductCounts, type ProductStatusFilter } from "./types";
 
 export interface ProductsFiltersViewProps {
   categories: CategoryFilterOption[];
@@ -28,12 +23,10 @@ export interface ProductsFiltersViewProps {
   isLoadingCategories?: boolean;
   autoFocus?: boolean;
   searchDisabled?: boolean;
-  tab?: ProductsTab;
   status: ProductStatusFilter;
   categoryIds: string[];
   search: string;
   setStatus: (status: ProductStatusFilter) => void;
-  setTab?: (tab: ProductsTab) => void;
   setCategoryIds: (ids: string[]) => void;
   setSearch: (search: string) => void;
 }
@@ -44,12 +37,10 @@ export const ProductsFiltersView = ({
   isLoadingCategories = false,
   autoFocus = true,
   searchDisabled = false,
-  tab = "products",
   status,
   categoryIds,
   search,
   setStatus,
-  setTab,
   setCategoryIds,
   setSearch,
 }: ProductsFiltersViewProps) => {
@@ -65,7 +56,7 @@ export const ProductsFiltersView = ({
 
   const { data: searchData, isFetching } = useQuery({
     ...searchQueries.global(debouncedSearch),
-    enabled: tab === "products" && isFocused && debouncedSearch.length >= 1,
+    enabled: isFocused && debouncedSearch.length >= 1,
     staleTime: 10_000,
   });
 
@@ -103,20 +94,15 @@ export const ProductsFiltersView = ({
           horizontally scrollable when overflowing */}
       <div className="-mx-1 min-w-0 max-w-full overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <Tabs
-          value={tab === "inventory-reports" ? tab : status}
+          value={status}
           onValueChange={(value) => {
-            if (value === "inventory-reports") {
-              setTab?.(value);
-              return;
-            }
-
             const status = PRODUCT_STATUS_FILTERS.find((status) => status === value);
             if (status) setStatus(status);
           }}
         >
           <TabsList variant="underline">
             {statusOptions.map((option) => {
-              const isActive = tab === "products" && status === option.value;
+              const isActive = status === option.value;
 
               return (
                 <TabsTab key={option.value} value={option.value}>
@@ -127,15 +113,11 @@ export const ProductsFiltersView = ({
                 </TabsTab>
               );
             })}
-            {setTab && <TabsTab value="inventory-reports">{t("inventoryReports.tab")}</TabsTab>}
           </TabsList>
         </Tabs>
       </div>
 
-      <div
-        className={cn("relative w-full sm:w-64", tab !== "products" && "hidden")}
-        ref={searchContainerRef}
-      >
+      <div className="relative w-full sm:w-64" ref={searchContainerRef}>
         <SearchInput
           disabled={searchDisabled}
           enableShortcut={!searchDisabled}
@@ -237,7 +219,7 @@ export const ProductsFiltersView = ({
         )}
       </div>
 
-      <div className={cn("contents", tab !== "products" && "hidden")}>
+      <div className="contents">
         {(categories.length > 0 || categoryIds.length > 0) && (
           <CategoryFilterCombobox
             autoFocus={autoFocus}

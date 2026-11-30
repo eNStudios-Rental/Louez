@@ -10,6 +10,7 @@ import {
   Check,
   ChevronDown,
   ClipboardList,
+  Clock3,
   Package,
   Users,
 } from "lucide-react";
@@ -43,6 +44,7 @@ import { inventoryAuditsQueries } from "@/lib/queries/inventory-audits.queries";
 import { orpc } from "@/lib/orpc/react";
 
 import { InventoryAuditRecordRow } from "./inventory-audit-record-row";
+import { formatInventoryAuditDateTime, formatInventoryAuditScheduledDate } from "../utils";
 
 interface InventoryAuditDetailProps {
   auditId: string;
@@ -92,8 +94,9 @@ export const InventoryAuditDetail = ({ auditId, canWrite }: InventoryAuditDetail
     async (
       recordId: string,
       changes: {
-        condition?: "good" | "worn" | "damaged" | null;
+        condition?: "good" | "worn" | "damaged" | "missing" | null;
         notes?: string | null;
+        photoUrls?: string[];
         checked?: boolean;
       },
     ) => {
@@ -122,10 +125,7 @@ export const InventoryAuditDetail = ({ auditId, canWrite }: InventoryAuditDetail
   if (detailQuery.isError || !audit) {
     return (
       <div className="space-y-4">
-        <Button
-          variant="outline"
-          render={<Link href="/dashboard/products?tab=inventory-reports" />}
-        >
+        <Button variant="outline" render={<Link href="/dashboard/inventory-audits" />}>
           <ArrowLeft aria-hidden="true" />
           {tDetail("cancel")}
         </Button>
@@ -139,9 +139,7 @@ export const InventoryAuditDetail = ({ auditId, canWrite }: InventoryAuditDetail
     );
   }
 
-  const formattedDate = new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(
-    new Date(`${audit.scheduledDate}T00:00:00`),
-  );
+  const formattedDate = formatInventoryAuditScheduledDate(audit.scheduledDate, locale);
   const checkedCount = audit.products.reduce(
     (total, product) =>
       total + product.records.filter((record) => record.checkedAt !== null).length,
@@ -165,7 +163,7 @@ export const InventoryAuditDetail = ({ auditId, canWrite }: InventoryAuditDetail
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      <Button variant="outline" render={<Link href="/dashboard/products?tab=inventory-reports" />}>
+      <Button variant="outline" render={<Link href="/dashboard/inventory-audits" />}>
         <ArrowLeft aria-hidden="true" />
         {tDetail("cancel")}
       </Button>
@@ -277,10 +275,36 @@ export const InventoryAuditDetail = ({ auditId, canWrite }: InventoryAuditDetail
                 className="text-muted-foreground mt-0.5 size-4 shrink-0"
               />
               <div>
-                <p className="text-muted-foreground">{t("form.date")}</p>
+                <p className="text-muted-foreground">{t("scheduledDateLabel")}</p>
                 <p>{formattedDate}</p>
               </div>
             </div>
+
+            {audit.startedAt ? (
+              <div className="flex items-start gap-2 text-sm">
+                <Clock3
+                  aria-hidden="true"
+                  className="text-muted-foreground mt-0.5 size-4 shrink-0"
+                />
+                <div>
+                  <p className="text-muted-foreground">{t("startedAt")}</p>
+                  <p>{formatInventoryAuditDateTime(audit.startedAt, locale)}</p>
+                </div>
+              </div>
+            ) : null}
+
+            {audit.completedAt ? (
+              <div className="flex items-start gap-2 text-sm">
+                <Clock3
+                  aria-hidden="true"
+                  className="text-muted-foreground mt-0.5 size-4 shrink-0"
+                />
+                <div>
+                  <p className="text-muted-foreground">{t("completedAt")}</p>
+                  <p>{formatInventoryAuditDateTime(audit.completedAt, locale)}</p>
+                </div>
+              </div>
+            ) : null}
 
             <div className="flex items-start gap-2 text-sm">
               <Users aria-hidden="true" className="text-muted-foreground mt-0.5 size-4 shrink-0" />

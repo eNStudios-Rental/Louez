@@ -54,6 +54,9 @@ const getKeyPrefix = async (kind: ImageUploadKind) => {
   if (kind === "label" && !hasPermission(store.role, "manage_settings")) {
     throw new FilesError("Unauthorized", "Manage settings permission required");
   }
+  if (kind === "inventory-audit" && !hasPermission(store.role, "write")) {
+    throw new FilesError("Unauthorized", "Write permission required");
+  }
 
   const folder = IMAGE_UPLOAD_CONFIG[kind].folder;
   return `${store.id}/${folder}/`;

@@ -905,7 +905,8 @@
       "settings": "Instellingen",
       "store": "Mijn winkel",
       "multiStore": "Multi-winkel",
-      "aiCredits": "AI-tegoed"
+      "aiCredits": "AI-tegoed",
+      "inventoryAudits": "Inventarisaties"
     },
     "home": {
       "viewAll": "Alles bekijken",
@@ -1151,7 +1152,16 @@
           "cancel": "Terug",
           "confirmComplete": "Inventarisatie afronden",
           "completed": "Inventarisatie afgerond.",
-          "completeError": "Deze inventarisatie kan niet worden afgerond."
+          "completeError": "Deze inventarisatie kan niet worden afgerond.",
+          "missing": "Ontbreekt",
+          "photoAttachment": "Foto?s bij de notitie",
+          "addPhoto": "Foto toevoegen",
+          "uploadingPhoto": "Uploaden?",
+          "photosLimit": "Je kunt maximaal 5 foto?s per artikel toevoegen.",
+          "photoUploadError": "Foto kon niet worden ge?pload of opgeslagen.",
+          "photoDeleteError": "De foto is losgekoppeld, maar kon niet uit de opslag worden verwijderd.",
+          "attachmentPhoto": "Foto als inventarisbewijs",
+          "removePhoto": "Foto {number} verwijderen"
         },
         "assignees": "Toegewezen aan",
         "scope": "Omvang",
@@ -1177,8 +1187,22 @@
           "noCategories": "Geen categorieën beschikbaar.",
           "scopeRequired": "Kies ten minste één artikel of categorie.",
           "cancel": "Annuleren",
-          "submit": "Inventarisatie plannen"
-        }
+          "submit": "Inventarisatie plannen",
+          "detailsTitle": "Inventarisatiegegevens",
+          "detailsDescription": "Kies de datum en de personen die de inventarisatie uitvoeren.",
+          "scopeTitle": "Te controleren artikelen",
+          "scopeDescription": "Zoek losse artikelen of voeg alle artikelen uit een categorie toe.",
+          "membersError": "Teamleden konden niet worden geladen.",
+          "categoryProductsAdded": "{count} artikel(en) uit de categorie toegevoegd.",
+          "categoryProductCount": "{count} artikel(en)",
+          "addCategory": "Categorie toevoegen",
+          "submitting": "Plannen?"
+        },
+        "heading": "Inventarisaties",
+        "scheduledDateLabel": "Gepland voor",
+        "startedAt": "Gestart",
+        "completedAt": "Voltooid",
+        "description": "Plan en bekijk inventarisaties voor je artikelen."
       },
       "form": {
         "photos": "Foto's",
@@ -6274,7 +6298,9 @@
       "settingsReviewBooster": "Reviewbooster",
       "settingsTaxes": "Belastingen",
       "productsEdit": "Bewerken",
-      "reservationsEdit": "Bewerken"
+      "reservationsEdit": "Bewerken",
+      "inventoryAudits": "Inventarisaties",
+      "inventoryAuditsNew": "Nieuwe inventarisatie"
     },
     "notificationsCenter": {
       "title": "Meldingen",

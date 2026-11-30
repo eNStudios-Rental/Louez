@@ -905,7 +905,8 @@
       "analyticsSales": "Vendite",
       "analyticsTraffic": "Traffico",
       "multiStore": "Multi-negozio",
-      "aiCredits": "Crediti IA"
+      "aiCredits": "Crediti IA",
+      "inventoryAudits": "Inventari"
     },
     "home": {
       "viewAll": "Vedi tutto",
@@ -1151,7 +1152,16 @@
           "cancel": "Indietro",
           "confirmComplete": "Concludi inventario",
           "completed": "Inventario concluso.",
-          "completeError": "Impossibile concludere questo inventario."
+          "completeError": "Impossibile concludere questo inventario.",
+          "missing": "Mancante",
+          "photoAttachment": "Foto allegate alla nota",
+          "addPhoto": "Aggiungi foto",
+          "uploadingPhoto": "Caricamento?",
+          "photosLimit": "Puoi allegare fino a 5 foto per articolo.",
+          "photoUploadError": "Impossibile caricare o salvare la foto.",
+          "photoDeleteError": "La foto ? stata scollegata, ma non ? stato possibile eliminarla dallo spazio di archiviazione.",
+          "attachmentPhoto": "Foto prova dell?inventario",
+          "removePhoto": "Rimuovi foto {number}"
         },
         "assignees": "Responsabili",
         "scope": "Ambito",
@@ -1177,8 +1187,22 @@
           "noCategories": "Nessuna categoria disponibile.",
           "scopeRequired": "Scegli almeno un articolo o una categoria.",
           "cancel": "Annulla",
-          "submit": "Pianifica inventario"
-        }
+          "submit": "Pianifica inventario",
+          "detailsTitle": "Dettagli inventario",
+          "detailsDescription": "Imposta la data e scegli chi eseguir? l?inventario.",
+          "scopeTitle": "Articoli da controllare",
+          "scopeDescription": "Cerca singoli articoli o aggiungi tutti quelli di una categoria.",
+          "membersError": "Impossibile caricare gli utenti del negozio.",
+          "categoryProductsAdded": "Aggiunti {count} articolo/i dalla categoria.",
+          "categoryProductCount": "{count} articolo/i",
+          "addCategory": "Aggiungi categoria",
+          "submitting": "Pianificazione?"
+        },
+        "heading": "Inventari",
+        "scheduledDateLabel": "Pianificato per",
+        "startedAt": "Iniziato",
+        "completedAt": "Completato",
+        "description": "Pianifica e consulta gli inventari dei tuoi articoli."
       },
       "form": {
         "photos": "Foto",
@@ -6274,7 +6298,9 @@
       "settingsReviewBooster": "Booster recensioni",
       "settingsTaxes": "Tasse",
       "productsEdit": "Modifica",
-      "reservationsEdit": "Modifica"
+      "reservationsEdit": "Modifica",
+      "inventoryAudits": "Inventari",
+      "inventoryAuditsNew": "Nuovo inventario"
     },
     "notificationsCenter": {
       "title": "Notifiche",

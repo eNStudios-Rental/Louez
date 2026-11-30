@@ -906,7 +906,8 @@
       "store": "My store",
       "multiStore": "Multi-store",
       "aiCredits": "AI credits",
-      "mondayIntegration": "monday.com"
+      "mondayIntegration": "monday.com",
+      "inventoryAudits": "Inventory audits"
     },
     "multiStore": {
       "title": "Multi-store",
@@ -1194,7 +1195,16 @@
           "cancel": "Go back",
           "confirmComplete": "Finish inventory",
           "completed": "Inventory completed.",
-          "completeError": "Could not finish this inventory."
+          "completeError": "Could not finish this inventory.",
+          "missing": "Missing",
+          "photoAttachment": "Photo attachments to the note",
+          "addPhoto": "Add photo",
+          "uploadingPhoto": "Uploading...",
+          "photosLimit": "You can attach up to 5 photos per item.",
+          "photoUploadError": "Could not upload or save the photo.",
+          "photoDeleteError": "The photo was detached but could not be deleted from storage.",
+          "attachmentPhoto": "Inventory evidence photo",
+          "removePhoto": "Remove photo {number}"
         },
         "form": {
           "title": "Schedule inventory",
@@ -1217,8 +1227,22 @@
           "noCategories": "No categories available.",
           "scopeRequired": "Choose at least one item or category.",
           "cancel": "Cancel",
-          "submit": "Schedule inventory"
-        }
+          "submit": "Schedule inventory",
+          "detailsTitle": "Inventory details",
+          "detailsDescription": "Set the schedule and choose who will perform the inventory.",
+          "scopeTitle": "Items to inspect",
+          "scopeDescription": "Search for individual items or add all items from a category.",
+          "membersError": "Could not load store users.",
+          "categoryProductsAdded": "{count} item(s) added from the category.",
+          "categoryProductCount": "{count} item(s)",
+          "addCategory": "Add category",
+          "submitting": "Scheduling..."
+        },
+        "heading": "Inventory audits",
+        "scheduledDateLabel": "Scheduled for",
+        "startedAt": "Started",
+        "completedAt": "Completed",
+        "description": "Schedule and review inventory audits for your items."
       },
       "form": {
         "photos": "Photos",
@@ -6292,7 +6316,9 @@
       "settingsReviewBooster": "Review booster",
       "settingsTaxes": "Taxes",
       "productsEdit": "Edit",
-      "reservationsEdit": "Edit"
+      "reservationsEdit": "Edit",
+      "inventoryAudits": "Inventory audits",
+      "inventoryAuditsNew": "New inventory audit"
     },
     "notificationsCenter": {
       "title": "Notifications",

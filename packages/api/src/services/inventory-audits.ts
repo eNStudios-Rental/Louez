@@ -18,40 +18,34 @@ import {
 } from "@louez/db";
 import { ORPCError } from "@orpc/server";
 
+import { isOwnedImageUrl } from "@louez/validations";
+
 import {
   buildInventoryAuditRecordSeeds,
+  canUpdateInventoryAuditRecord,
   mergeInventoryAuditProducts,
 } from "./util.inventory-audit-snapshot";
+import { getCategoryIdsWithDescendants } from "./category-hierarchy";
 
 const escapeLikePattern = (term: string): string => term.replace(/[\\%_]/g, (char) => `\\${char}`);
 
 export async function getInventoryAudits(storeId: string) {
-  const [audits, members] = await Promise.all([
-    db
-      .select({
-        id: inventoryAudits.id,
-        title: inventoryAudits.title,
-        scheduledDate: inventoryAudits.scheduledDate,
-        status: inventoryAudits.status,
-        createdAt: inventoryAudits.createdAt,
-      })
-      .from(inventoryAudits)
-      .where(eq(inventoryAudits.storeId, storeId))
-      .orderBy(desc(inventoryAudits.scheduledDate), desc(inventoryAudits.createdAt)),
-    db
-      .select({
-        id: users.id,
-        name: users.name,
-        email: users.email,
-      })
-      .from(storeMembers)
-      .innerJoin(users, eq(storeMembers.userId, users.id))
-      .where(eq(storeMembers.storeId, storeId))
-      .orderBy(asc(users.name), asc(users.email)),
-  ]);
+  const audits = await db
+    .select({
+      id: inventoryAudits.id,
+      title: inventoryAudits.title,
+      scheduledDate: inventoryAudits.scheduledDate,
+      status: inventoryAudits.status,
+      startedAt: inventoryAudits.startedAt,
+      completedAt: inventoryAudits.completedAt,
+      createdAt: inventoryAudits.createdAt,
+    })
+    .from(inventoryAudits)
+    .where(eq(inventoryAudits.storeId, storeId))
+    .orderBy(desc(inventoryAudits.scheduledDate), desc(inventoryAudits.createdAt));
 
   if (audits.length === 0) {
-    return { audits: [], members };
+    return { audits: [] };
   }
 
   const auditIds = audits.map((audit) => audit.id);
@@ -117,8 +111,20 @@ export async function getInventoryAudits(storeId: string) {
       products: productsByAudit.get(audit.id) ?? [],
       categories: categoriesByAudit.get(audit.id) ?? [],
     })),
-    members,
   };
+}
+
+export async function getInventoryAuditMembers(storeId: string) {
+  return db
+    .select({
+      id: users.id,
+      name: users.name,
+      email: users.email,
+    })
+    .from(storeMembers)
+    .innerJoin(users, eq(storeMembers.userId, users.id))
+    .where(eq(storeMembers.storeId, storeId))
+    .orderBy(asc(users.name), asc(users.email));
 }
 
 export async function getInventoryAuditDetails(storeId: string, auditId: string) {
@@ -128,6 +134,8 @@ export async function getInventoryAuditDetails(storeId: string, auditId: string)
       title: inventoryAudits.title,
       scheduledDate: inventoryAudits.scheduledDate,
       status: inventoryAudits.status,
+      startedAt: inventoryAudits.startedAt,
+      completedAt: inventoryAudits.completedAt,
       createdAt: inventoryAudits.createdAt,
     })
     .from(inventoryAudits)
@@ -220,6 +228,7 @@ export async function getInventoryAuditDetails(storeId: string, auditId: string)
       serialNumber: inventoryAuditRecords.serialNumber,
       condition: inventoryAuditRecords.condition,
       notes: inventoryAuditRecords.notes,
+      photoUrls: inventoryAuditRecords.photoUrls,
       checkedAt: inventoryAuditRecords.checkedAt,
     })
     .from(inventoryAuditRecords)
@@ -244,7 +253,10 @@ export async function getInventoryAuditDetails(storeId: string, auditId: string)
     categories: selectedCategories,
     products: productSnapshots.map((product) => ({
       ...product,
-      records: recordsByProduct.get(product.id) ?? [],
+      records: (recordsByProduct.get(product.id) ?? []).map((record) => ({
+        ...record,
+        photoUrls: record.photoUrls ?? [],
+      })),
     })),
   };
 }
@@ -267,6 +279,35 @@ export async function searchInventoryAuditProducts(storeId: string, query: strin
     )
     .orderBy(asc(products.name))
     .limit(30);
+}
+
+export async function getInventoryAuditCategoryProducts(storeId: string, categoryId: string) {
+  const categoryRows = await db
+    .select({ id: categories.id, parentId: categories.parentId, name: categories.name })
+    .from(categories)
+    .where(eq(categories.storeId, storeId));
+  const categoryIds = getCategoryIdsWithDescendants([categoryId], categoryRows);
+
+  if (categoryIds.length === 0) {
+    throw new ORPCError("NOT_FOUND", { message: "errors.notFound" });
+  }
+
+  const productsInCategory = await db
+    .select({ id: products.id, name: products.name })
+    .from(products)
+    .leftJoin(productCategories, eq(productCategories.productId, products.id))
+    .where(
+      and(
+        eq(products.storeId, storeId),
+        or(
+          inArray(productCategories.categoryId, categoryIds),
+          inArray(products.categoryId, categoryIds),
+        ),
+      ),
+    )
+    .orderBy(asc(products.name));
+
+  return [...new Map(productsInCategory.map((product) => [product.id, product])).values()];
 }
 
 interface CreateInventoryAuditParams {
@@ -326,30 +367,31 @@ export async function createInventoryAudit({
       })
       .$returningId();
 
-    await Promise.all([
-      tx.insert(inventoryAuditAssignees).values(
-        assigneeIds.map((assigneeId) => ({
+    await tx.insert(inventoryAuditAssignees).values(
+      assigneeIds.map((assigneeId) => ({
+        inventoryAuditId: created.id,
+        userId: assigneeId,
+      })),
+    );
+
+    const productBatchSize = 500;
+    for (let index = 0; index < productIds.length; index += productBatchSize) {
+      await tx.insert(inventoryAuditProducts).values(
+        productIds.slice(index, index + productBatchSize).map((productId) => ({
           inventoryAuditId: created.id,
-          userId: assigneeId,
+          productId,
         })),
-      ),
-      productIds.length > 0
-        ? tx.insert(inventoryAuditProducts).values(
-            productIds.map((productId) => ({
-              inventoryAuditId: created.id,
-              productId,
-            })),
-          )
-        : Promise.resolve(),
-      categoryIds.length > 0
-        ? tx.insert(inventoryAuditCategories).values(
-            categoryIds.map((categoryId) => ({
-              inventoryAuditId: created.id,
-              categoryId,
-            })),
-          )
-        : Promise.resolve(),
-    ]);
+      );
+    }
+
+    if (categoryIds.length > 0) {
+      await tx.insert(inventoryAuditCategories).values(
+        categoryIds.map((categoryId) => ({
+          inventoryAuditId: created.id,
+          categoryId,
+        })),
+      );
+    }
 
     return { id: created.id };
   });
@@ -506,6 +548,7 @@ export async function startInventoryAudit({
       }).map((record) => ({
         id: nanoid(),
         productSnapshotId,
+        photoUrls: [],
         ...record,
       }));
     });
@@ -523,7 +566,7 @@ export async function startInventoryAudit({
 
     await tx
       .update(inventoryAudits)
-      .set({ status: "in_progress", updatedAt: new Date() })
+      .set({ status: "in_progress", startedAt: new Date(), updatedAt: new Date() })
       .where(eq(inventoryAudits.id, auditId));
 
     return { status: "in_progress" as const };
@@ -536,15 +579,21 @@ export async function updateInventoryAuditRecord({
   recordId,
   condition,
   notes,
+  photoUrls,
   checked,
 }: {
   storeId: string;
   auditId: string;
   recordId: string;
-  condition?: "good" | "worn" | "damaged" | null;
+  condition?: "good" | "worn" | "damaged" | "missing" | null;
   notes?: string | null;
+  photoUrls?: string[] | null;
   checked?: boolean;
 }) {
+  if (photoUrls?.some((photoUrl) => !isOwnedImageUrl(photoUrl, `${storeId}/inventory-audits`))) {
+    throw new ORPCError("BAD_REQUEST", { message: "errors.invalidData" });
+  }
+
   return db.transaction(async (tx) => {
     const [audit] = await tx
       .select({ id: inventoryAudits.id, status: inventoryAudits.status })
@@ -565,6 +614,7 @@ export async function updateInventoryAuditRecord({
         id: inventoryAuditRecords.id,
         condition: inventoryAuditRecords.condition,
         notes: inventoryAuditRecords.notes,
+        photoUrls: inventoryAuditRecords.photoUrls,
         checkedAt: inventoryAuditRecords.checkedAt,
       })
       .from(inventoryAuditRecords)
@@ -585,6 +635,12 @@ export async function updateInventoryAuditRecord({
       throw new ORPCError("NOT_FOUND", { message: "errors.notFound" });
     }
 
+    const hasContentChanges =
+      condition !== undefined || notes !== undefined || photoUrls !== undefined;
+    if (!canUpdateInventoryAuditRecord(record.checkedAt, hasContentChanges, checked)) {
+      throw new ORPCError("BAD_REQUEST", { message: "errors.invalidData" });
+    }
+
     const nextCondition = condition === undefined ? record.condition : condition;
     const nextChecked = checked ?? record.checkedAt !== null;
     if (nextChecked && !nextCondition) {
@@ -592,12 +648,14 @@ export async function updateInventoryAuditRecord({
     }
 
     const nextNotes = notes === undefined ? record.notes : notes?.trim() || null;
+    const nextPhotoUrls = photoUrls === undefined ? (record.photoUrls ?? []) : (photoUrls ?? []);
     const now = new Date();
     await tx
       .update(inventoryAuditRecords)
       .set({
         condition: nextCondition,
         notes: nextNotes,
+        photoUrls: nextPhotoUrls,
         checkedAt: nextChecked ? (record.checkedAt ?? now) : null,
         updatedAt: now,
       })
@@ -634,7 +692,7 @@ export async function completeInventoryAudit({
 
     await tx
       .update(inventoryAudits)
-      .set({ status: "completed", updatedAt: new Date() })
+      .set({ status: "completed", completedAt: new Date(), updatedAt: new Date() })
       .where(eq(inventoryAudits.id, auditId));
 
     return { status: "completed" as const };

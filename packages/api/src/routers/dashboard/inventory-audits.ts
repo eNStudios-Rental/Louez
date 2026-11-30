@@ -5,15 +5,17 @@ import { dashboardProcedure, requirePermission } from "../../procedures";
 import {
   completeInventoryAudit,
   createInventoryAudit,
+  getInventoryAuditCategoryProducts,
   getInventoryAuditDetails,
   getInventoryAudits,
+  getInventoryAuditMembers,
   searchInventoryAuditProducts,
   startInventoryAudit,
   updateInventoryAuditRecord,
 } from "../../services/inventory-audits";
 
 const auditStatusSchema = z.enum(["pending", "in_progress", "completed"]);
-const auditConditionSchema = z.enum(["good", "worn", "damaged"]);
+const auditConditionSchema = z.enum(["good", "worn", "damaged", "missing"]);
 
 const auditMemberSchema = z.object({
   id: z.string(),
@@ -31,6 +33,8 @@ const auditSchema = z.object({
   title: z.string().nullable(),
   scheduledDate: z.string(),
   status: auditStatusSchema,
+  startedAt: z.date().nullable(),
+  completedAt: z.date().nullable(),
   createdAt: z.date(),
   assignees: z.array(auditMemberSchema),
   products: z.array(auditProductSchema),
@@ -44,6 +48,7 @@ const auditRecordSchema = z.object({
   serialNumber: z.string().nullable(),
   condition: auditConditionSchema.nullable(),
   notes: z.string().nullable(),
+  photoUrls: z.array(z.string()),
   checkedAt: z.date().nullable(),
 });
 
@@ -52,6 +57,8 @@ const auditDetailSchema = z.object({
   title: z.string().nullable(),
   scheduledDate: z.string(),
   status: auditStatusSchema,
+  startedAt: z.date().nullable(),
+  completedAt: z.date().nullable(),
   createdAt: z.date(),
   assignees: z.array(auditMemberSchema),
   categories: z.array(auditProductSchema),
@@ -72,10 +79,13 @@ const list = dashboardProcedure
   .output(
     z.object({
       audits: z.array(auditSchema),
-      members: z.array(auditMemberSchema),
     }),
   )
   .handler(({ context }) => getInventoryAudits(context.store.id));
+
+const members = dashboardProcedure
+  .output(z.array(auditMemberSchema))
+  .handler(({ context }) => getInventoryAuditMembers(context.store.id));
 
 const detail = dashboardProcedure
   .input(z.object({ auditId: z.string().min(1) }))
@@ -87,12 +97,19 @@ const searchProducts = dashboardProcedure
   .output(z.array(auditProductSchema))
   .handler(({ context, input }) => searchInventoryAuditProducts(context.store.id, input.query));
 
+const categoryProducts = dashboardProcedure
+  .input(z.object({ categoryId: z.string().min(1) }))
+  .output(z.array(auditProductSchema))
+  .handler(({ context, input }) =>
+    getInventoryAuditCategoryProducts(context.store.id, input.categoryId),
+  );
+
 const createInputSchema = z
   .object({
     title: z.string().trim().max(255).optional(),
     scheduledDate: z.iso.date(),
     assigneeIds: z.array(z.string().min(1)).min(1).max(100),
-    productIds: z.array(z.string().min(1)).max(200),
+    productIds: z.array(z.string().min(1)).max(5000),
     categoryIds: z.array(z.string().min(1)).max(200),
   })
   .refine((input) => input.productIds.length > 0 || input.categoryIds.length > 0, {
@@ -140,11 +157,15 @@ const updateRecordInputSchema = z
     recordId: z.string().min(1),
     condition: auditConditionSchema.nullable().optional(),
     notes: z.string().max(5000).nullable().optional(),
+    photoUrls: z.array(z.string().min(1)).max(5).nullable().optional(),
     checked: z.boolean().optional(),
   })
   .refine(
     (input) =>
-      input.condition !== undefined || input.notes !== undefined || input.checked !== undefined,
+      input.condition !== undefined ||
+      input.notes !== undefined ||
+      input.photoUrls !== undefined ||
+      input.checked !== undefined,
     { message: "errors.invalidData" },
   );
 
@@ -167,8 +188,10 @@ const complete = requirePermission("write")
 
 export const dashboardInventoryAuditsRouter = {
   list,
+  members,
   detail,
   searchProducts,
+  categoryProducts,
   create,
   start,
   updateRecord,

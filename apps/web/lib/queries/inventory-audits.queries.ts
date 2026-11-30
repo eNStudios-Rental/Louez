@@ -2,6 +2,7 @@ import { orpc } from "@/lib/orpc/react";
 
 export const inventoryAuditsQueries = {
   list: () => orpc.dashboard.inventoryAudits.list.queryOptions(),
+  members: () => orpc.dashboard.inventoryAudits.members.queryOptions(),
   detail: (auditId: string) =>
     orpc.dashboard.inventoryAudits.detail.queryOptions({
       input: { auditId },
@@ -9,6 +10,10 @@ export const inventoryAuditsQueries = {
   searchProducts: (query: string) =>
     orpc.dashboard.inventoryAudits.searchProducts.queryOptions({
       input: { query },
+    }),
+  categoryProducts: (categoryId: string) =>
+    orpc.dashboard.inventoryAudits.categoryProducts.queryOptions({
+      input: { categoryId },
     }),
   create: () => orpc.dashboard.inventoryAudits.create.mutationOptions(),
   start: () => orpc.dashboard.inventoryAudits.start.mutationOptions(),

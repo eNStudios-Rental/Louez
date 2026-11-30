@@ -21,6 +21,12 @@ export interface InventoryAuditRecordSeed {
   serialNumber: string | null;
 }
 
+export const canUpdateInventoryAuditRecord = (
+  checkedAt: Date | null,
+  hasContentChanges: boolean,
+  checked?: boolean,
+): boolean => checkedAt === null || (!hasContentChanges && checked === false);
+
 export const mergeInventoryAuditProducts = <T extends { id: string }>(
   directlySelected: T[],
   categoryProducts: T[],

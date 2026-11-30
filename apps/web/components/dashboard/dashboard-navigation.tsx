@@ -29,6 +29,7 @@ import {
   SettingsGlassIcon,
   TeamGlassIcon,
 } from "@louez/ui/icons/glass";
+import { ClipboardList } from "lucide-react";
 import { SidebarLink } from "@/components/dashboard/sidebar-link";
 import { cn } from "@/lib/utils";
 import { clearTimelineAnchor } from "@/app/(dashboard)/dashboard/reservations/calendar/util.timeline-anchor-storage";
@@ -76,6 +77,7 @@ const aiAssistantSubItems = [
 
 const catalogNavigation = [
   { key: "products", href: "/dashboard/products", icon: ProductGlassIcon },
+  { key: "inventoryAudits", href: "/dashboard/inventory-audits", icon: ClipboardList },
 ];
 
 // Money the store pays out, as opposed to the reservations it cashes in. The

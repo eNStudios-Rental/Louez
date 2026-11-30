@@ -906,7 +906,8 @@
       "analyticsTraffic": "Ruch",
       "multiStore": "Multi-sklep",
       "aiCredits": "Kredyty AI",
-      "mondayIntegration": "monday.com"
+      "mondayIntegration": "monday.com",
+      "inventoryAudits": "Inwentaryzacje"
     },
     "home": {
       "viewAll": "Zobacz wszystko",
@@ -1155,7 +1156,16 @@
           "cancel": "Wróć",
           "confirmComplete": "Zakończ inwentaryzację",
           "completed": "Inwentaryzacja została zakończona.",
-          "completeError": "Nie udało się zakończyć inwentaryzacji."
+          "completeError": "Nie udało się zakończyć inwentaryzacji.",
+          "missing": "Brak",
+          "photoAttachment": "Zdj?cia jako za??czniki do uwagi",
+          "addPhoto": "Dodaj zdj?cie",
+          "uploadingPhoto": "Przesy?anie?",
+          "photosLimit": "Mo?esz doda? maksymalnie 5 zdj?? do jednego przedmiotu.",
+          "photoUploadError": "Nie uda?o si? przes?a? lub zapisa? zdj?cia.",
+          "photoDeleteError": "Zdj?cie od??czono, ale nie uda?o si? usun?? go z pami?ci.",
+          "attachmentPhoto": "Zdj?cie dokumentuj?ce inwentaryzacj?",
+          "removePhoto": "Usu? zdj?cie {number}"
         },
         "form": {
           "title": "Zaplanuj inwentaryzację",
@@ -1178,8 +1188,22 @@
           "noCategories": "Brak kategorii do wyboru.",
           "scopeRequired": "Wybierz co najmniej jeden przedmiot lub kategorię.",
           "cancel": "Anuluj",
-          "submit": "Zaplanuj inwentaryzację"
-        }
+          "submit": "Zaplanuj inwentaryzację",
+          "detailsTitle": "Szczeg??y inwentaryzacji",
+          "detailsDescription": "Ustaw termin i wybierz osoby, kt?re przeprowadz? inwentaryzacj?.",
+          "scopeTitle": "Przedmioty do sprawdzenia",
+          "scopeDescription": "Wyszukaj pojedyncze przedmioty lub dodaj wszystkie z kategorii.",
+          "membersError": "Nie uda?o si? wczyta? u?ytkownik?w sklepu.",
+          "categoryProductsAdded": "Dodano {count} przedmiot(?w) z kategorii.",
+          "categoryProductCount": "{count} przedmiot(?w)",
+          "addCategory": "Dodaj kategori?",
+          "submitting": "Planowanie?"
+        },
+        "heading": "Inwentaryzacje",
+        "scheduledDateLabel": "Zaplanowano na",
+        "startedAt": "Rozpocz?to",
+        "completedAt": "Zako?czono",
+        "description": "Planuj i przegl?daj inwentaryzacje przedmiot?w."
       },
       "form": {
         "photos": "Zdjęcia",
@@ -6292,7 +6316,9 @@
       "settingsReviewBooster": "Wzmacniacz opinii",
       "settingsTaxes": "Podatki",
       "productsEdit": "Edytuj",
-      "reservationsEdit": "Edytuj"
+      "reservationsEdit": "Edytuj",
+      "inventoryAudits": "Inwentaryzacje",
+      "inventoryAuditsNew": "Nowa inwentaryzacja"
     },
     "notificationsCenter": {
       "title": "Powiadomienia",

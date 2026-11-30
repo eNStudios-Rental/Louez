@@ -1,6 +1,6 @@
 import { getDashboardProductsList } from "@louez/api/services";
 
-import { getCurrentStore, hasPermission } from "@/lib/store-context";
+import { getCurrentStore } from "@/lib/store-context";
 import { getStoreLimits, getStorePlan } from "@/lib/plan-limits";
 import { ProductsPageContent } from "./products-page-content";
 import { PRODUCT_STATUS_FILTERS, type ProductStatusFilter } from "./types";
@@ -47,7 +47,6 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
       limits={limits.products}
       planSlug={plan.slug}
       currency={store.settings?.currency}
-      canWrite={hasPermission(store.role, "write")}
     />
   );
 }

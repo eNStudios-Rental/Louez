@@ -906,7 +906,8 @@
       "store": "Ma boutique",
       "multiStore": "Multi-boutiques",
       "aiCredits": "Crédits IA",
-      "mondayIntegration": "monday.com"
+      "mondayIntegration": "monday.com",
+      "inventoryAudits": "Inventaires"
     },
     "multiStore": {
       "title": "Multi-boutiques",
@@ -1191,7 +1192,16 @@
           "cancel": "Retour",
           "confirmComplete": "Terminer l’inventaire",
           "completed": "Inventaire terminé.",
-          "completeError": "Impossible de terminer cet inventaire."
+          "completeError": "Impossible de terminer cet inventaire.",
+          "missing": "Manquant",
+          "photoAttachment": "Photos jointes ? la note",
+          "addPhoto": "Ajouter une photo",
+          "uploadingPhoto": "Envoi?",
+          "photosLimit": "Vous pouvez joindre jusqu?? 5 photos par article.",
+          "photoUploadError": "Impossible d?envoyer ou d?enregistrer la photo.",
+          "photoDeleteError": "La photo a ?t? d?tach?e, mais n?a pas pu ?tre supprim?e du stockage.",
+          "attachmentPhoto": "Photo justificative de l?inventaire",
+          "removePhoto": "Supprimer la photo {number}"
         },
         "assignees": "Responsables",
         "scope": "Périmètre",
@@ -1217,8 +1227,22 @@
           "noCategories": "Aucune catégorie disponible.",
           "scopeRequired": "Choisissez au moins un article ou une catégorie.",
           "cancel": "Annuler",
-          "submit": "Planifier l’inventaire"
-        }
+          "submit": "Planifier l’inventaire",
+          "detailsTitle": "D?tails de l?inventaire",
+          "detailsDescription": "D?finissez la date et choisissez les personnes charg?es de l?inventaire.",
+          "scopeTitle": "Articles ? v?rifier",
+          "scopeDescription": "Recherchez des articles ou ajoutez tous ceux d?une cat?gorie.",
+          "membersError": "Impossible de charger les utilisateurs de la boutique.",
+          "categoryProductsAdded": "{count} article(s) ajout?(s) depuis la cat?gorie.",
+          "categoryProductCount": "{count} article(s)",
+          "addCategory": "Ajouter la cat?gorie",
+          "submitting": "Planification?"
+        },
+        "heading": "Inventaires",
+        "scheduledDateLabel": "Date pr?vue",
+        "startedAt": "Commenc? le",
+        "completedAt": "Termin? le",
+        "description": "Planifiez et consultez les inventaires de vos articles."
       },
       "form": {
         "photos": "Photos",
@@ -6279,7 +6303,9 @@
       "settingsReviewBooster": "Booster d'avis",
       "settingsTaxes": "Taxes",
       "productsEdit": "Modifier",
-      "reservationsEdit": "Modifier"
+      "reservationsEdit": "Modifier",
+      "inventoryAudits": "Inventaires",
+      "inventoryAuditsNew": "Nouvel inventaire"
     },
     "notificationsCenter": {
       "title": "Notifications",

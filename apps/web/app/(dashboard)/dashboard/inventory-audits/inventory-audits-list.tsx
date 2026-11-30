@@ -2,10 +2,8 @@
 
 import Link from "next/link";
 
-import { useState } from "react";
-
 import { useQuery } from "@tanstack/react-query";
-import { CalendarDays, ClipboardList, Package, Users } from "lucide-react";
+import { CalendarDays, ClipboardList, Clock3, Package, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Badge, Button, Card, CardContent, Skeleton } from "@louez/ui";
@@ -13,26 +11,29 @@ import { Badge, Button, Card, CardContent, Skeleton } from "@louez/ui";
 import { useFormatLocale } from "@/hooks/use-format-locale";
 import { inventoryAuditsQueries } from "@/lib/queries/inventory-audits.queries";
 
-import { InventoryAuditCreateDialog } from "./products-inventory-audit-create-dialog";
+import { formatInventoryAuditDateTime, formatInventoryAuditScheduledDate } from "./utils";
 
-interface ProductsInventoryReportsProps {
+interface InventoryAuditsListProps {
   canWrite: boolean;
 }
 
-export const ProductsInventoryReports = ({ canWrite }: ProductsInventoryReportsProps) => {
+export const InventoryAuditsList = ({ canWrite }: InventoryAuditsListProps) => {
   const t = useTranslations("dashboard.products.inventoryReports");
   const { intl: locale } = useFormatLocale();
-  const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const auditsQuery = useQuery(inventoryAuditsQueries.list());
   const audits = auditsQuery.data?.audits ?? [];
 
   return (
-    <div className="space-y-4">
-      {canWrite ? (
-        <div className="flex justify-end">
-          <Button onClick={() => setCreateDialogOpen(true)}>{t("planNew")}</Button>
+    <div className="space-y-4 sm:space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">{t("heading")}</h1>
+          <p className="text-muted-foreground mt-1 text-sm">{t("description")}</p>
         </div>
-      ) : null}
+        {canWrite ? (
+          <Button render={<Link href="/dashboard/inventory-audits/new" />}>{t("planNew")}</Button>
+        ) : null}
+      </div>
 
       {auditsQuery.isPending ? (
         <div className="space-y-3">
@@ -53,14 +54,12 @@ export const ProductsInventoryReports = ({ canWrite }: ProductsInventoryReportsP
             <ClipboardList className="size-8 text-muted-foreground" />
           </div>
           <h2 className="text-lg font-semibold">{t("emptyTitle")}</h2>
-          <p className="mt-2 max-w-sm text-sm text-muted-foreground">{t("emptyDescription")}</p>
+          <p className="text-muted-foreground mt-2 max-w-sm text-sm">{t("emptyDescription")}</p>
         </div>
       ) : (
         <div className="space-y-3">
           {audits.map((audit) => {
-            const formattedDate = new Intl.DateTimeFormat(locale, {
-              dateStyle: "long",
-            }).format(new Date(`${audit.scheduledDate}T00:00:00`));
+            const formattedDate = formatInventoryAuditScheduledDate(audit.scheduledDate, locale);
 
             return (
               <Link
@@ -77,8 +76,28 @@ export const ProductsInventoryReports = ({ canWrite }: ProductsInventoryReportsP
                         </h2>
                         <div className="text-muted-foreground flex items-center gap-2 text-sm">
                           <CalendarDays className="size-4 shrink-0" />
-                          <span>{formattedDate}</span>
+                          <span>
+                            {t("scheduledDateLabel")}: {formattedDate}
+                          </span>
                         </div>
+                        {audit.startedAt ? (
+                          <div className="text-muted-foreground flex items-center gap-2 text-sm">
+                            <Clock3 className="size-4 shrink-0" />
+                            <span>
+                              {t("startedAt")}:{" "}
+                              {formatInventoryAuditDateTime(audit.startedAt, locale)}
+                            </span>
+                          </div>
+                        ) : null}
+                        {audit.completedAt ? (
+                          <div className="text-muted-foreground flex items-center gap-2 text-sm">
+                            <Clock3 className="size-4 shrink-0" />
+                            <span>
+                              {t("completedAt")}:{" "}
+                              {formatInventoryAuditDateTime(audit.completedAt, locale)}
+                            </span>
+                          </div>
+                        ) : null}
                       </div>
                       <Badge
                         variant={
@@ -131,13 +150,6 @@ export const ProductsInventoryReports = ({ canWrite }: ProductsInventoryReportsP
           })}
         </div>
       )}
-
-      {canWrite && createDialogOpen ? (
-        <InventoryAuditCreateDialog
-          members={auditsQuery.data?.members ?? []}
-          onOpenChange={setCreateDialogOpen}
-        />
-      ) : null}
     </div>
   );
 };
