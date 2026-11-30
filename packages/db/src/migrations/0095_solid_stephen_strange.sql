@@ -28,7 +28,7 @@ CREATE TABLE `inventory_audit_records` (
 );
 --> statement-breakpoint
 ALTER TABLE `inventory_audits` ADD `status` enum('pending','in_progress','completed') DEFAULT 'pending' NOT NULL;--> statement-breakpoint
-ALTER TABLE `inventory_audit_product_snapshots` ADD CONSTRAINT `inventory_audit_product_snapshots_inventory_audit_id_inventory_audits_id_fk` FOREIGN KEY (`inventory_audit_id`) REFERENCES `inventory_audits`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE `inventory_audit_records` ADD CONSTRAINT `inventory_audit_records_product_snapshot_id_inventory_audit_product_snapshots_id_fk` FOREIGN KEY (`product_snapshot_id`) REFERENCES `inventory_audit_product_snapshots`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE `inventory_audit_product_snapshots` ADD CONSTRAINT `inv_audit_snapshots_audit_fk` FOREIGN KEY (`inventory_audit_id`) REFERENCES `inventory_audits`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE `inventory_audit_records` ADD CONSTRAINT `inv_audit_records_snapshot_fk` FOREIGN KEY (`product_snapshot_id`) REFERENCES `inventory_audit_product_snapshots`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX `inventory_audit_product_snapshots_product_idx` ON `inventory_audit_product_snapshots` (`product_id`);--> statement-breakpoint
 CREATE INDEX `inventory_audit_records_product_unit_idx` ON `inventory_audit_records` (`product_unit_id`);

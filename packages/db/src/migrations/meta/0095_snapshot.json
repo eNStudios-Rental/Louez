@@ -3111,8 +3111,8 @@
         }
       },
       "foreignKeys": {
-        "inventory_audit_assignees_inventory_audit_id_inventory_audits_id_fk": {
-          "name": "inventory_audit_assignees_inventory_audit_id_inventory_audits_id_fk",
+        "inv_audit_assignees_audit_fk": {
+          "name": "inv_audit_assignees_audit_fk",
           "tableFrom": "inventory_audit_assignees",
           "tableTo": "inventory_audits",
           "columnsFrom": [
@@ -3187,8 +3187,8 @@
         }
       },
       "foreignKeys": {
-        "inventory_audit_categories_inventory_audit_id_inventory_audits_id_fk": {
-          "name": "inventory_audit_categories_inventory_audit_id_inventory_audits_id_fk",
+        "inv_audit_categories_audit_fk": {
+          "name": "inv_audit_categories_audit_fk",
           "tableFrom": "inventory_audit_categories",
           "tableTo": "inventory_audits",
           "columnsFrom": [
@@ -3291,8 +3291,8 @@
         }
       },
       "foreignKeys": {
-        "inventory_audit_product_snapshots_inventory_audit_id_inventory_audits_id_fk": {
-          "name": "inventory_audit_product_snapshots_inventory_audit_id_inventory_audits_id_fk",
+        "inv_audit_snapshots_audit_fk": {
+          "name": "inv_audit_snapshots_audit_fk",
           "tableFrom": "inventory_audit_product_snapshots",
           "tableTo": "inventory_audits",
           "columnsFrom": [
@@ -3367,8 +3367,8 @@
         }
       },
       "foreignKeys": {
-        "inventory_audit_products_inventory_audit_id_inventory_audits_id_fk": {
-          "name": "inventory_audit_products_inventory_audit_id_inventory_audits_id_fk",
+        "inv_audit_products_audit_fk": {
+          "name": "inv_audit_products_audit_fk",
           "tableFrom": "inventory_audit_products",
           "tableTo": "inventory_audits",
           "columnsFrom": [
@@ -3493,8 +3493,8 @@
         }
       },
       "foreignKeys": {
-        "inventory_audit_records_product_snapshot_id_inventory_audit_product_snapshots_id_fk": {
-          "name": "inventory_audit_records_product_snapshot_id_inventory_audit_product_snapshots_id_fk",
+        "inv_audit_records_snapshot_fk": {
+          "name": "inv_audit_records_snapshot_fk",
           "tableFrom": "inventory_audit_records",
           "tableTo": "inventory_audit_product_snapshots",
           "columnsFrom": [

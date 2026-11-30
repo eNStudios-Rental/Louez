@@ -1227,9 +1227,7 @@ export const inventoryAuditProductSnapshots = mysqlTable(
   "inventory_audit_product_snapshots",
   {
     id: id(),
-    inventoryAuditId: varchar("inventory_audit_id", { length: 21 })
-      .notNull()
-      .references(() => inventoryAudits.id, { onDelete: "cascade" }),
+    inventoryAuditId: varchar("inventory_audit_id", { length: 21 }).notNull(),
     productId: varchar("product_id", { length: 21 }).notNull(),
     productName: varchar("product_name", { length: 255 }).notNull(),
     productImage: text("product_image"),
@@ -1243,6 +1241,11 @@ export const inventoryAuditProductSnapshots = mysqlTable(
       table.productId,
     ),
     productIdx: index("inventory_audit_product_snapshots_product_idx").on(table.productId),
+    auditFk: foreignKey({
+      name: "inv_audit_snapshots_audit_fk",
+      columns: [table.inventoryAuditId],
+      foreignColumns: [inventoryAudits.id],
+    }).onDelete("cascade"),
   }),
 );
 
@@ -1250,9 +1253,7 @@ export const inventoryAuditRecords = mysqlTable(
   "inventory_audit_records",
   {
     id: id(),
-    productSnapshotId: varchar("product_snapshot_id", { length: 21 })
-      .notNull()
-      .references(() => inventoryAuditProductSnapshots.id, { onDelete: "cascade" }),
+    productSnapshotId: varchar("product_snapshot_id", { length: 21 }).notNull(),
     productUnitId: varchar("product_unit_id", { length: 21 }),
     recordNumber: int("record_number").notNull(),
     referenceNumber: varchar("reference_number", { length: 255 }),
@@ -1269,6 +1270,11 @@ export const inventoryAuditRecords = mysqlTable(
       table.recordNumber,
     ),
     productUnitIdx: index("inventory_audit_records_product_unit_idx").on(table.productUnitId),
+    snapshotFk: foreignKey({
+      name: "inv_audit_records_snapshot_fk",
+      columns: [table.productSnapshotId],
+      foreignColumns: [inventoryAuditProductSnapshots.id],
+    }).onDelete("cascade"),
   }),
 );
 
@@ -1276,9 +1282,7 @@ export const inventoryAuditAssignees = mysqlTable(
   "inventory_audit_assignees",
   {
     id: id(),
-    inventoryAuditId: varchar("inventory_audit_id", { length: 21 })
-      .notNull()
-      .references(() => inventoryAudits.id, { onDelete: "cascade" }),
+    inventoryAuditId: varchar("inventory_audit_id", { length: 21 }).notNull(),
     userId: varchar("user_id", { length: 21 }).notNull(),
     createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
   },
@@ -1288,6 +1292,11 @@ export const inventoryAuditAssignees = mysqlTable(
       table.userId,
     ),
     userIdx: index("inventory_audit_assignees_user_idx").on(table.userId),
+    auditFk: foreignKey({
+      name: "inv_audit_assignees_audit_fk",
+      columns: [table.inventoryAuditId],
+      foreignColumns: [inventoryAudits.id],
+    }).onDelete("cascade"),
   }),
 );
 
@@ -1295,9 +1304,7 @@ export const inventoryAuditProducts = mysqlTable(
   "inventory_audit_products",
   {
     id: id(),
-    inventoryAuditId: varchar("inventory_audit_id", { length: 21 })
-      .notNull()
-      .references(() => inventoryAudits.id, { onDelete: "cascade" }),
+    inventoryAuditId: varchar("inventory_audit_id", { length: 21 }).notNull(),
     productId: varchar("product_id", { length: 21 }).notNull(),
     createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
   },
@@ -1307,6 +1314,11 @@ export const inventoryAuditProducts = mysqlTable(
       table.productId,
     ),
     productIdx: index("inventory_audit_products_product_idx").on(table.productId),
+    auditFk: foreignKey({
+      name: "inv_audit_products_audit_fk",
+      columns: [table.inventoryAuditId],
+      foreignColumns: [inventoryAudits.id],
+    }).onDelete("cascade"),
   }),
 );
 
@@ -1314,9 +1326,7 @@ export const inventoryAuditCategories = mysqlTable(
   "inventory_audit_categories",
   {
     id: id(),
-    inventoryAuditId: varchar("inventory_audit_id", { length: 21 })
-      .notNull()
-      .references(() => inventoryAudits.id, { onDelete: "cascade" }),
+    inventoryAuditId: varchar("inventory_audit_id", { length: 21 }).notNull(),
     categoryId: varchar("category_id", { length: 21 }).notNull(),
     createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
   },
@@ -1326,6 +1336,11 @@ export const inventoryAuditCategories = mysqlTable(
       table.categoryId,
     ),
     categoryIdx: index("inventory_audit_categories_category_idx").on(table.categoryId),
+    auditFk: foreignKey({
+      name: "inv_audit_categories_audit_fk",
+      columns: [table.inventoryAuditId],
+      foreignColumns: [inventoryAudits.id],
+    }).onDelete("cascade"),
   }),
 );
 
