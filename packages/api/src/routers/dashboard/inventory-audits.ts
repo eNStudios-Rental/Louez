@@ -1,0 +1,176 @@
+import { ORPCError } from "@orpc/server";
+import { z } from "zod";
+
+import { dashboardProcedure, requirePermission } from "../../procedures";
+import {
+  completeInventoryAudit,
+  createInventoryAudit,
+  getInventoryAuditDetails,
+  getInventoryAudits,
+  searchInventoryAuditProducts,
+  startInventoryAudit,
+  updateInventoryAuditRecord,
+} from "../../services/inventory-audits";
+
+const auditStatusSchema = z.enum(["pending", "in_progress", "completed"]);
+const auditConditionSchema = z.enum(["good", "worn", "damaged"]);
+
+const auditMemberSchema = z.object({
+  id: z.string(),
+  name: z.string().nullable(),
+  email: z.string(),
+});
+
+const auditProductSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+});
+
+const auditSchema = z.object({
+  id: z.string(),
+  title: z.string().nullable(),
+  scheduledDate: z.string(),
+  status: auditStatusSchema,
+  createdAt: z.date(),
+  assignees: z.array(auditMemberSchema),
+  products: z.array(auditProductSchema),
+  categories: z.array(auditProductSchema),
+});
+
+const auditRecordSchema = z.object({
+  id: z.string(),
+  recordNumber: z.number().int(),
+  referenceNumber: z.string().nullable(),
+  serialNumber: z.string().nullable(),
+  condition: auditConditionSchema.nullable(),
+  notes: z.string().nullable(),
+  checkedAt: z.date().nullable(),
+});
+
+const auditDetailSchema = z.object({
+  id: z.string(),
+  title: z.string().nullable(),
+  scheduledDate: z.string(),
+  status: auditStatusSchema,
+  createdAt: z.date(),
+  assignees: z.array(auditMemberSchema),
+  categories: z.array(auditProductSchema),
+  products: z.array(
+    z.object({
+      id: z.string(),
+      productId: z.string(),
+      productName: z.string(),
+      productImage: z.string().nullable(),
+      stockKind: z.enum(["returnable", "consumable", "untracked"]),
+      trackUnits: z.boolean(),
+      records: z.array(auditRecordSchema),
+    }),
+  ),
+});
+
+const list = dashboardProcedure
+  .output(
+    z.object({
+      audits: z.array(auditSchema),
+      members: z.array(auditMemberSchema),
+    }),
+  )
+  .handler(({ context }) => getInventoryAudits(context.store.id));
+
+const detail = dashboardProcedure
+  .input(z.object({ auditId: z.string().min(1) }))
+  .output(auditDetailSchema)
+  .handler(({ context, input }) => getInventoryAuditDetails(context.store.id, input.auditId));
+
+const searchProducts = dashboardProcedure
+  .input(z.object({ query: z.string().trim().min(1).max(100) }))
+  .output(z.array(auditProductSchema))
+  .handler(({ context, input }) => searchInventoryAuditProducts(context.store.id, input.query));
+
+const createInputSchema = z
+  .object({
+    title: z.string().trim().max(255).optional(),
+    scheduledDate: z.iso.date(),
+    assigneeIds: z.array(z.string().min(1)).min(1).max(100),
+    productIds: z.array(z.string().min(1)).max(200),
+    categoryIds: z.array(z.string().min(1)).max(200),
+  })
+  .refine((input) => input.productIds.length > 0 || input.categoryIds.length > 0, {
+    message: "errors.invalidData",
+    path: ["productIds"],
+  })
+  .refine((input) => new Set(input.assigneeIds).size === input.assigneeIds.length, {
+    message: "errors.invalidData",
+    path: ["assigneeIds"],
+  })
+  .refine((input) => new Set(input.productIds).size === input.productIds.length, {
+    message: "errors.invalidData",
+    path: ["productIds"],
+  })
+  .refine((input) => new Set(input.categoryIds).size === input.categoryIds.length, {
+    message: "errors.invalidData",
+    path: ["categoryIds"],
+  });
+
+const create = requirePermission("write")
+  .input(createInputSchema)
+  .output(z.object({ id: z.string() }))
+  .handler(({ context, input }) => {
+    if (input.productIds.length === 0 && input.categoryIds.length === 0) {
+      throw new ORPCError("BAD_REQUEST", { message: "errors.invalidData" });
+    }
+
+    return createInventoryAudit({
+      ...input,
+      storeId: context.store.id,
+      userId: context.session.user.id,
+    });
+  });
+
+const start = requirePermission("write")
+  .input(z.object({ auditId: z.string().min(1) }))
+  .output(z.object({ status: z.literal("in_progress") }))
+  .handler(({ context, input }) =>
+    startInventoryAudit({ storeId: context.store.id, auditId: input.auditId }),
+  );
+
+const updateRecordInputSchema = z
+  .object({
+    auditId: z.string().min(1),
+    recordId: z.string().min(1),
+    condition: auditConditionSchema.nullable().optional(),
+    notes: z.string().max(5000).nullable().optional(),
+    checked: z.boolean().optional(),
+  })
+  .refine(
+    (input) =>
+      input.condition !== undefined || input.notes !== undefined || input.checked !== undefined,
+    { message: "errors.invalidData" },
+  );
+
+const updateRecord = requirePermission("write")
+  .input(updateRecordInputSchema)
+  .output(z.object({ id: z.string() }))
+  .handler(({ context, input }) =>
+    updateInventoryAuditRecord({
+      ...input,
+      storeId: context.store.id,
+    }),
+  );
+
+const complete = requirePermission("write")
+  .input(z.object({ auditId: z.string().min(1) }))
+  .output(z.object({ status: z.literal("completed") }))
+  .handler(({ context, input }) =>
+    completeInventoryAudit({ storeId: context.store.id, auditId: input.auditId }),
+  );
+
+export const dashboardInventoryAuditsRouter = {
+  list,
+  detail,
+  searchProducts,
+  create,
+  start,
+  updateRecord,
+  complete,
+};

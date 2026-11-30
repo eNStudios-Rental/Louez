@@ -6,6 +6,7 @@ import { dashboardApiKeysRouter } from "./api-keys";
 import { dashboardCategoriesRouter } from "./categories";
 import { dashboardCustomersRouter } from "./customers";
 import { dashboardIntegrationsRouter } from "./integrations";
+import { dashboardInventoryAuditsRouter } from "./inventory-audits";
 import { dashboardNotificationsRouter } from "./notifications";
 import { dashboardOnboardingRouter } from "./onboarding";
 import { dashboardOnlineStoreRouter } from "./online-store";
@@ -43,6 +44,7 @@ export const dashboardRouter = {
   categories: dashboardCategoriesRouter,
   customers: dashboardCustomersRouter,
   integrations: dashboardIntegrationsRouter,
+  inventoryAudits: dashboardInventoryAuditsRouter,
   reservations: dashboardReservationsRouter,
   search: dashboardSearchRouter,
   onboarding: dashboardOnboardingRouter,

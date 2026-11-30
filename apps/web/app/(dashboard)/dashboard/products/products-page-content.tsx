@@ -16,6 +16,7 @@ import { categoriesQueries } from "@/lib/queries/categories.queries";
 import { productsQueries } from "@/lib/queries/products.queries";
 import { ProductsTable } from "./products-table";
 import { ProductsFilters, useProductsFilters } from "./products-filters";
+import { ProductsInventoryReports } from "./products-inventory-reports";
 import { ProductsOrderDialog } from "./products-order-dialog";
 import { UpgradeModal, LimitBanner, BlurOverlay } from "@/components/dashboard/upgrade-modal";
 import type { LimitStatus } from "@/lib/plan-limits";
@@ -34,6 +35,7 @@ interface ProductsPageContentProps {
   limits: LimitStatus;
   planSlug: string;
   currency?: string;
+  canWrite: boolean;
 }
 
 export function ProductsPageContent({
@@ -42,6 +44,7 @@ export function ProductsPageContent({
   limits,
   planSlug,
   currency,
+  canWrite,
 }: ProductsPageContentProps) {
   const t = useTranslations("dashboard.products");
   const queryClient = useQueryClient();
@@ -49,7 +52,7 @@ export function ProductsPageContent({
   const [showOrderDialog, setShowOrderDialog] = useState(false);
   const [categoryManagerOpen, setCategoryManagerOpen] = useState(false);
   const [bundleManagerOpen, setBundleManagerOpen] = useState(false);
-  const { status, categoryIds, search, setCategoryIds, setSearch } = useProductsFilters();
+  const { status, tab, categoryIds, search, setCategoryIds, setSearch } = useProductsFilters();
   // Fetch once typing pauses, but drop the search right away when it is cleared
   const debouncedSearch = useDebounce(search.trim(), 300);
   const querySearch = search.trim() ? debouncedSearch : "";
@@ -67,8 +70,12 @@ export function ProductsPageContent({
     initialData: matchesInitialFilters ? initialData : undefined,
     // Keep the previous list on screen while the new filter loads
     placeholderData: (previousData) => previousData,
+    enabled: tab === "products",
   });
-  const categoriesQuery = useQuery(categoriesQueries.list());
+  const categoriesQuery = useQuery({
+    ...categoriesQueries.list(),
+    enabled: tab === "products",
+  });
 
   const products = productsQuery.data?.products ?? [];
   const counts = productsQuery.data?.counts ?? EMPTY_COUNTS;
@@ -160,12 +167,16 @@ export function ProductsPageContent({
         )}
       </div>
 
+      {tab === "inventory-reports" && <ProductsInventoryReports canWrite={canWrite} />}
+
       {/* Products Table - Visible */}
       <div
         className={
-          productsQuery.isPlaceholderData || productsQuery.isFetching
-            ? "opacity-60 transition-opacity"
-            : "transition-opacity"
+          tab !== "products"
+            ? "hidden"
+            : productsQuery.isPlaceholderData || productsQuery.isFetching
+              ? "opacity-60 transition-opacity"
+              : "transition-opacity"
         }
       >
         {querySearch && products.length === 0 ? (
@@ -185,7 +196,7 @@ export function ProductsPageContent({
       </div>
 
       {/* Blurred Products Section */}
-      {blurredProducts.length > 0 && (
+      {tab === "products" && blurredProducts.length > 0 && (
         <div className="relative">
           {/* Blurred table */}
           <div className="blur-sm pointer-events-none select-none opacity-60">
@@ -219,10 +230,7 @@ export function ProductsPageContent({
       />
 
       {/* Product bundles management drawer */}
-      <ProductBundleManagerDrawer
-        open={bundleManagerOpen}
-        onOpenChange={setBundleManagerOpen}
-      />
+      <ProductBundleManagerDrawer open={bundleManagerOpen} onOpenChange={setBundleManagerOpen} />
 
       {/* Products Order Dialog */}
       <ProductsOrderDialog

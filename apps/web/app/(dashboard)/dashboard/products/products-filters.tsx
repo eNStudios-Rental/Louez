@@ -13,7 +13,13 @@ import {
 import { ProductsFiltersView } from "./products-filters-view";
 
 import { type CategoryFilterOption } from "./category-filter-combobox";
-import { PRODUCT_STATUS_FILTERS, type ProductCounts, type ProductStatusFilter } from "./types";
+import {
+  PRODUCT_STATUS_FILTERS,
+  PRODUCTS_TABS,
+  type ProductCounts,
+  type ProductStatusFilter,
+  type ProductsTab,
+} from "./types";
 
 /**
  * Products list filters, kept in the URL so links stay shareable.
@@ -29,6 +35,7 @@ export function useProductsFilters() {
   const [state, setFilters] = useQueryStates(
     {
       status: parseAsStringLiteral(PRODUCT_STATUS_FILTERS).withDefault("all"),
+      tab: parseAsStringLiteral(PRODUCTS_TABS).withDefault("products"),
       category: parseAsArrayOf(parseAsString).withDefault([]),
       search: parseAsString.withDefault(""),
     },
@@ -43,9 +50,11 @@ export function useProductsFilters() {
 
   return {
     status: state.status,
+    tab: state.tab,
     categoryIds,
     search: state.search,
-    setStatus: (status: ProductStatusFilter) => void setFilters({ status }),
+    setStatus: (status: ProductStatusFilter) => void setFilters({ status, tab: "products" }),
+    setTab: (tab: ProductsTab) => void setFilters({ tab }),
     setCategoryIds: (category: string[]) => void setFilters({ category }),
     // Typing replaces the history entry instead of pushing one per word
     setSearch: (search: string) =>

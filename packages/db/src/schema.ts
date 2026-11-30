@@ -1204,6 +1204,131 @@ export const productCategories = mysqlTable(
   }),
 );
 
+export const inventoryAudits = mysqlTable(
+  "inventory_audits",
+  {
+    id: id(),
+    storeId: varchar("store_id", { length: 21 }).notNull(),
+    title: varchar("title", { length: 255 }),
+    scheduledDate: date("scheduled_date", { mode: "string" }).notNull(),
+    status: mysqlEnum("status", ["pending", "in_progress", "completed"])
+      .notNull()
+      .default("pending"),
+    createdBy: varchar("created_by", { length: 21 }).notNull(),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" }).defaultNow().notNull(),
+  },
+  (table) => ({
+    storeDateIdx: index("inventory_audits_store_date_idx").on(table.storeId, table.scheduledDate),
+  }),
+);
+
+export const inventoryAuditProductSnapshots = mysqlTable(
+  "inventory_audit_product_snapshots",
+  {
+    id: id(),
+    inventoryAuditId: varchar("inventory_audit_id", { length: 21 })
+      .notNull()
+      .references(() => inventoryAudits.id, { onDelete: "cascade" }),
+    productId: varchar("product_id", { length: 21 }).notNull(),
+    productName: varchar("product_name", { length: 255 }).notNull(),
+    productImage: text("product_image"),
+    stockKind: mysqlEnum("stock_kind", ["returnable", "consumable", "untracked"]).notNull(),
+    trackUnits: boolean("track_units").notNull(),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+  },
+  (table) => ({
+    uniqueAuditProduct: unique("inventory_audit_product_snapshots_unique").on(
+      table.inventoryAuditId,
+      table.productId,
+    ),
+    productIdx: index("inventory_audit_product_snapshots_product_idx").on(table.productId),
+  }),
+);
+
+export const inventoryAuditRecords = mysqlTable(
+  "inventory_audit_records",
+  {
+    id: id(),
+    productSnapshotId: varchar("product_snapshot_id", { length: 21 })
+      .notNull()
+      .references(() => inventoryAuditProductSnapshots.id, { onDelete: "cascade" }),
+    productUnitId: varchar("product_unit_id", { length: 21 }),
+    recordNumber: int("record_number").notNull(),
+    referenceNumber: varchar("reference_number", { length: 255 }),
+    serialNumber: varchar("serial_number", { length: 255 }),
+    condition: mysqlEnum("condition", ["good", "worn", "damaged"]),
+    notes: text("notes"),
+    checkedAt: timestamp("checked_at", { mode: "date" }),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" }).defaultNow().notNull(),
+  },
+  (table) => ({
+    uniqueSnapshotRecord: unique("inventory_audit_records_snapshot_record_unique").on(
+      table.productSnapshotId,
+      table.recordNumber,
+    ),
+    productUnitIdx: index("inventory_audit_records_product_unit_idx").on(table.productUnitId),
+  }),
+);
+
+export const inventoryAuditAssignees = mysqlTable(
+  "inventory_audit_assignees",
+  {
+    id: id(),
+    inventoryAuditId: varchar("inventory_audit_id", { length: 21 })
+      .notNull()
+      .references(() => inventoryAudits.id, { onDelete: "cascade" }),
+    userId: varchar("user_id", { length: 21 }).notNull(),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+  },
+  (table) => ({
+    uniqueAuditUser: unique("inventory_audit_assignees_unique").on(
+      table.inventoryAuditId,
+      table.userId,
+    ),
+    userIdx: index("inventory_audit_assignees_user_idx").on(table.userId),
+  }),
+);
+
+export const inventoryAuditProducts = mysqlTable(
+  "inventory_audit_products",
+  {
+    id: id(),
+    inventoryAuditId: varchar("inventory_audit_id", { length: 21 })
+      .notNull()
+      .references(() => inventoryAudits.id, { onDelete: "cascade" }),
+    productId: varchar("product_id", { length: 21 }).notNull(),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+  },
+  (table) => ({
+    uniqueAuditProduct: unique("inventory_audit_products_unique").on(
+      table.inventoryAuditId,
+      table.productId,
+    ),
+    productIdx: index("inventory_audit_products_product_idx").on(table.productId),
+  }),
+);
+
+export const inventoryAuditCategories = mysqlTable(
+  "inventory_audit_categories",
+  {
+    id: id(),
+    inventoryAuditId: varchar("inventory_audit_id", { length: 21 })
+      .notNull()
+      .references(() => inventoryAudits.id, { onDelete: "cascade" }),
+    categoryId: varchar("category_id", { length: 21 }).notNull(),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+  },
+  (table) => ({
+    uniqueAuditCategory: unique("inventory_audit_categories_unique").on(
+      table.inventoryAuditId,
+      table.categoryId,
+    ),
+    categoryIdx: index("inventory_audit_categories_category_idx").on(table.categoryId),
+  }),
+);
+
 // ============================================================================
 // Product Pricing Tiers (Tiered/Progressive Pricing)
 // ============================================================================
