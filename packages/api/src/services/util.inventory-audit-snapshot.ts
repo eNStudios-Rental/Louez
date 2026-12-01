@@ -38,6 +38,11 @@ export const mergeInventoryAuditProducts = <T extends { id: string }>(
   return [...productsById.values()];
 };
 
+const getInventoryAuditRecordCount = (product: InventoryAuditProductSeed): number => {
+  if (product.stockKind !== "returnable") return 1;
+  return product.trackUnits ? product.units.length : Math.max(0, product.quantity);
+};
+
 export const buildInventoryAuditRecordSeeds = (
   product: InventoryAuditProductSeed,
 ): InventoryAuditRecordSeed[] => {
@@ -50,7 +55,7 @@ export const buildInventoryAuditRecordSeeds = (
     }));
   }
 
-  const count = product.stockKind === "returnable" ? Math.max(0, product.quantity) : 1;
+  const count = getInventoryAuditRecordCount(product);
   return Array.from({ length: count }, (_, index) => ({
     productUnitId: null,
     recordNumber: index + 1,
@@ -58,3 +63,6 @@ export const buildInventoryAuditRecordSeeds = (
     serialNumber: null,
   }));
 };
+
+export const hasInventoryAuditRecords = (product: InventoryAuditProductSeed): boolean =>
+  getInventoryAuditRecordCount(product) > 0;

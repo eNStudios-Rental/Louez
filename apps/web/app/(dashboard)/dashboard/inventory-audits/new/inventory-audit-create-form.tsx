@@ -39,6 +39,7 @@ import { mergeInventoryAuditSelections } from "../utils";
 interface SelectedProduct {
   id: string;
   name: string;
+  hasRecords: boolean;
 }
 
 interface InventoryAuditFormValues {
@@ -132,17 +133,33 @@ export const InventoryAuditCreateForm = () => {
     },
   });
 
+  const notifySkippedProducts = (products: readonly SelectedProduct[]) => {
+    if (products.length === 0) return;
+
+    toastManager.add({
+      title: t("detail.noRecords"),
+      description: products
+        .slice(0, 3)
+        .map((product) => product.name)
+        .join(", "),
+      type: "error",
+    });
+  };
+
   const allProductsMutation = useMutation({
     mutationFn: () => queryClient.fetchQuery(inventoryAuditsQueries.allProducts()),
     onSuccess: (products) => {
+      const eligibleProducts = products.filter((product) => product.hasRecords);
+      notifySkippedProducts(products.filter((product) => !product.hasRecords));
+
       if (products.length > 5000) {
         toastManager.add({ title: t("form.allProductsLimit"), type: "error" });
         return;
       }
 
-      setSelectedProducts((current) => mergeInventoryAuditSelections(current, products));
+      setSelectedProducts((current) => mergeInventoryAuditSelections(current, eligibleProducts));
       form.setFieldValue("productIds", (current) => [
-        ...new Set([...current, ...products.map((product) => product.id)]),
+        ...new Set([...current, ...eligibleProducts.map((product) => product.id)]),
       ]);
     },
     onError: () => {
@@ -154,21 +171,30 @@ export const InventoryAuditCreateForm = () => {
     mutationFn: (categoryId: string) =>
       queryClient.fetchQuery(inventoryAuditsQueries.categoryProducts(categoryId)),
     onSuccess: (products) => {
+      const eligibleProducts = products.filter((product) => product.hasRecords);
+      notifySkippedProducts(products.filter((product) => !product.hasRecords));
+      if (eligibleProducts.length === 0) return;
+
       const mergedProductIds = new Set([
         ...form.getFieldValue("productIds"),
-        ...products.map((product) => product.id),
+        ...eligibleProducts.map((product) => product.id),
       ]);
       if (mergedProductIds.size > 5000) {
         toastManager.add({ title: t("form.allProductsLimit"), type: "error" });
         return;
       }
 
-      setSelectedProducts((current) => mergeInventoryAuditSelections(current, products));
+      const addedCount = eligibleProducts.filter(
+        (product) => !form.getFieldValue("productIds").includes(product.id),
+      ).length;
+      setSelectedProducts((current) => mergeInventoryAuditSelections(current, eligibleProducts));
       form.setFieldValue("productIds", [...mergedProductIds]);
-      toastManager.add({
-        title: t("form.categoryProductsAdded", { count: products.length }),
-        type: "success",
-      });
+      if (addedCount > 0) {
+        toastManager.add({
+          title: t("form.categoryProductsAdded", { count: addedCount }),
+          type: "success",
+        });
+      }
     },
     onError: () => {
       toastManager.add({ title: t("form.categoriesError"), type: "error" });
@@ -390,6 +416,8 @@ export const InventoryAuditCreateForm = () => {
                                     onClick={() => {
                                       if (isSelected) {
                                         removeProduct(product.id);
+                                      } else if (!product.hasRecords) {
+                                        notifySkippedProducts([product]);
                                       } else {
                                         field.handleChange([
                                           ...new Set([...field.state.value, product.id]),
