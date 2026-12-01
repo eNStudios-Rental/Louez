@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   buildInventoryAuditRecordSeeds,
   canUpdateInventoryAuditRecord,
+  hasInventoryAuditRecords,
   mergeInventoryAuditProducts,
 } from "./util.inventory-audit-snapshot";
 
@@ -63,6 +64,59 @@ test("consumable and untracked products each create one record", () => {
       1,
     );
   }
+});
+
+test("reports whether a product will create any inventory audit records", () => {
+  assert.equal(
+    hasInventoryAuditRecords({
+      id: "empty-simple",
+      quantity: 0,
+      stockKind: "returnable",
+      trackUnits: false,
+      units: [],
+    }),
+    false,
+  );
+  assert.equal(
+    hasInventoryAuditRecords({
+      id: "simple",
+      quantity: 2,
+      stockKind: "returnable",
+      trackUnits: false,
+      units: [],
+    }),
+    true,
+  );
+  assert.equal(
+    hasInventoryAuditRecords({
+      id: "empty-tracked",
+      quantity: 10,
+      stockKind: "returnable",
+      trackUnits: true,
+      units: [],
+    }),
+    false,
+  );
+  assert.equal(
+    hasInventoryAuditRecords({
+      id: "tracked",
+      quantity: 10,
+      stockKind: "returnable",
+      trackUnits: true,
+      units: [{ id: "unit", identifier: "REF-1", serialNumber: null }],
+    }),
+    true,
+  );
+  assert.equal(
+    hasInventoryAuditRecords({
+      id: "zero-quantity-consumable",
+      quantity: 0,
+      stockKind: "consumable",
+      trackUnits: false,
+      units: [],
+    }),
+    true,
+  );
 });
 
 test("category selection does not duplicate individually selected products", () => {

@@ -23,7 +23,9 @@ import { isOwnedImageUrl } from "@louez/validations";
 import {
   buildInventoryAuditRecordSeeds,
   canUpdateInventoryAuditRecord,
+  hasInventoryAuditRecords,
   mergeInventoryAuditProducts,
+  type InventoryAuditProductSeed,
 } from "./util.inventory-audit-snapshot";
 import { getCategoryIdsWithDescendants } from "./category-hierarchy";
 import {
@@ -32,6 +34,50 @@ import {
 } from "./util.inventory-audit-scope";
 
 const escapeLikePattern = (term: string): string => term.replace(/[\\%_]/g, (char) => `\\${char}`);
+
+type InventoryAuditProductCandidate = Omit<InventoryAuditProductSeed, "units"> & {
+  name: string;
+};
+
+async function addInventoryAuditRecordAvailability(candidates: InventoryAuditProductCandidate[]) {
+  const trackedProductIds = candidates
+    .filter((product) => product.stockKind === "returnable" && product.trackUnits)
+    .map((product) => product.id);
+  const activeUnits =
+    trackedProductIds.length > 0
+      ? await db
+          .select({
+            id: productUnits.id,
+            productId: productUnits.productId,
+            identifier: productUnits.identifier,
+            serialNumber: productUnits.serialNumber,
+          })
+          .from(productUnits)
+          .where(
+            and(
+              inArray(productUnits.productId, trackedProductIds),
+              eq(productUnits.lifecycleStatus, "active"),
+            ),
+          )
+          .orderBy(asc(productUnits.productId), asc(productUnits.identifier))
+      : [];
+  const activeUnitsByProduct = new Map<string, typeof activeUnits>();
+
+  for (const unit of activeUnits) {
+    const units = activeUnitsByProduct.get(unit.productId) ?? [];
+    units.push(unit);
+    activeUnitsByProduct.set(unit.productId, units);
+  }
+
+  return candidates.map(({ name, ...product }) => ({
+    id: product.id,
+    name,
+    hasRecords: hasInventoryAuditRecords({
+      ...product,
+      units: activeUnitsByProduct.get(product.id) ?? [],
+    }),
+  }));
+}
 
 async function getInventoryAuditScopeContext(storeId: string, productIds: string[]) {
   if (productIds.length === 0) {
@@ -335,10 +381,13 @@ export async function searchInventoryAuditProducts(storeId: string, query: strin
   const tokens = query.trim().split(/\s+/).filter(Boolean);
   if (tokens.length === 0) return [];
 
-  return db
+  const candidates = await db
     .select({
       id: products.id,
       name: products.name,
+      quantity: products.quantity,
+      stockKind: products.stockKind,
+      trackUnits: products.trackUnits,
     })
     .from(products)
     .where(
@@ -349,18 +398,25 @@ export async function searchInventoryAuditProducts(storeId: string, query: strin
     )
     .orderBy(asc(products.name))
     .limit(30);
+
+  return addInventoryAuditRecordAvailability(candidates);
 }
 
 export async function getInventoryAuditAllProducts(storeId: string) {
-  return db
+  const candidates = await db
     .select({
       id: products.id,
       name: products.name,
+      quantity: products.quantity,
+      stockKind: products.stockKind,
+      trackUnits: products.trackUnits,
     })
     .from(products)
     .where(eq(products.storeId, storeId))
     .orderBy(asc(products.name))
     .limit(5001);
+
+  return addInventoryAuditRecordAvailability(candidates);
 }
 
 export async function getInventoryAuditCategoryProducts(storeId: string, categoryId: string) {
@@ -375,7 +431,13 @@ export async function getInventoryAuditCategoryProducts(storeId: string, categor
   }
 
   const productsInCategory = await db
-    .select({ id: products.id, name: products.name })
+    .select({
+      id: products.id,
+      name: products.name,
+      quantity: products.quantity,
+      stockKind: products.stockKind,
+      trackUnits: products.trackUnits,
+    })
     .from(products)
     .leftJoin(productCategories, eq(productCategories.productId, products.id))
     .where(
@@ -389,7 +451,9 @@ export async function getInventoryAuditCategoryProducts(storeId: string, categor
     )
     .orderBy(asc(products.name));
 
-  return [...new Map(productsInCategory.map((product) => [product.id, product])).values()];
+  return addInventoryAuditRecordAvailability([
+    ...new Map(productsInCategory.map((product) => [product.id, product])).values(),
+  ]);
 }
 
 interface CreateInventoryAuditParams {

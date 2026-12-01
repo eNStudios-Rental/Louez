@@ -29,6 +29,10 @@ const auditProductSchema = z.object({
   name: z.string(),
 });
 
+const auditProductSelectionSchema = auditProductSchema.extend({
+  hasRecords: z.boolean(),
+});
+
 const auditSchema = z.object({
   id: z.string(),
   title: z.string().nullable(),
@@ -109,16 +113,16 @@ const detail = dashboardProcedure
 
 const searchProducts = dashboardProcedure
   .input(z.object({ query: z.string().trim().min(1).max(100) }))
-  .output(z.array(auditProductSchema))
+  .output(z.array(auditProductSelectionSchema))
   .handler(({ context, input }) => searchInventoryAuditProducts(context.store.id, input.query));
 
 const allProducts = dashboardProcedure
-  .output(z.array(auditProductSchema))
+  .output(z.array(auditProductSelectionSchema))
   .handler(({ context }) => getInventoryAuditAllProducts(context.store.id));
 
 const categoryProducts = dashboardProcedure
   .input(z.object({ categoryId: z.string().min(1) }))
-  .output(z.array(auditProductSchema))
+  .output(z.array(auditProductSelectionSchema))
   .handler(({ context, input }) =>
     getInventoryAuditCategoryProducts(context.store.id, input.categoryId),
   );

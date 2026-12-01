@@ -66,7 +66,7 @@ export const InventoryAuditDetail = ({ auditId, canWrite }: InventoryAuditDetail
   const { intl: locale } = useFormatLocale();
   const queryClient = useQueryClient();
   const [completeDialogOpen, setCompleteDialogOpen] = useState(false);
-  const [openProductIds, setOpenProductIds] = useState<Set<string>>(() => new Set());
+  const [openProductId, setOpenProductId] = useState<string | null>(null);
   const [identifierSearch, setIdentifierSearch] = useState("");
   const [lookupStatus, setLookupStatus] = useState<"notFound" | "ambiguous" | null>(null);
   const [highlightedRecordId, setHighlightedRecordId] = useState<string | null>(null);
@@ -95,17 +95,35 @@ export const InventoryAuditDetail = ({ auditId, canWrite }: InventoryAuditDetail
     const [match] = matches;
     if (!match) return;
     setLookupStatus(null);
-    setOpenProductIds((current) => new Set(current).add(match.productId));
+    setOpenProductId(match.productId);
     setHighlightedRecordId(match.recordId);
   }, [audit, debouncedIdentifier]);
 
   useEffect(() => {
     if (!highlightedRecordId) return;
-    const recordElement = document.getElementById(`inventory-audit-record-${highlightedRecordId}`);
-    recordElement?.scrollIntoView({ behavior: "smooth", block: "center" });
-    const timeoutId = window.setTimeout(() => setHighlightedRecordId(null), 2500);
-    return () => window.clearTimeout(timeoutId);
-  }, [highlightedRecordId]);
+    if (!openProductId) return;
+
+    const scrollToRecord = () => {
+      document
+        .getElementById(`inventory-audit-record-${highlightedRecordId}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+    const panel = document.getElementById(`inventory-audit-panel-${openProductId}`);
+    if (!panel) return;
+
+    const handleTransitionEnd = (event: TransitionEvent) => {
+      if (event.target === panel && event.propertyName === "height") scrollToRecord();
+    };
+    panel.addEventListener("transitionend", handleTransitionEnd);
+    const scrollTimeoutId = window.setTimeout(scrollToRecord, 250);
+    const highlightTimeoutId = window.setTimeout(() => setHighlightedRecordId(null), 2500);
+
+    return () => {
+      panel.removeEventListener("transitionend", handleTransitionEnd);
+      window.clearTimeout(scrollTimeoutId);
+      window.clearTimeout(highlightTimeoutId);
+    };
+  }, [highlightedRecordId, openProductId]);
 
   const invalidateAudits = async () =>
     queryClient.invalidateQueries({
@@ -215,15 +233,8 @@ export const InventoryAuditDetail = ({ auditId, canWrite }: InventoryAuditDetail
     return (
       <Collapsible
         key={product.id}
-        open={openProductIds.has(product.id)}
-        onOpenChange={(open) =>
-          setOpenProductIds((current) => {
-            const next = new Set(current);
-            if (open) next.add(product.id);
-            else next.delete(product.id);
-            return next;
-          })
-        }
+        open={openProductId === product.id}
+        onOpenChange={(open) => setOpenProductId(open ? product.id : null)}
         className="overflow-hidden rounded-xl border bg-background"
       >
         <div className="flex items-center gap-3 p-3 sm:p-4">
@@ -248,7 +259,7 @@ export const InventoryAuditDetail = ({ auditId, canWrite }: InventoryAuditDetail
             <ChevronDown aria-hidden="true" className="size-4" />
           </CollapsibleTrigger>
         </div>
-        <CollapsiblePanel>
+        <CollapsiblePanel id={`inventory-audit-panel-${product.id}`}>
           {product.stockKind === "returnable" && !product.trackUnits ? (
             <p className="text-muted-foreground border-t px-3 py-2 text-xs sm:px-4">
               {tDetail("untrackedItems")}
@@ -427,6 +438,7 @@ export const InventoryAuditDetail = ({ auditId, canWrite }: InventoryAuditDetail
             id="inventory-audit-identifier"
             value={identifierSearch}
             autoComplete="off"
+            onClick={(event) => event.currentTarget.select()}
             onChange={(event) => {
               setIdentifierSearch(event.target.value);
               setLookupStatus(null);
