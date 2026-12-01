@@ -17,6 +17,7 @@ import {
   SelectValue,
   Textarea,
 } from "@louez/ui";
+import { cn } from "@louez/utils";
 
 import { useImageUpload } from "@/hooks/use-image-upload";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -40,6 +41,7 @@ interface InventoryAuditRecord {
 interface InventoryAuditRecordRowProps {
   record: InventoryAuditRecord;
   editable: boolean;
+  highlighted: boolean;
   onUpdate: (
     recordId: string,
     changes: {
@@ -54,6 +56,7 @@ interface InventoryAuditRecordRowProps {
 export const InventoryAuditRecordRow = ({
   record,
   editable,
+  highlighted,
   onUpdate,
 }: InventoryAuditRecordRowProps) => {
   const t = useTranslations("dashboard.products.inventoryReports.detail");
@@ -200,7 +203,13 @@ export const InventoryAuditRecordRow = ({
   };
 
   return (
-    <div className="space-y-3 border-t p-3 sm:p-4">
+    <div
+      id={`inventory-audit-record-${record.id}`}
+      className={cn(
+        "space-y-3 border-t p-3 transition-colors sm:p-4",
+        highlighted && "bg-primary/10 ring-2 ring-inset ring-primary",
+      )}
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="min-w-0 space-y-0.5">
           <p className="font-medium">

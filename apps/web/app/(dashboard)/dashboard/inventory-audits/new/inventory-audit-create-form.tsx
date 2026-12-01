@@ -34,6 +34,8 @@ import { categoriesQueries } from "@/lib/queries/categories.queries";
 import { inventoryAuditsQueries } from "@/lib/queries/inventory-audits.queries";
 import { orpc } from "@/lib/orpc/react";
 
+import { mergeInventoryAuditSelections } from "../utils";
+
 interface SelectedProduct {
   id: string;
   name: string;
@@ -109,8 +111,42 @@ export const InventoryAuditCreateForm = () => {
     validators: {
       onSubmit: formSchema,
     },
+    onSubmitInvalid: () => {
+      window.setTimeout(() => {
+        const firstInvalidElement = document.querySelector<HTMLElement>(
+          '[aria-invalid="true"], [data-invalid="true"]',
+        );
+        if (!firstInvalidElement) return;
+
+        firstInvalidElement.scrollIntoView({ behavior: "smooth", block: "center" });
+        const focusTarget =
+          firstInvalidElement.matches("input, button, [tabindex]") ||
+          firstInvalidElement.tabIndex >= 0
+            ? firstInvalidElement
+            : firstInvalidElement.querySelector<HTMLElement>("input, button, [tabindex]");
+        focusTarget?.focus({ preventScroll: true });
+      }, 50);
+    },
     onSubmit: async ({ value }) => {
       await createMutation.mutateAsync(value);
+    },
+  });
+
+  const allProductsMutation = useMutation({
+    mutationFn: () => queryClient.fetchQuery(inventoryAuditsQueries.allProducts()),
+    onSuccess: (products) => {
+      if (products.length > 5000) {
+        toastManager.add({ title: t("form.allProductsLimit"), type: "error" });
+        return;
+      }
+
+      setSelectedProducts((current) => mergeInventoryAuditSelections(current, products));
+      form.setFieldValue("productIds", (current) => [
+        ...new Set([...current, ...products.map((product) => product.id)]),
+      ]);
+    },
+    onError: () => {
+      toastManager.add({ title: t("form.productsError"), type: "error" });
     },
   });
 
@@ -118,16 +154,17 @@ export const InventoryAuditCreateForm = () => {
     mutationFn: (categoryId: string) =>
       queryClient.fetchQuery(inventoryAuditsQueries.categoryProducts(categoryId)),
     onSuccess: (products) => {
-      setSelectedProducts((current) => {
-        const byId = new Map(current.map((product) => [product.id, product]));
-        for (const product of products) {
-          byId.set(product.id, product);
-        }
-        return [...byId.values()];
-      });
-      form.setFieldValue("productIds", (current) => [
-        ...new Set([...current, ...products.map((product) => product.id)]),
+      const mergedProductIds = new Set([
+        ...form.getFieldValue("productIds"),
+        ...products.map((product) => product.id),
       ]);
+      if (mergedProductIds.size > 5000) {
+        toastManager.add({ title: t("form.allProductsLimit"), type: "error" });
+        return;
+      }
+
+      setSelectedProducts((current) => mergeInventoryAuditSelections(current, products));
+      form.setFieldValue("productIds", [...mergedProductIds]);
       toastManager.add({
         title: t("form.categoryProductsAdded", { count: products.length }),
         type: "success",
@@ -187,7 +224,7 @@ export const InventoryAuditCreateForm = () => {
 
               <form.Field name="scheduledDate">
                 {(field) => (
-                  <div className="space-y-2">
+                  <div className="space-y-2" data-invalid={field.state.meta.errors.length > 0}>
                     <Label htmlFor={field.name}>{t("form.date")} *</Label>
                     <Input
                       id={field.name}
@@ -207,7 +244,11 @@ export const InventoryAuditCreateForm = () => {
 
               <form.Field name="assigneeIds">
                 {(field) => (
-                  <div className="space-y-2 sm:col-span-2">
+                  <div
+                    className="space-y-2 sm:col-span-2"
+                    data-invalid={field.state.meta.errors.length > 0}
+                    tabIndex={-1}
+                  >
                     <Label>{t("form.assignees")} *</Label>
                     {membersQuery.isPending ? (
                       <div className="grid gap-2 sm:grid-cols-2">
@@ -259,9 +300,43 @@ export const InventoryAuditCreateForm = () => {
               <CardDescription>{t("form.scopeDescription")}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              <div className="space-y-3">
+              <div
+                id="inventory-audit-scope"
+                className="space-y-3"
+                data-invalid={(form.state.fieldMeta.productIds?.errors?.length ?? 0) > 0}
+                tabIndex={-1}
+              >
                 <div className="space-y-2">
-                  <Label htmlFor="inventory-product-search">{t("form.products")}</Label>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Label htmlFor="inventory-product-search">{t("form.products")}</Label>
+                    <div className="flex gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={allProductsMutation.isPending}
+                        onClick={() => allProductsMutation.mutate()}
+                      >
+                        {allProductsMutation.isPending ? (
+                          <LoaderCircle className="size-4 animate-spin" />
+                        ) : null}
+                        {t("form.addAll")}
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={selectedProducts.length === 0}
+                        onClick={() => {
+                          setSelectedProducts([]);
+                          form.setFieldValue("productIds", []);
+                          form.setFieldValue("categoryIds", []);
+                        }}
+                      >
+                        {t("form.removeAll")}
+                      </Button>
+                    </div>
+                  </div>
                   <div className="relative">
                     <Search className="text-muted-foreground absolute start-3 top-1/2 size-4 -translate-y-1/2" />
                     <Input
@@ -316,8 +391,12 @@ export const InventoryAuditCreateForm = () => {
                                       if (isSelected) {
                                         removeProduct(product.id);
                                       } else {
-                                        field.handleChange([...field.state.value, product.id]);
-                                        setSelectedProducts((current) => [...current, product]);
+                                        field.handleChange([
+                                          ...new Set([...field.state.value, product.id]),
+                                        ]);
+                                        setSelectedProducts((current) =>
+                                          mergeInventoryAuditSelections(current, [product]),
+                                        );
                                       }
                                     }}
                                     className={cn(

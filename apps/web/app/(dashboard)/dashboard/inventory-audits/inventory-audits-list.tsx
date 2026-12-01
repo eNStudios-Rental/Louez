@@ -11,6 +11,7 @@ import { Badge, Button, Card, CardContent, Skeleton } from "@louez/ui";
 import { useFormatLocale } from "@/hooks/use-format-locale";
 import { inventoryAuditsQueries } from "@/lib/queries/inventory-audits.queries";
 
+import { InventoryAuditScopeGroups } from "./inventory-audit-scope-groups";
 import { formatInventoryAuditDateTime, formatInventoryAuditScheduledDate } from "./utils";
 
 interface InventoryAuditsListProps {
@@ -62,15 +63,14 @@ export const InventoryAuditsList = ({ canWrite }: InventoryAuditsListProps) => {
             const formattedDate = formatInventoryAuditScheduledDate(audit.scheduledDate, locale);
 
             return (
-              <Link
-                key={audit.id}
-                href={`/dashboard/inventory-audits/${audit.id}`}
-                className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
+              <div key={audit.id}>
                 <Card className="transition-colors hover:border-primary/50">
                   <CardContent className="space-y-3 p-4 sm:p-5">
                     <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div className="min-w-0 space-y-1">
+                      <Link
+                        href={`/dashboard/inventory-audits/${audit.id}`}
+                        className="min-w-0 flex-1 space-y-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
                         <h2 className="truncate font-semibold">
                           {audit.title?.trim() || t("defaultTitle", { date: formattedDate })}
                         </h2>
@@ -98,7 +98,7 @@ export const InventoryAuditsList = ({ canWrite }: InventoryAuditsListProps) => {
                             </span>
                           </div>
                         ) : null}
-                      </div>
+                      </Link>
                       <Badge
                         variant={
                           audit.status === "completed"
@@ -128,24 +128,13 @@ export const InventoryAuditsList = ({ canWrite }: InventoryAuditsListProps) => {
                         <Package className="text-muted-foreground mt-0.5 size-4 shrink-0" />
                         <div className="min-w-0">
                           <p className="text-muted-foreground">{t("scope")}</p>
-                          <div className="flex flex-wrap gap-1">
-                            {audit.categories.map((category) => (
-                              <Badge key={`category-${category.id}`} variant="outline">
-                                {category.name}
-                              </Badge>
-                            ))}
-                            {audit.products.map((product) => (
-                              <Badge key={`product-${product.id}`} variant="outline">
-                                {product.name}
-                              </Badge>
-                            ))}
-                          </div>
+                          <InventoryAuditScopeGroups groups={audit.scopeGroups} />
                         </div>
                       </div>
                     </div>
                   </CardContent>
                 </Card>
-              </Link>
+              </div>
             );
           })}
         </div>

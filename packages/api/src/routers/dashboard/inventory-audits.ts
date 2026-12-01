@@ -5,6 +5,7 @@ import { dashboardProcedure, requirePermission } from "../../procedures";
 import {
   completeInventoryAudit,
   createInventoryAudit,
+  getInventoryAuditAllProducts,
   getInventoryAuditCategoryProducts,
   getInventoryAuditDetails,
   getInventoryAudits,
@@ -39,6 +40,13 @@ const auditSchema = z.object({
   assignees: z.array(auditMemberSchema),
   products: z.array(auditProductSchema),
   categories: z.array(auditProductSchema),
+  scopeGroups: z.array(
+    z.object({
+      id: z.string().nullable(),
+      name: z.string().nullable(),
+      products: z.array(auditProductSchema),
+    }),
+  ),
 });
 
 const auditRecordSchema = z.object({
@@ -62,6 +70,13 @@ const auditDetailSchema = z.object({
   createdAt: z.date(),
   assignees: z.array(auditMemberSchema),
   categories: z.array(auditProductSchema),
+  scopeGroups: z.array(
+    z.object({
+      id: z.string().nullable(),
+      name: z.string().nullable(),
+      products: z.array(auditProductSchema),
+    }),
+  ),
   products: z.array(
     z.object({
       id: z.string(),
@@ -96,6 +111,10 @@ const searchProducts = dashboardProcedure
   .input(z.object({ query: z.string().trim().min(1).max(100) }))
   .output(z.array(auditProductSchema))
   .handler(({ context, input }) => searchInventoryAuditProducts(context.store.id, input.query));
+
+const allProducts = dashboardProcedure
+  .output(z.array(auditProductSchema))
+  .handler(({ context }) => getInventoryAuditAllProducts(context.store.id));
 
 const categoryProducts = dashboardProcedure
   .input(z.object({ categoryId: z.string().min(1) }))
@@ -191,6 +210,7 @@ export const dashboardInventoryAuditsRouter = {
   members,
   detail,
   searchProducts,
+  allProducts,
   categoryProducts,
   create,
   start,
