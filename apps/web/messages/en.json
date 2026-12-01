@@ -1204,14 +1204,23 @@
           "photoUploadError": "Could not upload or save the photo.",
           "photoDeleteError": "The photo was detached but could not be deleted from storage.",
           "attachmentPhoto": "Inventory evidence photo",
-          "removePhoto": "Remove photo {number}"
+          "removePhoto": "Remove photo {number}",
+          "checkedItems": "Checked items",
+          "identifierLabel": "Reference or serial number",
+          "identifierPlaceholder": "Enter an identification number",
+          "lookup": {
+            "notFound": "No matching record found.",
+            "ambiguous": "Multiple records match. Enter a more specific number."
+          },
+          "emptyScope": "No items in scope.",
+          "uncategorized": "Uncategorized"
         },
         "form": {
           "title": "Schedule inventory",
           "description": "Choose a date, assignees, and the items to count.",
           "name": "Inventory title",
           "namePlaceholder": "e.g. Warehouse inventory",
-          "date": "Inventory date",
+          "date": "Planned start date",
           "dateRequired": "Choose an inventory date.",
           "assignees": "Assignees",
           "assigneesRequired": "Choose at least one assignee.",
@@ -1236,10 +1245,13 @@
           "categoryProductsAdded": "{count} item(s) added from the category.",
           "categoryProductCount": "{count} item(s)",
           "addCategory": "Add category",
-          "submitting": "Scheduling..."
+          "submitting": "Scheduling...",
+          "addAll": "Add all",
+          "removeAll": "Remove all",
+          "allProductsLimit": "The catalog exceeds the 5,000-item limit for one inventory. Select categories or items manually."
         },
         "heading": "Inventory audits",
-        "scheduledDateLabel": "Scheduled for",
+        "scheduledDateLabel": "Planned start date",
         "startedAt": "Started",
         "completedAt": "Completed",
         "description": "Schedule and review inventory audits for your items."

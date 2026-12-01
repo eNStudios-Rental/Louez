@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -34,17 +34,25 @@ import {
   Collapsible,
   CollapsiblePanel,
   CollapsibleTrigger,
+  Input,
   Skeleton,
   toastManager,
 } from "@louez/ui";
 
 import { ProductImage } from "@/components/product/product-image";
 import { useFormatLocale } from "@/hooks/use-format-locale";
+import { useDebounce } from "@/hooks/use-debounce";
 import { inventoryAuditsQueries } from "@/lib/queries/inventory-audits.queries";
 import { orpc } from "@/lib/orpc/react";
 
 import { InventoryAuditRecordRow } from "./inventory-audit-record-row";
-import { formatInventoryAuditDateTime, formatInventoryAuditScheduledDate } from "../utils";
+import { InventoryAuditScopeGroups } from "../inventory-audit-scope-groups";
+import {
+  findInventoryAuditRecordMatches,
+  partitionInventoryAuditProducts,
+  formatInventoryAuditDateTime,
+  formatInventoryAuditScheduledDate,
+} from "../utils";
 
 interface InventoryAuditDetailProps {
   auditId: string;
@@ -58,8 +66,46 @@ export const InventoryAuditDetail = ({ auditId, canWrite }: InventoryAuditDetail
   const { intl: locale } = useFormatLocale();
   const queryClient = useQueryClient();
   const [completeDialogOpen, setCompleteDialogOpen] = useState(false);
+  const [openProductIds, setOpenProductIds] = useState<Set<string>>(() => new Set());
+  const [identifierSearch, setIdentifierSearch] = useState("");
+  const [lookupStatus, setLookupStatus] = useState<"notFound" | "ambiguous" | null>(null);
+  const [highlightedRecordId, setHighlightedRecordId] = useState<string | null>(null);
+  const debouncedIdentifier = useDebounce(identifierSearch, 250);
   const detailQuery = useQuery(inventoryAuditsQueries.detail(auditId));
   const audit = detailQuery.data;
+
+  useEffect(() => {
+    const identifier = debouncedIdentifier.trim();
+    if (!identifier || !audit) {
+      setLookupStatus(null);
+      if (!identifier) setHighlightedRecordId(null);
+      return;
+    }
+
+    const matches = findInventoryAuditRecordMatches(audit.products, identifier);
+    if (matches.length === 0) {
+      setLookupStatus("notFound");
+      return;
+    }
+    if (matches.length > 1) {
+      setLookupStatus("ambiguous");
+      return;
+    }
+
+    const [match] = matches;
+    if (!match) return;
+    setLookupStatus(null);
+    setOpenProductIds((current) => new Set(current).add(match.productId));
+    setHighlightedRecordId(match.recordId);
+  }, [audit, debouncedIdentifier]);
+
+  useEffect(() => {
+    if (!highlightedRecordId) return;
+    const recordElement = document.getElementById(`inventory-audit-record-${highlightedRecordId}`);
+    recordElement?.scrollIntoView({ behavior: "smooth", block: "center" });
+    const timeoutId = window.setTimeout(() => setHighlightedRecordId(null), 2500);
+    return () => window.clearTimeout(timeoutId);
+  }, [highlightedRecordId]);
 
   const invalidateAudits = async () =>
     queryClient.invalidateQueries({
@@ -160,9 +206,81 @@ export const InventoryAuditDetail = ({ auditId, canWrite }: InventoryAuditDetail
     stockKind === "consumable"
       ? tProductForm("stockKindConsumable")
       : tProductForm("stockKindUntracked");
+  const { unchecked: uncheckedProducts, checked: checkedProducts } =
+    partitionInventoryAuditProducts(audit.products);
+  const renderAuditProduct = (product: (typeof audit.products)[number]) => {
+    const productChecked = product.records.filter((record) => record.checkedAt !== null).length;
+    const productTotal = product.records.length;
+
+    return (
+      <Collapsible
+        key={product.id}
+        open={openProductIds.has(product.id)}
+        onOpenChange={(open) =>
+          setOpenProductIds((current) => {
+            const next = new Set(current);
+            if (open) next.add(product.id);
+            else next.delete(product.id);
+            return next;
+          })
+        }
+        className="overflow-hidden rounded-xl border bg-background"
+      >
+        <div className="flex items-center gap-3 p-3 sm:p-4">
+          <ProductImage
+            src={product.productImage ?? undefined}
+            alt=""
+            sizes="56px"
+            containerClassName="w-14 shrink-0 rounded-md"
+          />
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-medium">{product.productName}</p>
+            {audit.status !== "pending" && product.stockKind === "returnable" ? (
+              <p className="text-muted-foreground text-sm">
+                {tDetail("progress", { checked: productChecked, total: productTotal })}
+              </p>
+            ) : null}
+          </div>
+          <CollapsibleTrigger
+            aria-label={product.productName}
+            className="text-muted-foreground hover:text-foreground inline-flex size-9 shrink-0 items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <ChevronDown aria-hidden="true" className="size-4" />
+          </CollapsibleTrigger>
+        </div>
+        <CollapsiblePanel>
+          {product.stockKind === "returnable" && !product.trackUnits ? (
+            <p className="text-muted-foreground border-t px-3 py-2 text-xs sm:px-4">
+              {tDetail("untrackedItems")}
+            </p>
+          ) : product.stockKind !== "returnable" ? (
+            <p className="text-muted-foreground border-t px-3 py-2 text-xs sm:px-4">
+              {tDetail("otherStockMode", { mode: modeName(product.stockKind) })}
+            </p>
+          ) : null}
+
+          {product.records.length === 0 ? (
+            <p className="text-muted-foreground border-t p-3 text-sm sm:p-4">
+              {tDetail("noRecords")}
+            </p>
+          ) : (
+            product.records.map((record) => (
+              <InventoryAuditRecordRow
+                key={record.id}
+                record={record}
+                editable={canWrite && audit.status === "in_progress"}
+                highlighted={highlightedRecordId === record.id}
+                onUpdate={updateRecord}
+              />
+            ))
+          )}
+        </CollapsiblePanel>
+      </Collapsible>
+    );
+  };
 
   return (
-    <div className="space-y-4 sm:space-y-6">
+    <div className="space-y-4 pb-32 sm:space-y-6">
       <Button variant="outline" render={<Link href="/dashboard/inventory-audits" />}>
         <ArrowLeft aria-hidden="true" />
         {tDetail("cancel")}
@@ -195,68 +313,21 @@ export const InventoryAuditDetail = ({ auditId, canWrite }: InventoryAuditDetail
                 </p>
               ) : null
             ) : (
-              audit.products.map((product) => {
-                const productChecked = product.records.filter(
-                  (record) => record.checkedAt !== null,
-                ).length;
-                const productTotal = product.records.length;
-
-                return (
-                  <Collapsible
-                    key={product.id}
-                    className="overflow-hidden rounded-xl border bg-background"
-                  >
-                    <div className="flex items-center gap-3 p-3 sm:p-4">
-                      <ProductImage
-                        src={product.productImage ?? undefined}
-                        alt=""
-                        sizes="56px"
-                        containerClassName="w-14 shrink-0 rounded-md"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate font-medium">{product.productName}</p>
-                        {audit.status !== "pending" && product.stockKind === "returnable" ? (
-                          <p className="text-muted-foreground text-sm">
-                            {tDetail("progress", { checked: productChecked, total: productTotal })}
-                          </p>
-                        ) : null}
-                      </div>
-                      <CollapsibleTrigger
-                        aria-label={product.productName}
-                        className="text-muted-foreground hover:text-foreground inline-flex size-9 shrink-0 items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      >
-                        <ChevronDown aria-hidden="true" className="size-4" />
-                      </CollapsibleTrigger>
+              <>
+                {uncheckedProducts.map(renderAuditProduct)}
+                {checkedProducts.length > 0 ? (
+                  <>
+                    <div className="flex items-center gap-3 py-2">
+                      <div aria-hidden="true" className="h-px flex-1 bg-border" />
+                      <h3 className="text-muted-foreground text-xs font-medium">
+                        {tDetail("checkedItems")}
+                      </h3>
+                      <div aria-hidden="true" className="h-px flex-1 bg-border" />
                     </div>
-                    <CollapsiblePanel>
-                      {product.stockKind === "returnable" && !product.trackUnits ? (
-                        <p className="text-muted-foreground border-t px-3 py-2 text-xs sm:px-4">
-                          {tDetail("untrackedItems")}
-                        </p>
-                      ) : product.stockKind !== "returnable" ? (
-                        <p className="text-muted-foreground border-t px-3 py-2 text-xs sm:px-4">
-                          {tDetail("otherStockMode", { mode: modeName(product.stockKind) })}
-                        </p>
-                      ) : null}
-
-                      {product.records.length === 0 ? (
-                        <p className="text-muted-foreground border-t p-3 text-sm sm:p-4">
-                          {tDetail("noRecords")}
-                        </p>
-                      ) : (
-                        product.records.map((record) => (
-                          <InventoryAuditRecordRow
-                            key={record.id}
-                            record={record}
-                            editable={canWrite && audit.status === "in_progress"}
-                            onUpdate={updateRecord}
-                          />
-                        ))
-                      )}
-                    </CollapsiblePanel>
-                  </Collapsible>
-                );
-              })
+                    {checkedProducts.map(renderAuditProduct)}
+                  </>
+                ) : null}
+              </>
             )}
           </CardContent>
         </Card>
@@ -323,18 +394,7 @@ export const InventoryAuditDetail = ({ auditId, canWrite }: InventoryAuditDetail
               />
               <div className="min-w-0 space-y-2">
                 <p className="text-muted-foreground">{t("scope")}</p>
-                <div className="flex flex-wrap gap-1">
-                  {audit.categories.map((category) => (
-                    <Badge key={category.id} variant="outline">
-                      {category.name}
-                    </Badge>
-                  ))}
-                  {audit.products.map((product) => (
-                    <Badge key={product.id} variant="outline">
-                      {product.productName}
-                    </Badge>
-                  ))}
-                </div>
+                <InventoryAuditScopeGroups groups={audit.scopeGroups} />
               </div>
             </div>
 
@@ -357,6 +417,29 @@ export const InventoryAuditDetail = ({ auditId, canWrite }: InventoryAuditDetail
           </CardContent>
         </Card>
       </div>
+
+      <Card className="fixed bottom-2 right-2 z-50 w-[calc(100vw-1rem)] shadow-lg sm:bottom-4 sm:right-4 sm:w-80">
+        <CardContent className="space-y-2 p-3">
+          <label htmlFor="inventory-audit-identifier" className="text-sm font-medium">
+            {tDetail("identifierLabel")}
+          </label>
+          <Input
+            id="inventory-audit-identifier"
+            value={identifierSearch}
+            autoComplete="off"
+            onChange={(event) => {
+              setIdentifierSearch(event.target.value);
+              setLookupStatus(null);
+            }}
+            placeholder={tDetail("identifierPlaceholder")}
+          />
+          {lookupStatus ? (
+            <p role="status" className="text-muted-foreground text-xs">
+              {tDetail(`lookup.${lookupStatus}`)}
+            </p>
+          ) : null}
+        </CardContent>
+      </Card>
 
       <AlertDialog open={completeDialogOpen} onOpenChange={setCompleteDialogOpen}>
         <AlertDialogContent>

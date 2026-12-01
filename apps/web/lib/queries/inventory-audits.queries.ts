@@ -11,6 +11,7 @@ export const inventoryAuditsQueries = {
     orpc.dashboard.inventoryAudits.searchProducts.queryOptions({
       input: { query },
     }),
+  allProducts: () => orpc.dashboard.inventoryAudits.allProducts.queryOptions(),
   categoryProducts: (categoryId: string) =>
     orpc.dashboard.inventoryAudits.categoryProducts.queryOptions({
       input: { categoryId },

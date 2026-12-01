@@ -26,8 +26,50 @@ import {
   mergeInventoryAuditProducts,
 } from "./util.inventory-audit-snapshot";
 import { getCategoryIdsWithDescendants } from "./category-hierarchy";
+import {
+  buildInventoryAuditScopeGroups,
+  type InventoryAuditScopeProduct,
+} from "./util.inventory-audit-scope";
 
 const escapeLikePattern = (term: string): string => term.replace(/[\\%_]/g, (char) => `\\${char}`);
+
+async function getInventoryAuditScopeContext(storeId: string, productIds: string[]) {
+  if (productIds.length === 0) {
+    return { categories: [], assignments: [] };
+  }
+
+  const [categoryRows, primaryCategoryRows, linkedCategoryRows] = await Promise.all([
+    db
+      .select({ id: categories.id, parentId: categories.parentId, name: categories.name })
+      .from(categories)
+      .where(eq(categories.storeId, storeId)),
+    db
+      .select({ productId: products.id, categoryId: products.categoryId })
+      .from(products)
+      .where(and(eq(products.storeId, storeId), inArray(products.id, productIds))),
+    db
+      .select({
+        productId: productCategories.productId,
+        categoryId: productCategories.categoryId,
+      })
+      .from(productCategories)
+      .innerJoin(
+        products,
+        and(eq(productCategories.productId, products.id), eq(products.storeId, storeId)),
+      )
+      .where(inArray(productCategories.productId, productIds)),
+  ]);
+
+  return {
+    categories: categoryRows,
+    assignments: [
+      ...primaryCategoryRows.flatMap((row) =>
+        row.categoryId ? [{ productId: row.productId, categoryId: row.categoryId }] : [],
+      ),
+      ...linkedCategoryRows,
+    ],
+  };
+}
 
 export async function getInventoryAudits(storeId: string) {
   const audits = await db
@@ -103,6 +145,13 @@ export async function getInventoryAudits(storeId: string) {
   const assigneesByAudit = groupByAudit(assignees);
   const productsByAudit = groupByAudit(selectedProducts);
   const categoriesByAudit = groupByAudit(selectedCategories);
+  const allProducts = [
+    ...new Map(selectedProducts.map((product) => [product.id, product])).values(),
+  ];
+  const scopeContext = await getInventoryAuditScopeContext(
+    storeId,
+    allProducts.map((product) => product.id),
+  );
 
   return {
     audits: audits.map((audit) => ({
@@ -110,6 +159,11 @@ export async function getInventoryAudits(storeId: string) {
       assignees: assigneesByAudit.get(audit.id) ?? [],
       products: productsByAudit.get(audit.id) ?? [],
       categories: categoriesByAudit.get(audit.id) ?? [],
+      scopeGroups: buildInventoryAuditScopeGroups(
+        productsByAudit.get(audit.id) ?? [],
+        scopeContext.categories,
+        scopeContext.assignments,
+      ),
     })),
   };
 }
@@ -198,11 +252,26 @@ export async function getInventoryAuditDetails(storeId: string, auditId: string)
       .orderBy(asc(inventoryAuditProductSnapshots.productName)),
   ]);
 
+  const scopeProducts: InventoryAuditScopeProduct[] =
+    audit.status === "pending"
+      ? selectedProducts.map((product) => ({ id: product.id, name: product.productName }))
+      : productSnapshots.map((product) => ({ id: product.productId, name: product.productName }));
+  const scopeContext = await getInventoryAuditScopeContext(
+    storeId,
+    scopeProducts.map((product) => product.id),
+  );
+  const scopeGroups = buildInventoryAuditScopeGroups(
+    scopeProducts,
+    scopeContext.categories,
+    scopeContext.assignments,
+  );
+
   if (audit.status === "pending") {
     return {
       ...audit,
       assignees,
       categories: selectedCategories,
+      scopeGroups,
       products: selectedProducts.map((product) => ({
         id: product.id,
         productId: product.id,
@@ -216,7 +285,7 @@ export async function getInventoryAuditDetails(storeId: string, auditId: string)
   }
 
   if (productSnapshots.length === 0) {
-    return { ...audit, assignees, categories: selectedCategories, products: [] };
+    return { ...audit, assignees, categories: selectedCategories, scopeGroups, products: [] };
   }
 
   const records = await db
@@ -251,6 +320,7 @@ export async function getInventoryAuditDetails(storeId: string, auditId: string)
     ...audit,
     assignees,
     categories: selectedCategories,
+    scopeGroups,
     products: productSnapshots.map((product) => ({
       ...product,
       records: (recordsByProduct.get(product.id) ?? []).map((record) => ({
@@ -279,6 +349,18 @@ export async function searchInventoryAuditProducts(storeId: string, query: strin
     )
     .orderBy(asc(products.name))
     .limit(30);
+}
+
+export async function getInventoryAuditAllProducts(storeId: string) {
+  return db
+    .select({
+      id: products.id,
+      name: products.name,
+    })
+    .from(products)
+    .where(eq(products.storeId, storeId))
+    .orderBy(asc(products.name))
+    .limit(5001);
 }
 
 export async function getInventoryAuditCategoryProducts(storeId: string, categoryId: string) {
