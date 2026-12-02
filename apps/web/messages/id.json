@@ -8366,6 +8366,7 @@
     "removeImage": "Hapus gambar"
   },
   "contract": {
+    "pageLabel": "Halaman",
     "documentType": "Perjanjian Sewa",
     "documentNumber": "Nomor {number}",
     "reservationNumber": "Reservasi #{number}",

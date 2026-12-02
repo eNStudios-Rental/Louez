@@ -186,12 +186,7 @@ export default async function ReservationDetailPage({
         ),
       ),
   ]);
-  const bulkDiscountAmount = reservation.items.reduce(
-    (total, item) => total + (item.pricingBreakdown?.bulkDiscountAmount ?? 0),
-    0,
-  );
-  const customerDiscountAmount =
-    Number.parseFloat(reservation.discountAmount ?? "0") + bulkDiscountAmount;
+  const customerDiscountAmount = Number.parseFloat(reservation.discountAmount ?? "0");
   const photoCounts =
     inspectionRows.length > 0
       ? await db
@@ -444,7 +439,7 @@ export default async function ReservationDetailPage({
             totalPrice: Number.parseFloat(item.totalPrice),
             insured: item.productId !== null && insuredProductIds.has(item.productId),
           })),
-          subtotal: Number.parseFloat(reservation.subtotalAmount) + bulkDiscountAmount,
+          subtotal: Number.parseFloat(reservation.subtotalAmount),
           discountAmount: customerDiscountAmount,
           deposit: Number.parseFloat(reservation.depositAmount),
           depositLabel:

@@ -8414,6 +8414,7 @@
     "noneParent": "None (root category)"
   },
   "contract": {
+    "pageLabel": "Page",
     "documentType": "Rental Agreement",
     "documentNumber": "No. {number}",
     "reservationNumber": "Reservation #{number}",

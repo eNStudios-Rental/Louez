@@ -8366,6 +8366,7 @@
     "removeImage": "Удалить изображение"
   },
   "contract": {
+    "pageLabel": "Страница",
     "documentType": "Договор аренды",
     "documentNumber": "№ {number}",
     "reservationNumber": "Бронирование №{number}",

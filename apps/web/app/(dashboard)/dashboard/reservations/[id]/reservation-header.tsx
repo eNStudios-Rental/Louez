@@ -1,7 +1,7 @@
 "use client";
 
 import { useContext, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   Mail,
   FileText,
@@ -117,6 +117,7 @@ export function ReservationHeader({
   onDownloadContract,
   onPreviewEmail,
 }: ReservationHeaderProps) {
+  const locale = useLocale();
   const t = useTranslations("dashboard.reservations");
   const tCommon = useTranslations("common");
   const inheritedDownloadContract = useContext(ContractDownloadContext);
@@ -221,7 +222,10 @@ export function ReservationHeader({
       reservationStatus: status,
       action: reservationAnalyticsActions.downloadContract,
     });
-    window.open(`/api/reservations/${reservationId}/contract`, "_blank");
+    window.open(
+      `/api/reservations/${reservationId}/contract?lang=${encodeURIComponent(locale)}`,
+      "_blank",
+    );
   };
 
   const handleEdit = () => {

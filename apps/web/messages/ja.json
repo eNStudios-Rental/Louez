@@ -8366,6 +8366,7 @@
     "removeImage": "画像を削除"
   },
   "contract": {
+    "pageLabel": "ページ",
     "documentType": "レンタル契約書",
     "documentNumber": "No.{number}",
     "reservationNumber": "予約番号 #{number}",

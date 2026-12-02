@@ -30,6 +30,7 @@ const Path = BasePath as unknown as PdfComponent;
 
 // Types for contract translations
 export interface ContractTranslations {
+  pageLabel: string;
   documentType: string;
   documentNumber: string;
   reservationNumber: string;
@@ -451,10 +452,12 @@ export function ContractDocument({
         </View>
 
         {/* Equipment Table */}
-        <View style={styles.tableSection} wrap={false}>
-          <Text style={styles.sectionTitle}>{t.sections.rentedEquipment}</Text>
+        <View style={styles.tableSection}>
+          <Text style={styles.sectionTitle} minPresenceAhead={44}>
+            {t.sections.rentedEquipment}
+          </Text>
           <View style={styles.table}>
-            <View style={styles.tableHeader}>
+            <View style={styles.tableHeader} minPresenceAhead={36}>
               <Text style={[styles.tableHeaderCell, styles.tableCellName]}>
                 {t.table.designation}
               </Text>
@@ -467,6 +470,7 @@ export function ContractDocument({
             {reservation.items.map((item, index) => (
               <View
                 key={index}
+                wrap={false}
                 style={[
                   styles.tableRow,
                   index % 2 === 1 ? styles.tableRowAlt : {},
@@ -811,7 +815,7 @@ export function ContractDocument({
           style={styles.pageNumber}
           textStyle={styles.pageNumberText}
           format={({ pageNumber, totalPages }) =>
-            totalPages > 1 ? `Page ${pageNumber}/${totalPages}` : null
+            totalPages > 1 ? `${t.pageLabel} ${pageNumber}/${totalPages}` : null
           }
           fixed
         />
