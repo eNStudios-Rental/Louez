@@ -15,6 +15,7 @@
     "returnAddress": "Adresse de retour",
     "pickupAndReturnAddress": "Adresse de retrait et de retour",
     "subtotal": "Sous-total",
+    "discount": "Remise",
     "subtotalExclTax": "Sous-total HT",
     "taxAmount": "TVA ({rate}%)",
     "subtotalInclTax": "Sous-total TTC",

@@ -15,6 +15,7 @@
     "returnAddress": "반품 주소",
     "pickupAndReturnAddress": "픽업 및 반납 주소",
     "subtotal": "소계",
+    "discount": "할인",
     "subtotalExclTax": "제외 소계 세금",
     "taxAmount": "부가가치세({rate}%)",
     "subtotalInclTax": "소계 포함 세금",

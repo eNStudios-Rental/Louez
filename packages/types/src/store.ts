@@ -574,6 +574,8 @@ export interface PricingBreakdown {
   // Manual price override fields
   isManualOverride?: boolean;
   originalPrice?: number; // Price before manual override
+  bulkDiscountBasePrice?: number;
+  bulkDiscountAmount?: number;
   // Seasonal pricing breakdown
   seasonalSegments?: Array<{
     seasonalPricingId: string | null;

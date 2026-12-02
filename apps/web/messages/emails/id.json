@@ -15,6 +15,7 @@
     "returnAddress": "Alamat pengirim",
     "pickupAndReturnAddress": "Alamat penjemputan dan pengembalian",
     "subtotal": "Subtotal",
+    "discount": "Diskon",
     "subtotalExclTax": "Subtotal tidak termasuk. pajak",
     "taxAmount": "PPN ({rate}%)",
     "subtotalInclTax": "Subtotal termasuk. pajak",

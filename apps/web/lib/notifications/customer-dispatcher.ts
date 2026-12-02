@@ -110,6 +110,7 @@ export interface CustomerNotificationReservation {
   endDate: Date;
   totalAmount: number;
   subtotalAmount: number;
+  discountAmount?: number;
   depositAmount: number;
   taxEnabled?: boolean;
   taxRate?: number | null;
@@ -307,7 +308,10 @@ async function sendCustomerEmail(
       email: customerEmail,
       phone: ctx.customer.phone,
     },
-    reservation: ctx.reservation,
+    reservation: {
+      ...ctx.reservation,
+      discountAmount: ctx.reservation.discountAmount ?? 0,
+    },
     locale,
   };
 
@@ -391,6 +395,8 @@ async function sendCustomerEmail(
           startDate: ctx.reservation.startDate,
           endDate: ctx.reservation.endDate,
           totalAmount: ctx.reservation.totalAmount,
+          subtotalAmount: ctx.reservation.subtotalAmount,
+          discountAmount: ctx.reservation.discountAmount ?? 0,
         },
         items: (ctx.items || []).map((item) => ({
           name: item.name,

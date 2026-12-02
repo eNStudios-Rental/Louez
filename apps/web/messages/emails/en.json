@@ -15,6 +15,7 @@
     "returnAddress": "Return address",
     "pickupAndReturnAddress": "Pickup and return address",
     "subtotal": "Subtotal",
+    "discount": "Discount",
     "subtotalExclTax": "Subtotal excl. tax",
     "taxAmount": "VAT ({rate}%)",
     "subtotalInclTax": "Subtotal incl. tax",

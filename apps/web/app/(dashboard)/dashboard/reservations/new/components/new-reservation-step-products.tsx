@@ -12,6 +12,7 @@ import {
   Package,
   PackageX,
   PenLine,
+  Percent,
   Plus,
   ShoppingCart,
   Trash2,
@@ -84,6 +85,12 @@ interface NewReservationStepProductsProps {
   originalSubtotal: number;
   totalSavings: number;
   deposit: number;
+  selectedProductLineIds: ReadonlySet<string>;
+  areAllProductLinesSelected: boolean;
+  areSomeProductLinesSelected: boolean;
+  onToggleProductLineSelection: (lineId: string, selected: boolean) => void;
+  onToggleAllProductLines: () => void;
+  onOpenBulkDiscountDialog: () => void;
   addProduct: (
     productId: string,
     options?: { allowUnavailable?: boolean; selectedUnitId?: string },
@@ -99,6 +106,7 @@ interface NewReservationStepProductsProps {
   openPriceOverrideDialog: (
     lineId: string,
     calculatedPrice: number,
+    currentPrice: number,
     pricingMode: PricingMode,
     duration: number,
     quantity: number,
@@ -132,6 +140,12 @@ export function NewReservationStepProducts({
   originalSubtotal,
   totalSavings,
   deposit,
+  selectedProductLineIds,
+  areAllProductLinesSelected,
+  areSomeProductLinesSelected,
+  onToggleProductLineSelection,
+  onToggleAllProductLines,
+  onOpenBulkDiscountDialog,
   addProduct,
   addBundle,
   updateQuantity,
@@ -389,6 +403,29 @@ export function NewReservationStepProducts({
                 />
               )}
             </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border bg-muted/30 p-2">
+            <label className="flex min-h-9 items-center gap-2 text-sm">
+              <Checkbox
+                checked={areAllProductLinesSelected}
+                indeterminate={areSomeProductLinesSelected}
+                disabled={selectedProducts.length === 0}
+                onCheckedChange={onToggleAllProductLines}
+                aria-label={t("bulkDiscount.selectAll")}
+              />
+              <span>{t("bulkDiscount.selectAll")}</span>
+            </label>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onOpenBulkDiscountDialog}
+              disabled={selectedProductLineIds.size === 0}
+            >
+              <Percent data-slot="icon" className="size-4" />
+              {t("bulkDiscount.open")}
+            </Button>
           </div>
 
           <div className="min-w-0 space-y-3">
@@ -661,6 +698,16 @@ export function NewReservationStepProducts({
                           >
                             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                               <div className="flex flex-wrap items-center gap-2">
+                                <Checkbox
+                                  checked={selectedProductLineIds.has(line.lineId)}
+                                  onCheckedChange={(checked) =>
+                                    onToggleProductLineSelection(line.lineId, checked === true)
+                                  }
+                                  aria-label={t("bulkDiscount.selectLine", {
+                                    name: product.name,
+                                    line: index + 1,
+                                  })}
+                                />
                                 <span className="text-muted-foreground text-xs font-medium">
                                   {t("lineLabel", { index: index + 1 })}
                                 </span>
@@ -814,6 +861,7 @@ export function NewReservationStepProducts({
                                       openPriceOverrideDialog(
                                         line.lineId,
                                         pricing.calculatedPrice,
+                                        pricing.effectivePrice,
                                         pricing.productPricingMode,
                                         pricing.productDuration,
                                         line.quantity,

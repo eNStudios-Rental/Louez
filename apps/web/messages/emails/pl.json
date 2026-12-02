@@ -14,6 +14,7 @@
     "returnAddress": "Adres zwrotu",
     "pickupAndReturnAddress": "Adres odbioru i zwrotu",
     "subtotal": "Suma częściowa",
+    "discount": "Rabat",
     "subtotalExclTax": "Suma netto",
     "taxAmount": "VAT ({rate}%)",
     "subtotalInclTax": "Suma brutto",

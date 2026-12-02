@@ -40,6 +40,8 @@ interface RequestAcceptedEmailProps {
   startDate: Date;
   endDate: Date;
   items: ReservationItem[];
+  subtotal?: number;
+  discountAmount?: number;
   total: number;
   deposit?: number;
   reservationUrl: string;
@@ -65,6 +67,8 @@ export function RequestAcceptedEmail({
   startDate,
   endDate,
   items,
+  subtotal,
+  discountAmount = 0,
   total,
   deposit = 0,
   reservationUrl,
@@ -99,6 +103,8 @@ export function RequestAcceptedEmail({
   );
 
   const totals = [
+    ...(subtotal != null ? [{ label: tc.subtotal, amount: subtotal }] : []),
+    ...(discountAmount > 0 ? [{ label: tc.discount, amount: -discountAmount }] : []),
     ...(deposit > 0 ? [{ label: tc.deposit, amount: deposit }] : []),
     { label: tc.totalToPay, amount: total, bold: true },
   ];
