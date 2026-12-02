@@ -1623,7 +1623,8 @@ export function NewReservationForm({
   };
 
   const applyBulkDiscount = () => {
-    if (!isValidBulkDiscountPercentage(bulkDiscountDialog.percentage)) {
+    const percentage = bulkDiscountDialog.percentage;
+    if (!isValidBulkDiscountPercentage(percentage)) {
       toastManager.add({ title: t("bulkDiscount.invalidPercent"), type: "error" });
       return;
     }
@@ -1639,7 +1640,7 @@ export function NewReservationForm({
         {
           unitPrice: line.finalUnitPrice,
           bulkDiscountBaseUnitPrice: line.bulkDiscountBaseUnitPrice ?? line.currentUnitPrice,
-          bulkDiscountPercent: bulkDiscountDialog.percentage,
+          bulkDiscountPercent: percentage,
         },
       ]),
     );
