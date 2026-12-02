@@ -19,6 +19,7 @@ export interface ReservationItemView {
 interface ReservationItemsCardProps {
   items: ReservationItemView[];
   subtotal: number;
+  discountAmount: number;
   deposit: number;
   /** Where the deposit stands, in two words ("Held", "Charged"); null when unknown. */
   depositLabel: string | null;
@@ -43,6 +44,7 @@ interface ReservationItemsCardProps {
 export const ReservationItemsCard = ({
   items,
   subtotal,
+  discountAmount,
   deposit,
   depositLabel,
   damageFees,
@@ -85,6 +87,14 @@ export const ReservationItemsCard = ({
             <Price amount={subtotal} size="sm" />
           </dd>
         </div>
+        {discountAmount > 0 ? (
+          <div className="flex justify-between gap-4 text-success">
+            <dt>{t("discount")}</dt>
+            <dd>
+              <Price amount={discountAmount} size="sm" className="text-success" />
+            </dd>
+          </div>
+        ) : null}
         {deposit > 0 ? (
           <div className="flex justify-between gap-4">
             <dt className="text-muted-foreground">

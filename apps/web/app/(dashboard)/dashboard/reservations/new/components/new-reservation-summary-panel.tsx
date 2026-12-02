@@ -56,6 +56,7 @@ interface NewReservationSummaryPanelProps {
   isDeliveryEnabled: boolean;
   isDeliveryReady: boolean;
   subtotal: number;
+  bulkDiscountAmount: number;
   tulipInsuranceAmount: number;
   isTulipInsuranceQuoteLoading: boolean;
   deliveryFee: number;
@@ -85,6 +86,7 @@ export function NewReservationSummaryPanel({
   isDeliveryEnabled,
   isDeliveryReady,
   subtotal,
+  bulkDiscountAmount,
   tulipInsuranceAmount,
   isTulipInsuranceQuoteLoading,
   deliveryFee,
@@ -129,7 +131,8 @@ export function NewReservationSummaryPanel({
 
   const durationLabel = useReservationDurationLabel(detailedDuration, duration);
 
-  const total = subtotal + tulipInsuranceAmount + deliveryFee - discountAmount;
+  const total =
+    subtotal + tulipInsuranceAmount + deliveryFee - bulkDiscountAmount - discountAmount;
 
   return (
     <Card>
@@ -281,6 +284,17 @@ export function NewReservationSummaryPanel({
             <div className="flex items-start justify-between gap-2">
               <span className="text-muted-foreground">{t("totalDeliveryFee")}</span>
               <NetGrossPrice amount={deliveryFee} locale={formatLocale} />
+            </div>
+          )}
+          {bulkDiscountAmount > 0 && (
+            <div className="flex items-start justify-between gap-2">
+              <span className="text-muted-foreground">{t("bulkDiscount.label")}</span>
+              <NetGrossPrice
+                amount={bulkDiscountAmount}
+                prefix="-"
+                locale={formatLocale}
+                netClassName="text-green-600"
+              />
             </div>
           )}
 

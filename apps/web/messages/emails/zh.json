@@ -15,6 +15,7 @@
     "returnAddress": "退货地址",
     "pickupAndReturnAddress": "取货和退货地址",
     "subtotal": "小计",
+    "discount": "折扣",
     "subtotalExclTax": "不包括小计税",
     "taxAmount": "增值税 ({rate}%)",
     "subtotalInclTax": "小计包括税",

@@ -15,6 +15,7 @@
     "returnAddress": "Обратный адрес",
     "pickupAndReturnAddress": "Адрес получения и возврата",
     "subtotal": "Итого",
+    "discount": "Скидка",
     "subtotalExclTax": "Итого, искл. налог",
     "taxAmount": "НДС ({rate}%)",
     "subtotalInclTax": "Итого, вкл. налог",

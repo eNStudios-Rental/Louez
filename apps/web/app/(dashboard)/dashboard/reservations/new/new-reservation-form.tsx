@@ -14,6 +14,7 @@ import {
   Mail,
   MailX,
   PenLine,
+  Percent,
   Plus,
   ShieldCheckIcon,
 } from "lucide-react";
@@ -84,6 +85,11 @@ import type {
   SelectedProduct,
   StepFieldName,
 } from "./types";
+import {
+  buildBulkDiscountPreview,
+  calculateBulkDiscountAmount,
+  isValidBulkDiscountPercentage,
+} from "./utils/bulk-discount";
 import { NetGrossPrice } from "./utils/net-gross-price";
 import { buildRecapDeliveryLeg, buildRecapItemLines } from "./utils/recap-lines";
 import { buildProductCombinations, getLineQuantityConstraints } from "./utils/variant-lines";
@@ -192,6 +198,9 @@ export function NewReservationForm({
 
   const [createdCustomers, setCreatedCustomers] = useState<Customer[]>([]);
   const [selectedProducts, setSelectedProducts] = useState<SelectedProduct[]>([]);
+  const [selectedProductLineIds, setSelectedProductLineIds] = useState<Set<string>>(
+    () => new Set(),
+  );
   const [customItems, setCustomItems] = useState<CustomItem[]>([]);
   const [showCustomItemDialog, setShowCustomItemDialog] = useState(false);
   const [customItemForm, setCustomItemForm] = useState({
@@ -204,6 +213,10 @@ export function NewReservationForm({
     pricingMode: "day" as PricingMode,
   });
   const [priceInputMode, setPriceInputMode] = useState<"unit" | "total">("total");
+  const [bulkDiscountDialog, setBulkDiscountDialog] = useState<{
+    isOpen: boolean;
+    percentage: number | null;
+  }>({ isOpen: false, percentage: null });
   const [sendConfirmationEmail, setSendConfirmationEmail] = useState(true);
   const [globalDiscount, setGlobalDiscount] = useState<{
     mode: "amount" | "percent";
@@ -250,6 +263,7 @@ export function NewReservationForm({
   const [priceOverrideDialog, setPriceOverrideDialog] = useState<{
     isOpen: boolean;
     lineId: string | null;
+    calculatedPrice: number;
     currentPrice: number;
     pricingMode: PricingMode;
     duration: number;
@@ -259,6 +273,7 @@ export function NewReservationForm({
   }>({
     isOpen: false,
     lineId: null,
+    calculatedPrice: 0,
     currentPrice: 0,
     pricingMode: "day",
     duration: 0,
@@ -742,6 +757,49 @@ export function NewReservationForm({
     customItems,
     products,
   });
+  const bulkDiscountLines = useMemo(
+    () =>
+      selectedProducts.flatMap((line) => {
+        const product = products.find((candidate) => candidate.id === line.productId);
+        if (!product) {
+          return [];
+        }
+
+        const pricing = getProductPricingDetails(product, line);
+        if (pricing.productDuration <= 0) {
+          return [];
+        }
+
+        return [
+          {
+            lineId: line.lineId,
+            name: product.name,
+            quantity: line.quantity,
+            duration: pricing.productDuration,
+            currentUnitPrice: pricing.effectivePrice,
+            bulkDiscountBaseUnitPrice: line.bulkDiscountBaseUnitPrice,
+          },
+        ];
+      }),
+    [getProductPricingDetails, products, selectedProducts],
+  );
+  const bulkDiscountAmount = calculateBulkDiscountAmount(bulkDiscountLines);
+  const selectedBulkDiscountLines = useMemo(
+    () => bulkDiscountLines.filter((line) => selectedProductLineIds.has(line.lineId)),
+    [bulkDiscountLines, selectedProductLineIds],
+  );
+  const areAllProductLinesSelected =
+    selectedProducts.length > 0 &&
+    selectedProducts.every((line) => selectedProductLineIds.has(line.lineId));
+  const areSomeProductLinesSelected =
+    selectedProductLineIds.size > 0 && !areAllProductLinesSelected;
+  const bulkDiscountPreview = useMemo(
+    () =>
+      bulkDiscountDialog.percentage == null
+        ? []
+        : buildBulkDiscountPreview(selectedBulkDiscountLines, bulkDiscountDialog.percentage),
+    [bulkDiscountDialog.percentage, selectedBulkDiscountLines],
+  );
 
   const effectiveTulipInsuranceOptInForPreview =
     tulipInsuranceMode === "required"
@@ -1152,6 +1210,11 @@ export function NewReservationForm({
 
   const removeSelectedProductLine = (lineId: string) => {
     setSelectedProducts((prev) => prev.filter((line) => line.lineId !== lineId));
+    setSelectedProductLineIds((prev) => {
+      const next = new Set(prev);
+      next.delete(lineId);
+      return next;
+    });
   };
 
   // Custom item management
@@ -1323,6 +1386,7 @@ export function NewReservationForm({
   const openPriceOverrideDialog = (
     lineId: string,
     calculatedPrice: number,
+    currentPrice: number,
     pricingMode: PricingMode,
     duration: number,
     quantity: number,
@@ -1331,7 +1395,8 @@ export function NewReservationForm({
     setPriceOverrideDialog({
       isOpen: true,
       lineId,
-      currentPrice: calculatedPrice,
+      calculatedPrice,
+      currentPrice,
       pricingMode,
       duration,
       quantity: Math.max(1, quantity),
@@ -1362,12 +1427,8 @@ export function NewReservationForm({
   const resetPriceOverride = () => {
     setPriceOverrideDialog((current) => ({
       ...current,
-      value:
-        current.mode === "unit"
-          ? roundCurrency(current.currentPrice)
-          : current.mode === "total"
-            ? roundCurrency(current.currentPrice * current.duration * current.quantity)
-            : 0,
+      mode: "unit",
+      value: roundCurrency(current.calculatedPrice),
     }));
   };
 
@@ -1375,6 +1436,7 @@ export function NewReservationForm({
     setPriceOverrideDialog({
       isOpen: false,
       lineId: null,
+      calculatedPrice: 0,
       currentPrice: 0,
       pricingMode: "day",
       duration: 0,
@@ -1382,6 +1444,48 @@ export function NewReservationForm({
       mode: "unit",
       value: null,
     });
+  };
+
+  const updateSelectedPriceOverrides = (
+    updates: Map<
+      string,
+      {
+        unitPrice?: number;
+        bulkDiscountBaseUnitPrice?: number;
+        clear?: boolean;
+      }
+    >,
+  ) => {
+    setSelectedProducts((prev) =>
+      prev.map((line) => {
+        const update = updates.get(line.lineId);
+        if (!update) {
+          return line;
+        }
+
+        if (update.clear) {
+          const nextLine = { ...line };
+          delete nextLine.priceOverride;
+          delete nextLine.bulkDiscountBaseUnitPrice;
+          return nextLine;
+        }
+
+        if (update.unitPrice == null) {
+          return line;
+        }
+
+        const nextLine: SelectedProduct = {
+          ...line,
+          priceOverride: { unitPrice: update.unitPrice },
+        };
+        if (update.bulkDiscountBaseUnitPrice != null) {
+          nextLine.bulkDiscountBaseUnitPrice = update.bulkDiscountBaseUnitPrice;
+        } else {
+          delete nextLine.bulkDiscountBaseUnitPrice;
+        }
+        return nextLine;
+      }),
+    );
   };
 
   const applyPriceOverride = () => {
@@ -1393,23 +1497,19 @@ export function NewReservationForm({
       return;
     }
 
-    setSelectedProducts((prev) =>
-      prev.map((line) => {
-        if (line.lineId === priceOverrideDialog.lineId) {
-          // Removing the override when the price matches the calculated one.
-          const product = products.find((candidate) => candidate.id === line.productId);
-          if (
-            !product?.priceNegotiable &&
-            Math.abs(unitPrice - priceOverrideDialog.currentPrice) < 0.01
-          ) {
-            const nextLine = { ...line };
-            delete nextLine.priceOverride;
-            return nextLine;
-          }
-          return { ...line, priceOverride: { unitPrice } };
-        }
-        return line;
-      }),
+    const product = selectedProducts
+      .find((line) => line.lineId === priceOverrideDialog.lineId)
+      ?.productId;
+    const isResetPrice =
+      !products.find((candidate) => candidate.id === product)?.priceNegotiable &&
+      Math.abs(unitPrice - priceOverrideDialog.calculatedPrice) < 0.01;
+    updateSelectedPriceOverrides(
+      new Map([
+        [
+          priceOverrideDialog.lineId,
+          isResetPrice ? { clear: true } : { unitPrice },
+        ],
+      ]),
     );
 
     toastManager.add({
@@ -1417,6 +1517,55 @@ export function NewReservationForm({
       type: "success",
     });
     closePriceOverrideDialog();
+  };
+
+  const toggleProductLineSelection = (lineId: string, selected: boolean) => {
+    setSelectedProductLineIds((prev) => {
+      const next = new Set(prev);
+      if (selected) {
+        next.add(lineId);
+      } else {
+        next.delete(lineId);
+      }
+      return next;
+    });
+  };
+
+  const toggleAllProductLines = () => {
+    const areAllSelected =
+      selectedProducts.length > 0 &&
+      selectedProducts.every((line) => selectedProductLineIds.has(line.lineId));
+    setSelectedProductLineIds(
+      areAllSelected ? new Set() : new Set(selectedProducts.map((line) => line.lineId)),
+    );
+  };
+
+  const closeBulkDiscountDialog = () =>
+    setBulkDiscountDialog({ isOpen: false, percentage: null });
+
+  const applyBulkDiscount = () => {
+    if (!isValidBulkDiscountPercentage(bulkDiscountDialog.percentage)) {
+      toastManager.add({ title: t("bulkDiscount.invalidPercent"), type: "error" });
+      return;
+    }
+
+    if (bulkDiscountPreview.length === 0) {
+      toastManager.add({ title: t("bulkDiscount.noSelectedItems"), type: "error" });
+      return;
+    }
+
+    const updates = new Map(
+      bulkDiscountPreview.map((line) => [
+        line.lineId,
+        {
+          unitPrice: line.finalUnitPrice,
+          bulkDiscountBaseUnitPrice: line.bulkDiscountBaseUnitPrice ?? line.currentUnitPrice,
+        },
+      ]),
+    );
+    updateSelectedPriceOverrides(updates);
+    toastManager.add({ title: t("bulkDiscount.applied"), type: "success" });
+    closeBulkDiscountDialog();
   };
 
   const clearStepFieldError = (name: StepFieldName) => {
@@ -1785,6 +1934,14 @@ export function NewReservationForm({
                   originalSubtotal={originalSubtotal}
                   totalSavings={totalSavings}
                   deposit={deposit}
+                  selectedProductLineIds={selectedProductLineIds}
+                  areAllProductLinesSelected={areAllProductLinesSelected}
+                  areSomeProductLinesSelected={areSomeProductLinesSelected}
+                  onToggleProductLineSelection={toggleProductLineSelection}
+                  onToggleAllProductLines={toggleAllProductLines}
+                  onOpenBulkDiscountDialog={() =>
+                    setBulkDiscountDialog({ isOpen: true, percentage: null })
+                  }
                   addProduct={addProduct}
                   addBundle={addBundle}
                   updateQuantity={updateQuantity}
@@ -1890,7 +2047,8 @@ export function NewReservationForm({
                 itemCount={selectedProducts.length + customItems.length}
                 isDeliveryEnabled={isDeliveryEnabled}
                 isDeliveryReady={delivery.canContinue}
-                subtotal={subtotal}
+                subtotal={subtotal + bulkDiscountAmount}
+                bulkDiscountAmount={bulkDiscountAmount}
                 tulipInsuranceAmount={tulipInsuranceAmount}
                 isTulipInsuranceQuoteLoading={isTulipInsuranceQuoteLoading}
                 deliveryFee={delivery.totalFee}
@@ -1983,10 +2141,10 @@ export function NewReservationForm({
         itemLines={recapItemLines}
         outboundLeg={recapOutboundLeg}
         returnLeg={recapReturnLeg}
-        subtotal={subtotal}
+        subtotal={subtotal + bulkDiscountAmount}
         tulipInsuranceAmount={tulipInsuranceAmount}
         deliveryFee={delivery.totalFee}
-        discountAmount={globalDiscountAmount}
+        discountAmount={globalDiscountAmount + bulkDiscountAmount}
         deposit={effectiveDeposit}
         total={total}
         willSendConfirmationEmail={confirmDrawer.asQuote || sendConfirmationEmail}
@@ -2204,6 +2362,94 @@ export function NewReservationForm({
         </DialogPopup>
       </Dialog>
 
+      <Dialog
+        open={bulkDiscountDialog.isOpen}
+        onOpenChange={(open) => !open && closeBulkDiscountDialog()}
+      >
+        <DialogPopup className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Percent className="h-5 w-5" />
+              {t("bulkDiscount.title")}
+            </DialogTitle>
+            <DialogDescription>{t("bulkDiscount.description")}</DialogDescription>
+          </DialogHeader>
+          <DialogPanel>
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="bulk-discount-percent">{t("bulkDiscount.percentLabel")}</Label>
+                <InputPrice
+                  value={bulkDiscountDialog.percentage ?? 0}
+                  displayEmpty={bulkDiscountDialog.percentage == null}
+                  onValueCommitted={(percentage) =>
+                    setBulkDiscountDialog((current) => ({ ...current, percentage }))
+                  }
+                  onEmptyCommitted={() =>
+                    setBulkDiscountDialog((current) => ({ ...current, percentage: null }))
+                  }
+                  suffix="%"
+                  ariaLabel={t("bulkDiscount.percentLabel")}
+                  aria-invalid={
+                    bulkDiscountDialog.percentage != null &&
+                    !isValidBulkDiscountPercentage(bulkDiscountDialog.percentage)
+                  }
+                  className="w-full"
+                />
+                {bulkDiscountDialog.percentage != null &&
+                  !isValidBulkDiscountPercentage(bulkDiscountDialog.percentage) && (
+                    <p className="text-destructive text-xs">{t("bulkDiscount.invalidPercent")}</p>
+                  )}
+              </div>
+
+              <div className="max-h-80 space-y-3 overflow-y-auto">
+                {bulkDiscountPreview.map((line) => (
+                  <div key={line.lineId} className="space-y-2 rounded-lg border p-3">
+                    <p className="text-sm font-medium">{line.name}</p>
+                    <div className="grid gap-3 text-xs sm:grid-cols-3">
+                      <div className="space-y-1">
+                        <p className="text-muted-foreground">{t("bulkDiscount.beforePrice")}</p>
+                        <NetGrossPrice amount={line.beforeAmount} align="left" size="sm" />
+                      </div>
+                      <div className="space-y-1">
+                        <p className="text-muted-foreground">{t("bulkDiscount.discountAmount")}</p>
+                        <NetGrossPrice
+                          amount={line.discountAmount}
+                          prefix="-"
+                          align="left"
+                          size="sm"
+                          netClassName="text-green-600"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <p className="text-muted-foreground">{t("bulkDiscount.finalPrice")}</p>
+                        <NetGrossPrice amount={line.finalAmount} align="left" size="sm" />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                {bulkDiscountPreview.length === 0 && (
+                  <p className="text-muted-foreground text-sm">
+                    {t("bulkDiscount.noSelectedItems")}
+                  </p>
+                )}
+              </div>
+            </div>
+          </DialogPanel>
+          <DialogFooter className="flex-col gap-2 sm:flex-row">
+            <Button type="button" variant="outline" onClick={closeBulkDiscountDialog}>
+              {tCommon("cancel")}
+            </Button>
+            <Button
+              type="button"
+              onClick={applyBulkDiscount}
+              disabled={!isValidBulkDiscountPercentage(bulkDiscountDialog.percentage)}
+            >
+              {t("bulkDiscount.apply")}
+            </Button>
+          </DialogFooter>
+        </DialogPopup>
+      </Dialog>
+
       {/* Price Override Dialog */}
       <Dialog
         open={priceOverrideDialog.isOpen}
@@ -2226,7 +2472,7 @@ export function NewReservationForm({
                     {t("priceOverride.calculatedPrice")}
                   </span>
                   <NetGrossPrice
-                    amount={priceOverrideDialog.currentPrice}
+                    amount={priceOverrideDialog.calculatedPrice}
                     suffix={`/${getPricingUnitLabel(priceOverrideDialog.pricingMode)}`}
                   />
                 </div>

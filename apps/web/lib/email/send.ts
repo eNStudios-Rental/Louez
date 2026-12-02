@@ -207,6 +207,7 @@ export async function sendReservationConfirmationEmail({
     startDate: Date;
     endDate: Date;
     subtotalAmount: number;
+    discountAmount?: number;
     depositAmount: number;
     totalAmount: number;
     // Tax info
@@ -248,6 +249,7 @@ export async function sendReservationConfirmationEmail({
       endDate: reservation.endDate,
       items,
       subtotal: reservation.subtotalAmount,
+      discountAmount: reservation.discountAmount ?? 0,
       deposit: reservation.depositAmount,
       total: reservation.totalAmount,
       reservationUrl,
@@ -473,6 +475,8 @@ export async function sendRequestAcceptedEmail({
     number: string;
     startDate: Date;
     endDate: Date;
+    subtotalAmount: number;
+    discountAmount: number;
     totalAmount: number;
     depositAmount?: number;
   };
@@ -507,6 +511,8 @@ export async function sendRequestAcceptedEmail({
       startDate: reservation.startDate,
       endDate: reservation.endDate,
       items,
+      subtotal: reservation.subtotalAmount,
+      discountAmount: reservation.discountAmount,
       total: reservation.totalAmount,
       deposit: depositAmount,
       reservationUrl,
@@ -1407,6 +1413,8 @@ interface InstantAccessEmailParams {
     number: string;
     startDate: Date;
     endDate: Date;
+    subtotalAmount: number;
+    discountAmount: number;
     totalAmount: number;
   };
   items: { name: string; quantity: number; totalPrice: number }[];
@@ -2085,6 +2093,8 @@ export async function sendQuoteSentEmail({
     number: string;
     startDate: Date;
     endDate: Date;
+    subtotalAmount: number;
+    discountAmount: number;
     totalAmount: number;
   };
   items: { name: string; quantity: number; totalPrice: number }[];
@@ -2110,6 +2120,8 @@ export async function sendQuoteSentEmail({
       startDate: reservation.startDate,
       endDate: reservation.endDate,
       items,
+      subtotal: reservation.subtotalAmount,
+      discountAmount: reservation.discountAmount,
       total: reservation.totalAmount,
       reservationUrl,
       locale,

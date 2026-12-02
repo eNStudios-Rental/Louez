@@ -38,6 +38,8 @@ interface QuoteSentEmailProps {
   startDate: Date;
   endDate: Date;
   items: ReservationItem[];
+  subtotal: number;
+  discountAmount: number;
   total: number;
   reservationUrl: string;
   customContent?: EmailCustomContent;
@@ -59,6 +61,8 @@ export function QuoteSentEmail({
   startDate,
   endDate,
   items,
+  subtotal,
+  discountAmount,
   total,
   reservationUrl,
   customContent,
@@ -136,7 +140,11 @@ export function QuoteSentEmail({
 
       <ItemsTable
         items={items}
-        totals={[{ label: tc.totalToPay, amount: total, bold: true }]}
+        totals={[
+          { label: tc.subtotal, amount: subtotal },
+          ...(discountAmount > 0 ? [{ label: tc.discount, amount: -discountAmount }] : []),
+          { label: tc.totalToPay, amount: total, bold: true },
+        ]}
         formatCurrency={formatCurrency}
       />
 

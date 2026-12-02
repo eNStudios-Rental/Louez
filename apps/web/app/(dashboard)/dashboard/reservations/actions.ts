@@ -1136,6 +1136,7 @@ interface CreateReservationData {
     quantity: number;
     selectedAttributes?: UnitAttributes;
     selectedUnitId?: string;
+    bulkDiscountBaseUnitPrice?: number;
     priceOverride?: {
       unitPrice: number;
     };
@@ -1372,6 +1373,20 @@ export async function createManualReservation(data: CreateReservationData) {
           effectivePrice: effectiveUnitPrice,
           isManualOverride: true,
           originalPrice: priceResult.subtotal / Math.max(1, item.quantity),
+          ...(item.bulkDiscountBaseUnitPrice != null
+            ? {
+                bulkDiscountBasePrice: item.bulkDiscountBaseUnitPrice,
+                bulkDiscountAmount:
+                  Math.round(
+                    Math.max(
+                      0,
+                      (item.bulkDiscountBaseUnitPrice - effectiveUnitPrice) *
+                        (product.pricingKind === "fixed" ? 1 : duration) *
+                        item.quantity,
+                    ) * 100,
+                  ) / 100,
+              }
+            : {}),
         };
       }
 
@@ -1398,6 +1413,10 @@ export async function createManualReservation(data: CreateReservationData) {
         isCustomItem: false,
       };
     }),
+  );
+  const bulkDiscountAmount = productDetails.reduce(
+    (total, detail) => total + (detail.pricingBreakdown?.bulkDiscountAmount ?? 0),
+    0,
   );
 
   // Process custom items (no tiered pricing for custom items)
@@ -2274,7 +2293,8 @@ export async function createManualReservation(data: CreateReservationData) {
           startDate: data.startDate,
           endDate: data.endDate,
           totalAmount,
-          subtotalAmount,
+          subtotalAmount: subtotalAmount + bulkDiscountAmount,
+          discountAmount: manualDiscountAmount + bulkDiscountAmount,
           depositAmount,
         },
         items: emailItems,
@@ -2294,7 +2314,8 @@ export async function createManualReservation(data: CreateReservationData) {
           number: reservationNumber,
           startDate: data.startDate,
           endDate: data.endDate,
-          subtotalAmount,
+          subtotalAmount: subtotalAmount + bulkDiscountAmount,
+          discountAmount: manualDiscountAmount + bulkDiscountAmount,
           depositAmount,
           totalAmount,
         },
@@ -3061,6 +3082,7 @@ export async function updateReservation(
           }
         }
       } else if (item.isManualPrice) {
+        const bulkDiscountBasePrice = existingItem?.pricingBreakdown?.bulkDiscountBasePrice;
         pricingBreakdown = {
           basePrice: item.unitPrice,
           effectivePrice: item.unitPrice,
@@ -3075,6 +3097,18 @@ export async function updateReservation(
           subtotalExclTax: null,
           subtotalInclTax: null,
           isManualOverride: true,
+          ...(bulkDiscountBasePrice != null
+            ? {
+                bulkDiscountBasePrice,
+                bulkDiscountAmount:
+                  Math.round(
+                    Math.max(
+                      0,
+                      (bulkDiscountBasePrice - item.unitPrice) * duration * item.quantity,
+                    ) * 100,
+                  ) / 100,
+              }
+            : {}),
         };
       }
 

@@ -608,6 +608,7 @@ export const dashboardReservationCreateManualReservationInputSchema = z.object({
         quantity: z.number().int().min(1),
         selectedAttributes: z.record(z.string(), z.string()).optional(),
         selectedUnitId: z.string().length(21).optional(),
+        bulkDiscountBaseUnitPrice: z.number().min(0).optional(),
         priceOverride: z
           .object({
             unitPrice: z.number().min(0),

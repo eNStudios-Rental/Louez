@@ -42,6 +42,7 @@ interface ReservationConfirmationEmailProps {
   endDate: Date;
   items: ReservationItem[];
   subtotal: number;
+  discountAmount?: number;
   deposit: number;
   total: number;
   reservationUrl: string;
@@ -73,6 +74,7 @@ export function ReservationConfirmationEmail({
   endDate,
   items,
   subtotal,
+  discountAmount = 0,
   deposit,
   total,
   reservationUrl,
@@ -130,6 +132,7 @@ export function ReservationConfirmationEmail({
           { label: tc.subtotalInclTax, amount: subtotal },
         ]
       : [{ label: tc.subtotal, amount: subtotal }]),
+    ...(discountAmount > 0 ? [{ label: tc.discount, amount: -discountAmount }] : []),
     ...(deposit > 0 ? [{ label: tc.deposit, amount: deposit }] : []),
     { label: tc.totalToPay, amount: total, bold: true },
   ];

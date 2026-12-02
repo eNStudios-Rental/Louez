@@ -15,6 +15,7 @@
     "returnAddress": "返送先住所",
     "pickupAndReturnAddress": "受取所と返送先の住所",
     "subtotal": "小計",
+    "discount": "割引",
     "subtotalExclTax": "小計（除く）税金",
     "taxAmount": "VAT ({rate}%)",
     "subtotalInclTax": "小計（含む）税金",
