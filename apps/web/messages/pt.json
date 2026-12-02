@@ -8366,6 +8366,7 @@
     "removeImage": "Remover imagem"
   },
   "contract": {
+    "pageLabel": "Página",
     "documentType": "Contrato de Aluguel",
     "documentNumber": "N.º {number}",
     "reservationNumber": "Reserva #{number}",

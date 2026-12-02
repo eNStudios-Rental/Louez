@@ -8366,6 +8366,7 @@
     "removeImage": "이미지 삭제"
   },
   "contract": {
+    "pageLabel": "페이지",
     "documentType": "임대 계약",
     "documentNumber": "번호 {number}",
     "reservationNumber": "예약 #{number}",

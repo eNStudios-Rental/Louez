@@ -8366,6 +8366,7 @@
     "removeImage": "Afbeelding verwijderen"
   },
   "contract": {
+    "pageLabel": "Pagina",
     "documentType": "Huurovereenkomst",
     "documentNumber": "Nr. {number}",
     "reservationNumber": "Reservering #{number}",

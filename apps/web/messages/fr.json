@@ -8381,6 +8381,7 @@
     "removeImage": "Supprimer l'image"
   },
   "contract": {
+    "pageLabel": "Page",
     "documentType": "Contrat de Location",
     "documentNumber": "N° {number}",
     "reservationNumber": "Réservation #{number}",

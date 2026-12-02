@@ -8366,6 +8366,7 @@
     "removeImage": "删除图像"
   },
   "contract": {
+    "pageLabel": "页",
     "documentType": "租赁协议",
     "documentNumber": "编号{number}",
     "reservationNumber": "预订#{number}",

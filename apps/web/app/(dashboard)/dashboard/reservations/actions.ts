@@ -1414,11 +1414,6 @@ export async function createManualReservation(data: CreateReservationData) {
       };
     }),
   );
-  const bulkDiscountAmount = productDetails.reduce(
-    (total, detail) => total + (detail.pricingBreakdown?.bulkDiscountAmount ?? 0),
-    0,
-  );
-
   // Process custom items (no tiered pricing for custom items)
   const customItemDetails = (data.customItems || []).map((item) => {
     const duration = calculateDuration(data.startDate, data.endDate, item.pricingMode);
@@ -2293,8 +2288,8 @@ export async function createManualReservation(data: CreateReservationData) {
           startDate: data.startDate,
           endDate: data.endDate,
           totalAmount,
-          subtotalAmount: subtotalAmount + bulkDiscountAmount,
-          discountAmount: manualDiscountAmount + bulkDiscountAmount,
+          subtotalAmount,
+          discountAmount: manualDiscountAmount,
           depositAmount,
         },
         items: emailItems,
@@ -2314,8 +2309,8 @@ export async function createManualReservation(data: CreateReservationData) {
           number: reservationNumber,
           startDate: data.startDate,
           endDate: data.endDate,
-          subtotalAmount: subtotalAmount + bulkDiscountAmount,
-          discountAmount: manualDiscountAmount + bulkDiscountAmount,
+          subtotalAmount,
+          discountAmount: manualDiscountAmount,
           depositAmount,
           totalAmount,
         },

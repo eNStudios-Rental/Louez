@@ -72,6 +72,39 @@ test("a contract whose terms run past eleven pages renders", async () => {
   assert.ok(countPages(pdf) > 11, `${countPages(pdf)} pages`);
 });
 
+test("a contract with many rented items continues the equipment table on later pages", async () => {
+  const { ContractDocument } = await import("./contract");
+  const items = Array.from({ length: 60 }, (_, index) => ({
+    productSnapshot: { name: `Rental item ${index + 1}` },
+    quantity: 1,
+    unitPrice: "10.00",
+    totalPrice: "10.00",
+  }));
+  const pdf = await renderToBuffer(
+    ContractDocument({
+      store: { slug: "test", name: "Test location" },
+      reservation: {
+        number: "TEST",
+        startDate: date,
+        endDate: date,
+        createdAt: date,
+        subtotalAmount: "600",
+        totalAmount: "600",
+        depositAmount: "0",
+        customer: { firstName: "Test", lastName: "Client", email: "test@example.invalid" },
+        items,
+        payments: [],
+      },
+      document: { number: "TEST", generatedAt: date },
+      translations: fr.contract,
+      locale: "fr",
+      timezone: "Europe/Paris",
+      fullCgvHtml: null,
+    }),
+  );
+  assert.ok(countPages(pdf) > 2, `${countPages(pdf)} pages`);
+});
+
 test("an inspection report that runs past eleven pages renders", async () => {
   const { InspectionReportDocument } = await import("./inspection-report");
   const pdf = await renderToBuffer(
