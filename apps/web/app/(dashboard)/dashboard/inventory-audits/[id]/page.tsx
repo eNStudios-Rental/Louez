@@ -16,5 +16,11 @@ export default async function InventoryAuditPage({ params }: InventoryAuditPageP
 
   const { id } = await params;
 
-  return <InventoryAuditDetail auditId={id} canWrite={hasPermission(store.role, "write")} />;
+  return (
+    <InventoryAuditDetail
+      auditId={id}
+      canWrite={hasPermission(store.role, "write")}
+      canDelete={store.role === "owner" || store.role === "admin"}
+    />
+  );
 }

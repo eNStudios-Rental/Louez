@@ -214,6 +214,26 @@ export async function getInventoryAudits(storeId: string) {
   };
 }
 
+export async function deleteInventoryAudit(storeId: string, auditId: string) {
+  return db.transaction(async (tx) => {
+    const [audit] = await tx
+      .select({ id: inventoryAudits.id })
+      .from(inventoryAudits)
+      .where(and(eq(inventoryAudits.id, auditId), eq(inventoryAudits.storeId, storeId)))
+      .for("update");
+
+    if (!audit) {
+      throw new ORPCError("NOT_FOUND", { message: "errors.notFound" });
+    }
+
+    await tx
+      .delete(inventoryAudits)
+      .where(and(eq(inventoryAudits.id, audit.id), eq(inventoryAudits.storeId, storeId)));
+
+    return { id: audit.id };
+  });
+}
+
 export async function getInventoryAuditMembers(storeId: string) {
   return db
     .select({
