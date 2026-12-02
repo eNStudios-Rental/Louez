@@ -74,6 +74,7 @@ export interface SelectedProduct {
   selectedAttributes?: UnitAttributes;
   selectedUnitId?: string;
   bulkDiscountBaseUnitPrice?: number;
+  bulkDiscountPercent?: number;
   priceOverride?: {
     unitPrice: number;
   };

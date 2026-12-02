@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import {
   buildBulkDiscountPreview,
   calculateBulkDiscountAmount,
+  getCommonBulkDiscountPercentage,
   isValidBulkDiscountPercentage,
 } from "./bulk-discount";
 
@@ -53,6 +54,7 @@ describe("bulk reservation discounts", () => {
           duration: 1,
           currentUnitPrice: 90,
           bulkDiscountBaseUnitPrice: 100,
+          bulkDiscountPercent: 10,
         },
       ],
       10,
@@ -79,5 +81,94 @@ describe("bulk reservation discounts", () => {
     assert.equal(isValidBulkDiscountPercentage(100), true);
     assert.equal(isValidBulkDiscountPercentage(100.01), false);
     assert.equal(isValidBulkDiscountPercentage(null), false);
+  });
+
+  it("detects one shared existing bulk discount percentage", () => {
+    assert.equal(
+      getCommonBulkDiscountPercentage([
+        {
+          lineId: "line-1",
+          name: "Camera",
+          quantity: 1,
+          duration: 1,
+          currentUnitPrice: 90,
+          bulkDiscountBaseUnitPrice: 100,
+        },
+        {
+          lineId: "line-2",
+          name: "Lens",
+          quantity: 1,
+          duration: 1,
+          currentUnitPrice: 180,
+          bulkDiscountBaseUnitPrice: 200,
+          bulkDiscountPercent: 10,
+        },
+      ]),
+      10,
+    );
+  });
+
+  it("does not detect a shared percentage when discounts differ or are absent", () => {
+    assert.equal(
+      getCommonBulkDiscountPercentage([
+        {
+          lineId: "line-1",
+          name: "Camera",
+          quantity: 1,
+          duration: 1,
+          currentUnitPrice: 90,
+          bulkDiscountBaseUnitPrice: 100,
+          bulkDiscountPercent: 10,
+        },
+        {
+          lineId: "line-2",
+          name: "Lens",
+          quantity: 1,
+          duration: 1,
+          currentUnitPrice: 170,
+          bulkDiscountBaseUnitPrice: 200,
+          bulkDiscountPercent: 15,
+        },
+      ]),
+      null,
+    );
+    assert.equal(
+      getCommonBulkDiscountPercentage([
+        {
+          lineId: "line-1",
+          name: "Camera",
+          quantity: 1,
+          duration: 1,
+          currentUnitPrice: 100,
+        },
+      ]),
+      null,
+    );
+  });
+
+  it("uses the applied percentage when unit-price rounding changes the apparent rate", () => {
+    assert.equal(
+      getCommonBulkDiscountPercentage([
+        {
+          lineId: "line-1",
+          name: "Camera",
+          quantity: 1,
+          duration: 1,
+          currentUnitPrice: 30,
+          bulkDiscountBaseUnitPrice: 33.33,
+          bulkDiscountPercent: 10,
+        },
+        {
+          lineId: "line-2",
+          name: "Lens",
+          quantity: 1,
+          duration: 1,
+          currentUnitPrice: 108,
+          bulkDiscountBaseUnitPrice: 120,
+          bulkDiscountPercent: 10,
+        },
+      ]),
+      10,
+    );
   });
 });
