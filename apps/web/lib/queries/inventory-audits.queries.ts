@@ -20,4 +20,5 @@ export const inventoryAuditsQueries = {
   start: () => orpc.dashboard.inventoryAudits.start.mutationOptions(),
   updateRecord: () => orpc.dashboard.inventoryAudits.updateRecord.mutationOptions(),
   complete: () => orpc.dashboard.inventoryAudits.complete.mutationOptions(),
+  remove: () => orpc.dashboard.inventoryAudits.remove.mutationOptions(),
 };

@@ -5,6 +5,7 @@ import { dashboardProcedure, requirePermission } from "../../procedures";
 import {
   completeInventoryAudit,
   createInventoryAudit,
+  deleteInventoryAudit,
   getInventoryAuditAllProducts,
   getInventoryAuditCategoryProducts,
   getInventoryAuditDetails,
@@ -209,6 +210,17 @@ const complete = requirePermission("write")
     completeInventoryAudit({ storeId: context.store.id, auditId: input.auditId }),
   );
 
+const remove = dashboardProcedure
+  .input(z.object({ auditId: z.string().min(1) }))
+  .output(z.object({ id: z.string() }))
+  .handler(({ context, input }) => {
+    if (context.store.role !== "owner" && context.store.role !== "admin") {
+      throw new ORPCError("FORBIDDEN", { message: "errors.permissionDenied" });
+    }
+
+    return deleteInventoryAudit(context.store.id, input.auditId);
+  });
+
 export const dashboardInventoryAuditsRouter = {
   list,
   members,
@@ -220,4 +232,5 @@ export const dashboardInventoryAuditsRouter = {
   start,
   updateRecord,
   complete,
+  remove,
 };

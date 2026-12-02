@@ -23,6 +23,14 @@ import { useImageUpload } from "@/hooks/use-image-upload";
 import { useDebounce } from "@/hooks/use-debounce";
 
 type InventoryAuditCondition = "good" | "worn" | "damaged" | "missing";
+const emptyConditionValue = "empty";
+
+const conditionColorClasses = {
+  good: "text-green-700 dark:text-green-400",
+  worn: "text-amber-700 dark:text-amber-400",
+  damaged: "text-red-700 dark:text-red-400",
+  missing: "text-muted-foreground",
+} satisfies Record<InventoryAuditCondition, string>;
 
 const isInventoryAuditCondition = (value: string | null): value is InventoryAuditCondition =>
   value === "good" || value === "worn" || value === "damaged" || value === "missing";
@@ -237,22 +245,40 @@ export const InventoryAuditRecordRow = ({
         <div className="space-y-1.5">
           <Label>{t("condition")}</Label>
           <Select
-            value={condition ?? undefined}
+            value={condition ?? emptyConditionValue}
             onValueChange={(value) => {
-              if (isInventoryAuditCondition(value)) void handleConditionChange(value);
+              if (value === emptyConditionValue) {
+                void handleConditionChange(null);
+              } else if (isInventoryAuditCondition(value)) {
+                void handleConditionChange(value);
+              }
             }}
             disabled={!canEdit || isConditionSaving}
           >
             <SelectTrigger aria-label={t("condition")}>
-              <SelectValue placeholder={t("chooseCondition")}>
-                {condition ? t(condition) : null}
+              <SelectValue
+                placeholder={t("chooseCondition")}
+                className={condition ? conditionColorClasses[condition] : "text-muted-foreground"}
+              >
+                {condition ? t(condition) : t("chooseCondition")}
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="good">{t("good")}</SelectItem>
-              <SelectItem value="worn">{t("worn")}</SelectItem>
-              <SelectItem value="damaged">{t("damaged")}</SelectItem>
-              <SelectItem value="missing">{t("missing")}</SelectItem>
+              <SelectItem value="good">
+                <span className={conditionColorClasses.good}>{t("good")}</span>
+              </SelectItem>
+              <SelectItem value="worn">
+                <span className={conditionColorClasses.worn}>{t("worn")}</span>
+              </SelectItem>
+              <SelectItem value="damaged">
+                <span className={conditionColorClasses.damaged}>{t("damaged")}</span>
+              </SelectItem>
+              <SelectItem value="missing">
+                <span className={conditionColorClasses.missing}>{t("missing")}</span>
+              </SelectItem>
+              <SelectItem value={emptyConditionValue} aria-label={t("clearCondition")}>
+                <span className="text-muted-foreground">—</span>
+              </SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -264,6 +290,7 @@ export const InventoryAuditRecordRow = ({
             value={notes}
             maxLength={5000}
             disabled={!canEdit}
+            className="[&_[data-slot=textarea]]:min-h-9 [&_[data-slot=textarea]]:resize-none max-sm:[&_[data-slot=textarea]]:min-h-9"
             onChange={(event) => {
               const value = event.target.value;
               notesDraft.current = value;
@@ -272,7 +299,7 @@ export const InventoryAuditRecordRow = ({
             }}
             onBlur={() => void saveNotes(notes)}
             placeholder={t("notes")}
-            rows={2}
+            rows={1}
           />
         </div>
 

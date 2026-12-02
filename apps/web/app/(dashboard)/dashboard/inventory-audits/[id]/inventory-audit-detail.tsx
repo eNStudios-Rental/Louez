@@ -12,9 +12,11 @@ import {
   ClipboardList,
   Clock3,
   Package,
+  Trash2,
   Users,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 
 import {
   AlertDialog,
@@ -57,15 +59,23 @@ import {
 interface InventoryAuditDetailProps {
   auditId: string;
   canWrite: boolean;
+  canDelete: boolean;
 }
 
-export const InventoryAuditDetail = ({ auditId, canWrite }: InventoryAuditDetailProps) => {
+export const InventoryAuditDetail = ({
+  auditId,
+  canWrite,
+  canDelete,
+}: InventoryAuditDetailProps) => {
   const t = useTranslations("dashboard.products.inventoryReports");
   const tDetail = useTranslations("dashboard.products.inventoryReports.detail");
+  const tCommon = useTranslations("common");
   const tProductForm = useTranslations("dashboard.products.form");
   const { intl: locale } = useFormatLocale();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const [completeDialogOpen, setCompleteDialogOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [openProductId, setOpenProductId] = useState<string | null>(null);
   const [identifierSearch, setIdentifierSearch] = useState("");
   const [lookupStatus, setLookupStatus] = useState<"notFound" | "ambiguous" | null>(null);
@@ -152,6 +162,18 @@ export const InventoryAuditDetail = ({ auditId, canWrite }: InventoryAuditDetail
       toastManager.add({ title: tDetail("completed"), type: "success" });
     },
     onError: () => toastManager.add({ title: tDetail("completeError"), type: "error" }),
+  });
+
+  const deleteMutation = useMutation({
+    ...inventoryAuditsQueries.remove(),
+    onSuccess: async () => {
+      setDeleteDialogOpen(false);
+      await invalidateAudits();
+      toastManager.add({ title: tDetail("deleted"), type: "success" });
+      router.push("/dashboard/inventory-audits");
+      router.refresh();
+    },
+    onError: () => toastManager.add({ title: tDetail("deleteError"), type: "error" }),
   });
 
   const updateRecord = useCallback(
@@ -425,6 +447,17 @@ export const InventoryAuditDetail = ({ auditId, canWrite }: InventoryAuditDetail
                 {tDetail("complete")}
               </Button>
             ) : null}
+
+            {canDelete ? (
+              <Button
+                className="w-full"
+                variant="destructive"
+                onClick={() => setDeleteDialogOpen(true)}
+              >
+                <Trash2 aria-hidden="true" />
+                {tDetail("deleteAction")}
+              </Button>
+            ) : null}
           </CardContent>
         </Card>
       </div>
@@ -471,6 +504,34 @@ export const InventoryAuditDetail = ({ auditId, canWrite }: InventoryAuditDetail
               onClick={() => completeMutation.mutate({ auditId })}
             >
               {completeMutation.isPending ? tDetail("completing") : tDetail("confirmComplete")}
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog
+        open={deleteDialogOpen}
+        onOpenChange={(open) => {
+          if (!deleteMutation.isPending) setDeleteDialogOpen(open);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{tDetail("deleteTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>{tDetail("deleteDescription")}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogClose
+              render={<Button variant="outline" disabled={deleteMutation.isPending} />}
+            >
+              {tCommon("cancel")}
+            </AlertDialogClose>
+            <Button
+              variant="destructive"
+              disabled={deleteMutation.isPending}
+              onClick={() => deleteMutation.mutate({ auditId })}
+            >
+              {deleteMutation.isPending ? tDetail("deleting") : tDetail("deleteAction")}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
