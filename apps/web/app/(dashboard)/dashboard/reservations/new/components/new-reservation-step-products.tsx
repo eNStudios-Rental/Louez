@@ -91,6 +91,10 @@ interface NewReservationStepProductsProps {
   onToggleProductLineSelection: (lineId: string, selected: boolean) => void;
   onToggleAllProductLines: () => void;
   onOpenBulkDiscountDialog: () => void;
+  onRemoveSelectedBulkDiscounts: () => void;
+  onEditSelectedBulkDiscounts: () => void;
+  hasSelectedBulkDiscounts: boolean;
+  canEditSelectedBulkDiscounts: boolean;
   addProduct: (
     productId: string,
     options?: { allowUnavailable?: boolean; selectedUnitId?: string },
@@ -146,6 +150,10 @@ export function NewReservationStepProducts({
   onToggleProductLineSelection,
   onToggleAllProductLines,
   onOpenBulkDiscountDialog,
+  onRemoveSelectedBulkDiscounts,
+  onEditSelectedBulkDiscounts,
+  hasSelectedBulkDiscounts,
+  canEditSelectedBulkDiscounts,
   addProduct,
   addBundle,
   updateQuantity,
@@ -426,11 +434,37 @@ export function NewReservationStepProducts({
               <Percent data-slot="icon" className="size-4" />
               {t("bulkDiscount.open")}
             </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onRemoveSelectedBulkDiscounts}
+              disabled={!hasSelectedBulkDiscounts}
+            >
+              <Trash2 data-slot="icon" className="size-4" />
+              {t("bulkDiscount.remove")}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onEditSelectedBulkDiscounts}
+              disabled={!canEditSelectedBulkDiscounts}
+            >
+              <PenLine data-slot="icon" className="size-4" />
+              {t("bulkDiscount.edit")}
+            </Button>
           </div>
 
           <div className="min-w-0 space-y-3">
             {selectedProductCards.map((product) => {
               const productLines = selectedProducts.filter((line) => line.productId === product.id);
+              const allProductLinesSelected =
+                productLines.length > 0 &&
+                productLines.every((line) => selectedProductLineIds.has(line.lineId));
+              const someProductLinesSelected =
+                productLines.some((line) => selectedProductLineIds.has(line.lineId)) &&
+                !allProductLinesSelected;
               const selectedQuantity = productLines.reduce((sum, line) => sum + line.quantity, 0);
               const productReservedQuantity =
                 periodAvailability.reservedByProduct.get(product.id) || 0;
@@ -549,6 +583,16 @@ export function NewReservationStepProducts({
                 >
                   <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="flex min-w-0 items-start gap-3">
+                      <Checkbox
+                        checked={allProductLinesSelected}
+                        indeterminate={someProductLinesSelected}
+                        onCheckedChange={(checked) =>
+                          productLines.forEach((line) =>
+                            onToggleProductLineSelection(line.lineId, checked === true),
+                          )
+                        }
+                        aria-label={t("bulkDiscount.selectProduct", { name: product.name })}
+                      />
                       <ProductImage
                         src={product.images?.[0]}
                         alt={product.name}
@@ -682,7 +726,7 @@ export function NewReservationStepProducts({
 
                   {productLines.length > 0 && (
                     <div className="mt-3 space-y-3 border-t pt-3">
-                      {lineStates.map(({ line, selectedUnit, pricing, constraints }, index) => {
+                      {lineStates.map(({ line, selectedUnit, pricing, constraints }) => {
                         const lineMaxQuantity = constraints.lineMaxQuantity;
                         const canIncreaseLine =
                           lineMaxQuantity === null || line.quantity < lineMaxQuantity;
@@ -698,19 +742,6 @@ export function NewReservationStepProducts({
                           >
                             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                               <div className="flex flex-wrap items-center gap-2">
-                                <Checkbox
-                                  checked={selectedProductLineIds.has(line.lineId)}
-                                  onCheckedChange={(checked) =>
-                                    onToggleProductLineSelection(line.lineId, checked === true)
-                                  }
-                                  aria-label={t("bulkDiscount.selectLine", {
-                                    name: product.name,
-                                    line: index + 1,
-                                  })}
-                                />
-                                <span className="text-muted-foreground text-xs font-medium">
-                                  {t("lineLabel", { index: index + 1 })}
-                                </span>
                                 {selectedUnit && (
                                   <>
                                     <Badge variant="expired" className="text-xs">
@@ -1122,11 +1153,7 @@ export function NewReservationStepProducts({
                 {totalSavings > 0 && (
                   <div className="flex items-start justify-between text-sm">
                     <span className="text-green-600">{t("totalSavings")}</span>
-                    <NetGrossPrice
-                      amount={totalSavings}
-                      prefix="-"
-                      netClassName="text-green-600"
-                    />
+                    <NetGrossPrice amount={totalSavings} prefix="-" netClassName="text-green-600" />
                   </div>
                 )}
                 {isTulipInsuranceEnabledForReservation &&

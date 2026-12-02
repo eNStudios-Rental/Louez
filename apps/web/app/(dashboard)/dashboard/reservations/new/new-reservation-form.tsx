@@ -88,6 +88,7 @@ import type {
 import {
   buildBulkDiscountPreview,
   calculateBulkDiscountAmount,
+  getCommonBulkDiscountPercentage,
   isValidBulkDiscountPercentage,
 } from "./utils/bulk-discount";
 import { NetGrossPrice } from "./utils/net-gross-price";
@@ -216,7 +217,8 @@ export function NewReservationForm({
   const [bulkDiscountDialog, setBulkDiscountDialog] = useState<{
     isOpen: boolean;
     percentage: number | null;
-  }>({ isOpen: false, percentage: null });
+    mode: "apply" | "edit";
+  }>({ isOpen: false, percentage: null, mode: "apply" });
   const [sendConfirmationEmail, setSendConfirmationEmail] = useState(true);
   const [globalDiscount, setGlobalDiscount] = useState<{
     mode: "amount" | "percent";
@@ -778,6 +780,7 @@ export function NewReservationForm({
             duration: pricing.productDuration,
             currentUnitPrice: pricing.effectivePrice,
             bulkDiscountBaseUnitPrice: line.bulkDiscountBaseUnitPrice,
+            bulkDiscountPercent: line.bulkDiscountPercent,
           },
         ];
       }),
@@ -788,6 +791,13 @@ export function NewReservationForm({
     () => bulkDiscountLines.filter((line) => selectedProductLineIds.has(line.lineId)),
     [bulkDiscountLines, selectedProductLineIds],
   );
+  const selectedDiscountedBulkDiscountLines = useMemo(
+    () => selectedBulkDiscountLines.filter((line) => line.bulkDiscountBaseUnitPrice != null),
+    [selectedBulkDiscountLines],
+  );
+  const commonSelectedBulkDiscountPercentage = getCommonBulkDiscountPercentage(
+    selectedDiscountedBulkDiscountLines,
+  );
   const areAllProductLinesSelected =
     selectedProducts.length > 0 &&
     selectedProducts.every((line) => selectedProductLineIds.has(line.lineId));
@@ -797,8 +807,21 @@ export function NewReservationForm({
     () =>
       bulkDiscountDialog.percentage == null
         ? []
-        : buildBulkDiscountPreview(selectedBulkDiscountLines, bulkDiscountDialog.percentage),
-    [bulkDiscountDialog.percentage, selectedBulkDiscountLines],
+        : buildBulkDiscountPreview(
+            bulkDiscountDialog.mode === "edit"
+              ? selectedDiscountedBulkDiscountLines.map((line) => ({
+                  ...line,
+                  currentUnitPrice: line.bulkDiscountBaseUnitPrice ?? line.currentUnitPrice,
+                }))
+              : selectedBulkDiscountLines,
+            bulkDiscountDialog.percentage,
+          ),
+    [
+      bulkDiscountDialog.mode,
+      bulkDiscountDialog.percentage,
+      selectedBulkDiscountLines,
+      selectedDiscountedBulkDiscountLines,
+    ],
   );
 
   const effectiveTulipInsuranceOptInForPreview =
@@ -1452,6 +1475,8 @@ export function NewReservationForm({
       {
         unitPrice?: number;
         bulkDiscountBaseUnitPrice?: number;
+        bulkDiscountPercent?: number;
+        clearBulkDiscount?: boolean;
         clear?: boolean;
       }
     >,
@@ -1467,6 +1492,7 @@ export function NewReservationForm({
           const nextLine = { ...line };
           delete nextLine.priceOverride;
           delete nextLine.bulkDiscountBaseUnitPrice;
+          delete nextLine.bulkDiscountPercent;
           return nextLine;
         }
 
@@ -1478,10 +1504,17 @@ export function NewReservationForm({
           ...line,
           priceOverride: { unitPrice: update.unitPrice },
         };
-        if (update.bulkDiscountBaseUnitPrice != null) {
+        if (update.clearBulkDiscount) {
+          delete nextLine.bulkDiscountBaseUnitPrice;
+          delete nextLine.bulkDiscountPercent;
+        } else if (update.bulkDiscountBaseUnitPrice != null) {
           nextLine.bulkDiscountBaseUnitPrice = update.bulkDiscountBaseUnitPrice;
+          if (update.bulkDiscountPercent != null) {
+            nextLine.bulkDiscountPercent = update.bulkDiscountPercent;
+          }
         } else {
           delete nextLine.bulkDiscountBaseUnitPrice;
+          delete nextLine.bulkDiscountPercent;
         }
         return nextLine;
       }),
@@ -1497,19 +1530,14 @@ export function NewReservationForm({
       return;
     }
 
-    const product = selectedProducts
-      .find((line) => line.lineId === priceOverrideDialog.lineId)
-      ?.productId;
+    const product = selectedProducts.find(
+      (line) => line.lineId === priceOverrideDialog.lineId,
+    )?.productId;
     const isResetPrice =
       !products.find((candidate) => candidate.id === product)?.priceNegotiable &&
       Math.abs(unitPrice - priceOverrideDialog.calculatedPrice) < 0.01;
     updateSelectedPriceOverrides(
-      new Map([
-        [
-          priceOverrideDialog.lineId,
-          isResetPrice ? { clear: true } : { unitPrice },
-        ],
-      ]),
+      new Map([[priceOverrideDialog.lineId, isResetPrice ? { clear: true } : { unitPrice }]]),
     );
 
     toastManager.add({
@@ -1541,10 +1569,62 @@ export function NewReservationForm({
   };
 
   const closeBulkDiscountDialog = () =>
-    setBulkDiscountDialog({ isOpen: false, percentage: null });
+    setBulkDiscountDialog({ isOpen: false, percentage: null, mode: "apply" });
+
+  const removeSelectedBulkDiscounts = () => {
+    const updates = new Map<
+      string,
+      {
+        unitPrice?: number;
+        bulkDiscountBaseUnitPrice?: number;
+        bulkDiscountPercent?: number;
+        clearBulkDiscount?: boolean;
+        clear?: boolean;
+      }
+    >();
+
+    for (const line of selectedDiscountedBulkDiscountLines) {
+      const baseUnitPrice = line.bulkDiscountBaseUnitPrice;
+      const selectedProduct = selectedProducts.find((item) => item.lineId === line.lineId);
+      const product = selectedProduct
+        ? products.find((item) => item.id === selectedProduct.productId)
+        : undefined;
+      if (baseUnitPrice == null || !selectedProduct || !product) {
+        continue;
+      }
+
+      const pricing = getProductPricingDetails(product, selectedProduct);
+      updates.set(
+        line.lineId,
+        Math.abs(baseUnitPrice - pricing.calculatedPrice) < 0.01
+          ? { clear: true }
+          : { unitPrice: baseUnitPrice, clearBulkDiscount: true },
+      );
+    }
+
+    if (updates.size === 0) {
+      return;
+    }
+
+    updateSelectedPriceOverrides(updates);
+    toastManager.add({ title: t("bulkDiscount.removed"), type: "success" });
+  };
+
+  const editSelectedBulkDiscounts = () => {
+    if (commonSelectedBulkDiscountPercentage == null) {
+      return;
+    }
+
+    setBulkDiscountDialog({
+      isOpen: true,
+      percentage: commonSelectedBulkDiscountPercentage,
+      mode: "edit",
+    });
+  };
 
   const applyBulkDiscount = () => {
-    if (!isValidBulkDiscountPercentage(bulkDiscountDialog.percentage)) {
+    const percentage = bulkDiscountDialog.percentage;
+    if (!isValidBulkDiscountPercentage(percentage)) {
       toastManager.add({ title: t("bulkDiscount.invalidPercent"), type: "error" });
       return;
     }
@@ -1560,6 +1640,7 @@ export function NewReservationForm({
         {
           unitPrice: line.finalUnitPrice,
           bulkDiscountBaseUnitPrice: line.bulkDiscountBaseUnitPrice ?? line.currentUnitPrice,
+          bulkDiscountPercent: percentage,
         },
       ]),
     );
@@ -1789,7 +1870,12 @@ export function NewReservationForm({
 
                             <div className="min-w-0 text-right">
                               <p className="text-xs font-medium tabular-nums">
-                                {formatStoreDate(watchEndDate, timezone, "d MMM yyyy", formatLocale)}
+                                {formatStoreDate(
+                                  watchEndDate,
+                                  timezone,
+                                  "d MMM yyyy",
+                                  formatLocale,
+                                )}
                               </p>
                               <p className="text-muted-foreground text-[11px] tabular-nums">
                                 {formatStoreDate(watchEndDate, timezone, "HH:mm", formatLocale)}
@@ -1940,8 +2026,12 @@ export function NewReservationForm({
                   onToggleProductLineSelection={toggleProductLineSelection}
                   onToggleAllProductLines={toggleAllProductLines}
                   onOpenBulkDiscountDialog={() =>
-                    setBulkDiscountDialog({ isOpen: true, percentage: null })
+                    setBulkDiscountDialog({ isOpen: true, percentage: null, mode: "apply" })
                   }
+                  onRemoveSelectedBulkDiscounts={removeSelectedBulkDiscounts}
+                  onEditSelectedBulkDiscounts={editSelectedBulkDiscounts}
+                  hasSelectedBulkDiscounts={selectedDiscountedBulkDiscountLines.length > 0}
+                  canEditSelectedBulkDiscounts={commonSelectedBulkDiscountPercentage != null}
                   addProduct={addProduct}
                   addBundle={addBundle}
                   updateQuantity={updateQuantity}
@@ -2327,11 +2417,10 @@ export function NewReservationForm({
                   {(Number(customItemForm.totalPrice) > 0 ||
                     Number(customItemForm.unitPrice) > 0) && (
                     <div className="flex items-start justify-between rounded-md border bg-background/80 px-3 py-2 text-xs">
-                      <span className="text-muted-foreground">Podgląd ceny pozycji (Netto / Brutto)</span>
-                      <NetGrossPrice
-                        amount={Number(customItemForm.totalPrice) || 0}
-                        size="sm"
-                      />
+                      <span className="text-muted-foreground">
+                        Podgląd ceny pozycji (Netto / Brutto)
+                      </span>
+                      <NetGrossPrice amount={Number(customItemForm.totalPrice) || 0} size="sm" />
                     </div>
                   )}
                 </div>
@@ -2370,7 +2459,9 @@ export function NewReservationForm({
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Percent className="h-5 w-5" />
-              {t("bulkDiscount.title")}
+              {bulkDiscountDialog.mode === "edit"
+                ? t("bulkDiscount.editTitle")
+                : t("bulkDiscount.title")}
             </DialogTitle>
             <DialogDescription>{t("bulkDiscount.description")}</DialogDescription>
           </DialogHeader>

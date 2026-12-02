@@ -5,6 +5,7 @@ export interface BulkDiscountLine {
   duration: number;
   currentUnitPrice: number;
   bulkDiscountBaseUnitPrice?: number;
+  bulkDiscountPercent?: number;
 }
 
 export interface BulkDiscountPreviewLine extends BulkDiscountLine {
@@ -55,4 +56,35 @@ export function calculateBulkDiscountAmount(lines: BulkDiscountLine[]): number {
       return total + lineDiscount;
     }, 0),
   );
+}
+
+export function getCommonBulkDiscountPercentage(lines: BulkDiscountLine[]): number | null {
+  const percentages = lines.flatMap((line) => {
+    const baseUnitPrice = line.bulkDiscountBaseUnitPrice;
+    if (
+      baseUnitPrice == null ||
+      baseUnitPrice <= 0 ||
+      (line.bulkDiscountPercent == null && line.currentUnitPrice >= baseUnitPrice)
+    ) {
+      return [];
+    }
+
+    return [
+      line.bulkDiscountPercent ??
+        Math.round(((baseUnitPrice - line.currentUnitPrice) / baseUnitPrice) * 10000) / 100,
+    ];
+  });
+
+  if (percentages.length === 0) {
+    return null;
+  }
+
+  const minPercentage = Math.min(...percentages);
+  const maxPercentage = Math.max(...percentages);
+  return maxPercentage - minPercentage < 0.01
+    ? Math.round(
+        (percentages.reduce((total, percentage) => total + percentage, 0) / percentages.length) *
+          100,
+      ) / 100
+    : null;
 }
