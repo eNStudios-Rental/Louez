@@ -181,6 +181,7 @@ export const createDemoPortalDetail = (
     items: {
       items: reservation.items,
       subtotal: reservation.subtotal,
+      discountAmount: 0,
       deposit: reservation.deposit,
       depositLabel: null,
       damageFees: 0,
