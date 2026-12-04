@@ -40,7 +40,7 @@ export interface DashboardProductsListParams {
    * a product is kept when it belongs to *any* of the selected categories.
    */
   categoryIds?: string[];
-  /** Matched against the product name, anywhere in it. */
+  /** Matched against the product name or description, anywhere in either. */
   search?: string;
   limit?: number;
 }
@@ -98,19 +98,16 @@ export async function getDashboardProductsList({
   }
 
   // The column collation already ignores case and accents.
-  // Split query into keywords so multi-word searches (e.g. "kask mtb") match across name & description.
   const searchTerm = search?.trim();
+  let searchPattern: string | undefined;
   if (searchTerm) {
-    const tokens = searchTerm.split(/\s+/).filter(Boolean);
-    for (const token of tokens) {
-      const pattern = `%${escapeLikePattern(token)}%`;
-      const matchCondition = or(
-        like(products.name, pattern),
-        like(sql`COALESCE(${products.description}, '')`, pattern),
-      );
-      if (matchCondition) {
-        scopeConditions.push(matchCondition);
-      }
+    searchPattern = `%${escapeLikePattern(searchTerm)}%`;
+    const matchCondition = or(
+      like(products.name, searchPattern),
+      like(sql`COALESCE(${products.description}, '')`, searchPattern),
+    );
+    if (matchCondition) {
+      scopeConditions.push(matchCondition);
     }
   }
 
@@ -126,7 +123,13 @@ export async function getDashboardProductsList({
       .select({ id: products.id })
       .from(products)
       .where(and(...conditions))
-      .orderBy(asc(products.displayOrder), desc(products.createdAt))
+      .orderBy(
+        ...(searchPattern
+          ? [sql`CASE WHEN ${products.name} LIKE ${searchPattern} THEN 0 ELSE 1 END`]
+          : []),
+        asc(products.displayOrder),
+        desc(products.createdAt),
+      )
       .limit(limit),
     db
       .select({ status: products.status, count: count() })
