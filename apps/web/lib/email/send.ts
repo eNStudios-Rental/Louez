@@ -1277,7 +1277,7 @@ export async function sendVoiceNumberBillingEmail({
   );
 
   try {
-    const result = await sendEmail({ to, subject, html, fromName: "Louez.io" });
+    const result = await sendEmail({ to, subject, html, fromName: "Rental eNStudios" });
     await logEmail({
       storeId,
       to,
@@ -2196,7 +2196,7 @@ export async function sendSupplierInvoiceReceivedEmail({
   );
 
   try {
-    const result = await sendEmail({ to, subject, html, fromName: "Louez.io" });
+    const result = await sendEmail({ to, subject, html, fromName: "Rental eNStudios" });
     await logEmail({
       storeId: store.id,
       to,

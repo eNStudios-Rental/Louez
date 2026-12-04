@@ -99,7 +99,7 @@ export const StoreFooter = ({
             rel="noopener noreferrer"
             className="font-medium text-foreground hover:underline"
           >
-            Louez.io
+            Rental eNStudios
           </a>
         </p>
       </div>
