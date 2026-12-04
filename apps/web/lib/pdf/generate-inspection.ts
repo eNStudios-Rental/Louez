@@ -162,11 +162,21 @@ export async function generateInspectionReport({
 
   // Generate filename
   const typeLabel =
-    locale === "fr" ? (inspection.type === "departure" ? "depart" : "retour") : inspection.type;
+    locale === "fr"
+      ? inspection.type === "departure"
+        ? "depart"
+        : "retour"
+      : locale === "pl"
+        ? inspection.type === "departure"
+          ? "wydanie"
+          : "zwrot"
+        : inspection.type;
   const fileName =
     locale === "fr"
       ? `etat-des-lieux-${typeLabel}-${reservation.number}.pdf`
-      : `inspection-${typeLabel}-${reservation.number}.pdf`;
+      : locale === "pl"
+        ? `protokol-${typeLabel}-${reservation.number}.pdf`
+        : `inspection-${typeLabel}-${reservation.number}.pdf`;
 
   return {
     buffer: pdfBuffer,

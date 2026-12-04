@@ -291,7 +291,7 @@ export async function generateInvoiceForPayment(
       reservationId: payment.reservation.id,
       type: "invoice",
       number,
-      fileName: `${locale === "fr" ? "facture" : "invoice"}-${number}.pdf`,
+      fileName: `${locale === "fr" ? "facture" : locale === "pl" ? "faktura" : "invoice"}-${number}.pdf`,
       fileUrl: `data:application/pdf;base64,${pdfBuffer.toString("base64")}`,
     });
     const kind = firstInvoice ? "complementary" : "initial";
@@ -712,7 +712,7 @@ export async function generateCreditNoteForRefund(
       reservationId: refundPayment.reservation.id,
       type: "invoice",
       number,
-      fileName: `${locale === "fr" ? "avoir" : "credit-note"}-${number}.pdf`,
+      fileName: `${locale === "fr" ? "avoir" : locale === "pl" ? "nota-korygujaca" : "credit-note"}-${number}.pdf`,
       fileUrl: `data:application/pdf;base64,${pdfBuffer.toString("base64")}`,
     });
     await tx.insert(invoices).values({

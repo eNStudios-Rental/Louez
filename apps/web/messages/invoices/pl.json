@@ -1,0 +1,53 @@
+{
+  "documentType": {
+    "invoice": "Faktura",
+    "creditNote": "Nota korygująca"
+  },
+  "labels": {
+    "number": "Nr",
+    "date": "Data",
+    "seller": "Sprzedawca",
+    "buyer": "Nabywca",
+    "contact": "Kontakt",
+    "companyNumber": "Numer firmy",
+    "siret": "SIRET",
+    "vatNumber": "Numer VAT",
+    "rcs": "Rejestr handlowy",
+    "shareCapital": "Kapitał zakładowy",
+    "precedingInvoice": "Nota korygująca do faktury",
+    "payment": "Płatność",
+    "paymentDate": "Data płatności",
+    "paymentMethod": "Metoda płatności"
+  },
+  "table": {
+    "description": "Opis",
+    "quantity": "Ilość",
+    "unitPriceExclTax": "Cena jedn. bez podatku",
+    "vatRate": "VAT",
+    "totalExclTax": "Razem bez podatku"
+  },
+  "vat": {
+    "title": "Zestawienie VAT",
+    "rate": "Stawka",
+    "taxableAmount": "Kwota podstawy",
+    "taxAmount": "VAT"
+  },
+  "totals": {
+    "exclTax": "Razem bez podatku",
+    "tax": "Łączny VAT",
+    "inclTax": "Razem brutto"
+  },
+  "methods": {
+    "stripe": "Karta online",
+    "cash": "Gotówka",
+    "card": "Karta",
+    "transfer": "Przelew bankowy",
+    "check": "Czek",
+    "other": "Inne"
+  },
+  "legal": {
+    "latePayment": "Odsetki za opóźnienie naliczane są według obowiązującej stawki ustawowej.",
+    "collectionFee": "Stała rekompensata za koszty odzyskiwania należności wynosi 40 EUR.",
+    "earlyPayment": "Brak upustu za przedterminową płatność."
+  }
+}
