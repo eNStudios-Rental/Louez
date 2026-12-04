@@ -325,11 +325,23 @@ function createLine(input: {
 
 const CHARGE_LINE_LABELS: Record<
   NonNullable<BuildInvoiceSnapshotsAmounts["chargeKind"]>,
-  { fr: string; en: string }
+  { fr: string; en: string; pl: string }
 > = {
-  damage: { fr: "Dommages et réparations", en: "Damages and repairs" },
-  deposit_capture: { fr: "Retenue sur caution — dommages", en: "Deposit retained — damages" },
-  adjustment: { fr: "Frais complémentaires", en: "Additional charges" },
+  damage: {
+    fr: "Dommages et réparations",
+    en: "Damages and repairs",
+    pl: "Szkody i naprawy",
+  },
+  deposit_capture: {
+    fr: "Retenue sur caution — dommages",
+    en: "Deposit retained — damages",
+    pl: "Zatrzymanie kaucji — szkody",
+  },
+  adjustment: {
+    fr: "Frais complémentaires",
+    en: "Additional charges",
+    pl: "Opłaty dodatkowe",
+  },
 };
 
 function buildChargeLine(
@@ -341,13 +353,14 @@ function buildChargeLine(
   const taxEnabled = taxSettings?.enabled ?? false;
   const defaultRate = taxEnabled ? String(taxSettings?.defaultRate ?? 0) : null;
   const useFrenchLabels = ["FR", "BE"].includes(source.legalProfile.country);
+  const locale = source.legalProfile.country === "PL" ? "pl" : useFrenchLabels ? "fr" : "en";
   // The charged amount is money actually collected, so it is a TTC amount
   // whatever the store's display mode.
   const gross = calculateGrossAmounts(amountInclTax, defaultRate, taxEnabled, "inclusive");
 
   return createLine({
     id: `charge:${chargeKind}`,
-    description: CHARGE_LINE_LABELS[chargeKind][useFrenchLabels ? "fr" : "en"],
+    description: CHARGE_LINE_LABELS[chargeKind][locale],
     quantity: 1,
     exclTaxCents: gross.exclTaxCents,
     taxCents: gross.taxCents,
@@ -404,7 +417,12 @@ function buildFullInvoiceLines(source: BuildInvoiceSnapshotsSource): InvoiceLine
     lines.push(
       createLine({
         id: "delivery",
-        description: useFrenchLabels ? "Livraison" : "Delivery",
+        description:
+          source.legalProfile.country === "PL"
+            ? "Dostawa"
+            : useFrenchLabels
+              ? "Livraison"
+              : "Delivery",
         quantity: 1,
         exclTaxCents: gross.exclTaxCents,
         taxCents: gross.taxCents,
@@ -439,7 +457,12 @@ function buildFullInvoiceLines(source: BuildInvoiceSnapshotsSource): InvoiceLine
     lines.push(
       createLine({
         id: `discount:${rate}`,
-        description: useFrenchLabels ? "Remise" : "Discount",
+        description:
+          source.legalProfile.country === "PL"
+            ? "Rabat"
+            : useFrenchLabels
+              ? "Remise"
+              : "Discount",
         quantity: 1,
         exclTaxCents: -discount.exclTaxCents,
         taxCents: -discount.taxCents,
@@ -455,18 +478,26 @@ function buildVatBreakdown(
   lines: InvoiceLineSnapshot[],
   taxEnabled: boolean,
   insuranceLineIds: ReadonlySet<string>,
+  country?: string | null,
 ): InvoiceVatBreakdownSnapshot[] {
   const byRateAndReason = new Map<
     string,
     { taxRate: string; taxableCents: number; taxCents: number; exemptionReason: string | null }
   >();
   for (const line of lines) {
+    const isPolish = country?.toUpperCase() === "PL";
     const exemptionReason = !taxEnabled
-      ? VAT_EXEMPTION_293_B
+      ? isPolish
+        ? "Podstawa zwolniona z VAT"
+        : VAT_EXEMPTION_293_B
       : insuranceLineIds.has(line.id)
-        ? INSURANCE_VAT_EXEMPTION
+        ? isPolish
+          ? "Zwolnienie z VAT"
+          : INSURANCE_VAT_EXEMPTION
         : Number(line.taxRate) === 0
-          ? "Exonération de TVA"
+          ? isPolish
+            ? "Zwolnienie z VAT"
+            : "Exonération de TVA"
           : null;
     const key = `${line.taxRate}:${exemptionReason ?? ""}`;
     const entry = byRateAndReason.get(key) ?? {
@@ -677,7 +708,12 @@ export function buildInvoiceSnapshots(
     ? [buildChargeLine(source, amounts.chargeKind, amounts.amountInclTax)]
     : scaleInvoiceLines(buildFullInvoiceLines(source), amounts.amountInclTax);
   const insuranceLineIds = amounts.chargeKind ? new Set<string>() : getInsuranceLineIds(source);
-  const vatBreakdown = buildVatBreakdown(lines, taxEnabled, insuranceLineIds);
+  const vatBreakdown = buildVatBreakdown(
+    lines,
+    taxEnabled,
+    insuranceLineIds,
+    source.legalProfile.country,
+  );
   const totals = {
     totalExclTax: fromCents(sumLineCents(lines, "totalExclTax")),
     totalTax: fromCents(sumLineCents(lines, "taxAmount")),
@@ -768,7 +804,12 @@ export function buildCreditNoteSnapshots(
   const originalExemptions = new Map(
     original.vatBreakdown.map((entry) => [entry.taxRate, entry.exemptionReason]),
   );
-  const vatBreakdown = buildVatBreakdown(lines, true, new Set()).map((entry) => ({
+  const vatBreakdown = buildVatBreakdown(
+    lines,
+    true,
+    new Set(),
+    source.legalProfile.country,
+  ).map((entry) => ({
     ...entry,
     exemptionReason: originalExemptions.get(entry.taxRate) ?? entry.exemptionReason,
   }));

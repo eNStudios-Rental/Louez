@@ -6,6 +6,7 @@ import ja from "@/messages/invoices/ja.json";
 import ru from "@/messages/invoices/ru.json";
 import id from "@/messages/invoices/id.json";
 import ko from "@/messages/invoices/ko.json";
+import pl from "@/messages/invoices/pl.json";
 export type InvoicePdfLocale = Locale;
 
 export interface InvoicePdfTranslations {
@@ -41,6 +42,11 @@ export interface InvoicePdfTranslations {
   };
   totals: { exclTax: string; tax: string; inclTax: string };
   methods: Record<string, string>;
+  legal?: {
+    latePayment: string;
+    collectionFee: string;
+    earlyPayment: string;
+  };
 }
 
 const messages = {
@@ -51,7 +57,7 @@ const messages = {
   pt: en,
   de: en,
   es: en,
-  pl: en,
+  pl,
   zh,
   ja,
   ru,

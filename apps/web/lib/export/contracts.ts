@@ -62,11 +62,15 @@ function createFailureReport(
   const title =
     locale === "en"
       ? "Some contracts could not be exported:"
-      : "Certains contrats n'ont pas pu être exportés :";
+      : locale === "pl"
+        ? "Nie udało się wyeksportować niektórych umów:"
+        : "Certains contrats n'ont pas pu être exportés :";
   const retry =
     locale === "en"
       ? "Try downloading these contracts individually from their reservation page."
-      : "Essayez de télécharger ces contrats individuellement depuis leur réservation.";
+      : locale === "pl"
+        ? "Spróbuj pobrać te umowy indywidualnie ze strony rezerwacji."
+        : "Essayez de télécharger ces contrats individuellement depuis leur réservation.";
   const lines = failures.map((reservation) => `- #${reservation.number}`);
 
   return strToU8([title, "", ...lines, "", retry].join("\n"));
@@ -134,7 +138,9 @@ export function createContractArchiveStream({
             const localizedFileName =
               locale === "en"
                 ? `contract-${reservation.number}.pdf`
-                : `contrat-${reservation.number}.pdf`;
+                : locale === "pl"
+                  ? `umowa-${reservation.number}.pdf`
+                  : `contrat-${reservation.number}.pdf`;
             let fileName = sanitizeArchiveFileName(localizedFileName, reservation.id);
             if (fileNames.has(fileName)) {
               fileName = fileName.replace(/\.pdf$/i, `-${reservation.id.slice(-6)}.pdf`);
@@ -153,7 +159,11 @@ export function createContractArchiveStream({
 
         if (failures.length > 0) {
           const report = new ZipPassThrough(
-            locale === "en" ? "export-report.txt" : "rapport-export.txt",
+            locale === "en"
+              ? "export-report.txt"
+              : locale === "pl"
+                ? "raport-eksportu.txt"
+                : "rapport-export.txt",
           );
           archive?.add(report);
           report.push(createFailureReport(failures, locale), true);

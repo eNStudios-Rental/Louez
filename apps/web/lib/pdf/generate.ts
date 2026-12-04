@@ -242,7 +242,11 @@ export async function generateContract({
   // For now, store in database as base64 (in production, upload to R2/S3)
   const base64Content = pdfBuffer.toString("base64");
   const fileName =
-    locale === "fr" ? `contrat-${reservation.number}.pdf` : `contract-${reservation.number}.pdf`;
+    locale === "fr"
+      ? `contrat-${reservation.number}.pdf`
+      : locale === "pl"
+        ? `umowa-${reservation.number}.pdf`
+        : `contract-${reservation.number}.pdf`;
 
   // If regenerating, update existing document
   if (existingContract && regenerate) {

@@ -6,6 +6,7 @@ import ja from "@/messages/inspections/ja.json";
 import ru from "@/messages/inspections/ru.json";
 import id from "@/messages/inspections/id.json";
 import ko from "@/messages/inspections/ko.json";
+import pl from "@/messages/inspections/pl.json";
 import type { InspectionTranslations } from "./inspection-report";
 
 const messages = {
@@ -16,7 +17,7 @@ const messages = {
   pt: en,
   de: en,
   es: en,
-  pl: en,
+  pl,
   zh,
   ja,
   ru,

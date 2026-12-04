@@ -329,17 +329,31 @@ export const InvoiceDocument = (props: InvoiceDocumentProps) => {
         </View>
 
         <View style={invoiceStyles.legalMentions} wrap={false}>
-          <Text style={invoiceStyles.legalMention}>
-            Pénalités de retard : taux égal à trois fois le taux d'intérêt légal, exigibles sans
-            rappel.
-          </Text>
-          {props.processingRule === "b2b" ? (
-            <Text style={invoiceStyles.legalMention}>
-              Indemnité forfaitaire de 40 EUR pour frais de recouvrement due en cas de retard de
-              paiement.
-            </Text>
-          ) : null}
-          <Text style={invoiceStyles.legalMention}>Escompte pour paiement anticipé : néant.</Text>
+          {t.legal ? (
+            <>
+              <Text style={invoiceStyles.legalMention}>{t.legal.latePayment}</Text>
+              {props.processingRule === "b2b" ? (
+                <Text style={invoiceStyles.legalMention}>{t.legal.collectionFee}</Text>
+              ) : null}
+              <Text style={invoiceStyles.legalMention}>{t.legal.earlyPayment}</Text>
+            </>
+          ) : (
+            <>
+              <Text style={invoiceStyles.legalMention}>
+                Pénalités de retard : taux égal à trois fois le taux d'intérêt légal, exigibles
+                sans rappel.
+              </Text>
+              {props.processingRule === "b2b" ? (
+                <Text style={invoiceStyles.legalMention}>
+                  Indemnité forfaitaire de 40 EUR pour frais de recouvrement due en cas de retard
+                  de paiement.
+                </Text>
+              ) : null}
+              <Text style={invoiceStyles.legalMention}>
+                Escompte pour paiement anticipé : néant.
+              </Text>
+            </>
+          )}
         </View>
 
         <Text style={invoiceStyles.footer} fixed>

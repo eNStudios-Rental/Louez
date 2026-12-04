@@ -62,7 +62,7 @@ export const contractExportParamsSchema = z
     startDate: z.iso.date(),
     endDate: z.iso.date(),
     statuses: z.array(contractExportStatusSchema).min(1),
-    locale: z.enum(["fr", "en"]).default("fr"),
+    locale: z.enum(["fr", "en", "pl"]).default("fr"),
   })
   .refine((data) => isValidExportDateRange(data.startDate, data.endDate), {
     message: "End date must be after start date",
