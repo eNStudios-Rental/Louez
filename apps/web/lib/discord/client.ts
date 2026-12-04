@@ -100,7 +100,7 @@ export async function sendTestDiscordNotification(
         description: `Les notifications Discord sont maintenant actives pour **${storeName}**.`,
         color: 0x22c55e, // green
         timestamp: new Date().toISOString(),
-        footer: { text: "Louez.io" },
+        footer: { text: "Rental eNStudios" },
       },
     ],
   });

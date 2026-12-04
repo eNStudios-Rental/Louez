@@ -81,7 +81,7 @@ export function BaseLayoutSimple({ preview, locale = "fr", children }: BaseLayou
         <Section style={shell.page}>
           <Container style={shell.container}>
             <Section style={shell.header}>
-              <Text style={shell.wordmark}>Louez</Text>
+              <Text style={shell.wordmark}>Rental eNStudios</Text>
             </Section>
             <Section style={shell.content}>{children}</Section>
           </Container>
@@ -93,8 +93,8 @@ export function BaseLayoutSimple({ preview, locale = "fr", children }: BaseLayou
               {t.sentBy} {t.ignoreIfNotYou}
             </Text>
             <Text style={shell.footerText}>
-              <Link href="https://louez.io" style={shell.footerLink}>
-                louez.io
+              <Link href="https://rental.enstudios.pl" style={shell.footerLink}>
+                Rental eNStudios
               </Link>
             </Text>
           </Container>

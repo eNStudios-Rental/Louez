@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Louez.io",
+    "name": "Rental eNStudios",
     "description": "Prosta i nowoczesna platforma wynajmu sprzętu"
   },
   "common": {
@@ -176,10 +176,10 @@
     "verify": "Zweryfikuj",
     "verifying": "Weryfikacja...",
     "or": "lub",
-    "loginTitle": "Witamy w louez",
+    "loginTitle": "Witamy w Rental eNStudios",
     "loginDescription": "Wpisz swój email, aby kontynuować. Jeśli nie masz konta, zostanie utworzone automatycznie.",
-    "reeentLoginTitle": "Witamy w louez × <reeent>reeent</reeent>",
-    "reeentLoginDescription": "reeent to witryna, louez to Twoje narzędzie: rezerwacje, płatności i kalendarz obsługujesz tutaj. Jeśli nie masz konta, zostanie utworzone automatycznie.",
+    "reeentLoginTitle": "Witamy w Rental × <reeent>reeent</reeent>",
+    "reeentLoginDescription": "reeent to witryna, Rental to Twoje narzędzie: rezerwacje, płatności i kalendarz obsługujesz tutaj. Jeśli nie masz konta, zostanie utworzone automatycznie.",
     "linkWillBeSent": "Wyślemy Ci e-mailem jednorazowy kod. Hasło pozostaje opcjonalne.",
     "checkEmail": "Sprawdź swoją skrzynkę",
     "emailSentTo": "Link logowania został wysłany na",
@@ -218,11 +218,11 @@
     "referralBannerGeneric": "🎁 Zostałeś zaproszony do Louez — załóż swój sklep i zacznij z {count} darmowymi rezerwacjami.",
     "socialProofRating": "4,9/5",
     "socialProofTrusted": "Ponad 450 wypożyczalni powierza nam zarządzanie swoim wynajmem",
-    "review1Quote": "Porzuciliśmy nasze stare oprogramowanie, gdy ceny stały się zbyt wysokie, i przeszliśmy na Louez.io… i szczerze mówiąc, zero żalu! Proste, elastyczne, ekonomiczne i skuteczne.",
+    "review1Quote": "Porzuciliśmy nasze stare oprogramowanie, gdy ceny stały się zbyt wysokie, i przeszliśmy na Rental… i szczerze mówiąc, zero żalu! Proste, elastyczne, ekonomiczne i skuteczne.",
     "review1Role": "Wspólnik zarządzający · Bicy, Dijon",
     "review2Quote": "Konfiguracja była prosta i szybka. Narzędzie jest intuicyjne — zarówno dla nas w zarządzaniu, jak i dla naszych klientów przy rezerwacji. Prawdziwa oszczędność czasu każdego dnia.",
     "review2Role": "Współzałożyciel · Bloom",
-    "review3Quote": "Louez.io to niezawodna, przejrzysta i precyzyjna platforma. Zarządzanie sezonem będzie znacznie prostsze i szybsze.",
+    "review3Quote": "Rental to niezawodna, przejrzysta i precyzyjna platforma. Zarządzanie sezonem będzie znacznie prostsze i szybsze.",
     "review3Role": "Współzałożyciel · Les Frères Complices",
     "perk1": "Pierwsze 15 rezerwacji za darmo",
     "perk2": "Maks. 1 zł za rezerwację, im więcej, tym taniej, 0% prowizji, bez abonamentu",
@@ -4400,7 +4400,7 @@
         "comingSoon": "Wkrótce",
         "noIntegrations": "Brak dostępnych integracji.",
         "sections": {
-          "byLouez": "Od Louez.io",
+          "byLouez": "Od Rental eNStudios",
           "calendar": "Kalendarz",
           "insurance": "Ubezpieczenie"
         },
@@ -4540,7 +4540,7 @@
               "configure": {
                 "title": "Jak skonfigurować",
                 "contract": "Podpisz umowę z Tulip i określ, czy ubezpieczenie jest wliczone w wynajem, czy proponowane jako opcja podczas rezerwacji.",
-                "enable": "Włącz integrację Tulip w Louez.io za pomocą klucza dostępu, o który poprosisz Tulip.",
+                "enable": "Włącz integrację Tulip w Rental eNStudios za pomocą klucza dostępu, o który poprosisz Tulip.",
                 "start": "Skonfiguruj konto i zacznij oferować tę usługę."
               },
               "about": {
@@ -8136,7 +8136,7 @@
   },
   "onboarding": {
     "welcome": {
-      "title": "Witamy w Louez.io",
+      "title": "Witamy w Rental eNStudios",
       "description": "Skonfiguruj swój sklep w kilku krokach"
     },
     "profile": {
@@ -8505,7 +8505,7 @@
       "tvaNotApplicable": "VAT nie ma zastosowania, art. 293 B CGI"
     },
     "footer": {
-      "poweredBy": "Napędzane przez Louez.io",
+      "poweredBy": "Napędzane przez Rental eNStudios",
       "generatedOn": "Dokument wygenerowany {date}"
     }
   },
@@ -8802,7 +8802,7 @@
     "checkoutPaymentFailed": "Nie udało się rozpocząć płatności. Rezerwacja nie została potwierdzona. Spróbuj ponownie lub skontaktuj się ze sklepem."
   },
   "welcome": {
-    "greeting": "Witamy w Louez.io",
+    "greeting": "Witamy w Rental eNStudios",
     "tagline": "Twój sklep jest gotowy",
     "skip": "Naciśnij, aby kontynuować"
   },
@@ -8810,13 +8810,13 @@
     "back": "Powrót",
     "lastUpdated": "Ostatnia aktualizacja: maj 2026",
     "contactPrompt": "W razie jakichkolwiek pytań dotyczących niniejszego dokumentu prosimy o kontakt pod adresem:",
-    "contactEmail": "contact@louez.io",
+    "contactEmail": "it@enstudios.pl",
     "terms": {
       "title": "Warunki korzystania",
-      "intro": "Niniejsze ogólne warunki korzystania regulują dostęp do platformy Louez.io oraz zasady jej użytkowania. Tworząc konto, akceptujesz w całości niniejsze warunki.",
+      "intro": "Niniejsze ogólne warunki korzystania regulują dostęp do platformy Rental eNStudios oraz zasady jej użytkowania. Tworząc konto, akceptujesz w całości niniejsze warunki.",
       "s1": {
         "title": "Przedmiot usługi",
-        "body": "Louez.io to platforma internetowa przeznaczona dla profesjonalistów z branży wynajmu, którzy chcą zarządzać swoim katalogiem produktów, rezerwacjami, klientami oraz sklepem internetowym. Usługa jest dostępna w ramach abonamentu."
+        "body": "Rental eNStudios to platforma internetowa przeznaczona dla profesjonalistów z branży wynajmu, którzy chcą zarządzać swoim katalogiem produktów, rezerwacjami, klientami oraz sklepem internetowym. Usługa jest dostępna w ramach abonamentu."
       },
       "s2": {
         "title": "Konto użytkownika",
@@ -8828,19 +8828,19 @@
       },
       "s4": {
         "title": "Cennik i płatności",
-        "body": "Korzystanie z Louez.io podlega abonamentowi, którego warunki cenowe są określone w momencie subskrypcji. Płatności są pobierane zgodnie z wybraną częstotliwością. W przypadku braku płatności dostęp do usługi może zostać zawieszony do czasu uregulowania należności."
+        "body": "Korzystanie z Rental eNStudios podlega abonamentowi, którego warunki cenowe są określone w momencie subskrypcji. Płatności są pobierane zgodnie z wybraną częstotliwością. W przypadku braku płatności dostęp do usługi może zostać zawieszony do czasu uregulowania należności."
       },
       "s5": {
         "title": "Własność intelektualna",
-        "body": "Wszystkie elementy składające się na platformę (logo, marka, kod źródłowy, projekt graficzny, teksty, ilustracje) pozostają wyłączną własnością Louez.io lub jego partnerów. Wszelkie nieuprawnione powielanie lub wykorzystanie jest surowo zabronione. Treści publikowane przez użytkownika pozostają jego własnością, jednak udziela on Louez.io niewyłącznej licencji na ich hostowanie i udostępnianie w ramach świadczenia usługi."
+        "body": "Wszystkie elementy składające się na platformę (logo, marka, kod źródłowy, projekt graficzny, teksty, ilustracje) pozostają wyłączną własnością Rental eNStudios lub jego partnerów. Wszelkie nieuprawnione powielanie lub wykorzystanie jest surowo zabronione. Treści publikowane przez użytkownika pozostają jego własnością, jednak udziela on Rental eNStudios niewyłącznej licencji na ich hostowanie i udostępnianie w ramach świadczenia usługi."
       },
       "s6": {
         "title": "Dostępność i odpowiedzialność",
-        "body": "Louez.io dokłada wszelkich starań, aby zapewnić optymalną dostępność platformy, nie może jednak zagwarantować całkowitego braku przerw w działaniu. Nasza odpowiedzialność nie może być pociągnięta w przypadku siły wyższej, awarii po stronie podmiotu trzeciego lub niewłaściwego korzystania z usługi. Użytkownik ponosi wyłączną odpowiedzialność za relacje handlowe ze swoimi klientami."
+        "body": "Rental eNStudios dokłada wszelkich starań, aby zapewnić optymalną dostępność platformy, nie może jednak zagwarantować całkowitego braku przerw w działaniu. Nasza odpowiedzialność nie może być pociągnięta w przypadku siły wyższej, awarii po stronie podmiotu trzeciego lub niewłaściwego korzystania z usługi. Użytkownik ponosi wyłączną odpowiedzialność za relacje handlowe ze swoimi klientami."
       },
       "s7": {
         "title": "Rozwiązanie umowy",
-        "body": "Użytkownik może w dowolnym momencie zrezygnować z abonamentu w ustawieniach swojego konta. W przypadku poważnego naruszenia niniejszych warunków Louez.io zastrzega sobie prawo do zawieszenia lub zamknięcia konta bez uprzedzenia. Dane użytkownika są przechowywane i zwracane zgodnie z naszą polityką prywatności."
+        "body": "Użytkownik może w dowolnym momencie zrezygnować z abonamentu w ustawieniach swojego konta. W przypadku poważnego naruszenia niniejszych warunków Rental eNStudios zastrzega sobie prawo do zawieszenia lub zamknięcia konta bez uprzedzenia. Dane użytkownika są przechowywane i zwracane zgodnie z naszą polityką prywatności."
       },
       "s8": {
         "title": "Prawo właściwe",
@@ -8853,10 +8853,10 @@
     },
     "privacy": {
       "title": "Polityka prywatności",
-      "intro": "Louez.io przykłada dużą wagę do ochrony Twoich danych osobowych. Niniejsza polityka opisuje, jakie dane zbieramy, w jakim celu są przetwarzane oraz jakie prawa Ci przysługują, zgodnie z Rozporządzeniem o Ochronie Danych Osobowych (RODO).",
+      "intro": "Rental eNStudios przykłada dużą wagę do ochrony Twoich danych osobowych. Niniejsza polityka opisuje, jakie dane zbieramy, w jakim celu są przetwarzane oraz jakie prawa Ci przysługują, zgodnie z Rozporządzeniem o Ochronie Danych Osobowych (RODO).",
       "s1": {
         "title": "Administrator danych",
-        "body": "Administratorem Twoich danych jest Louez.io. W każdej sprawie dotyczącej Twoich danych osobowych lub realizacji przysługujących Ci praw możesz pisać na adres contact@louez.io."
+        "body": "Administratorem Twoich danych jest eNStudios. W każdej sprawie dotyczącej Twoich danych osobowych lub realizacji przysługujących Ci praw możesz pisać na adres it@enstudos.pl."
       },
       "s2": {
         "title": "Zbierane dane",
@@ -8876,7 +8876,7 @@
       },
       "s6": {
         "title": "Twoje prawa",
-        "body": "Zgodnie z RODO przysługuje Ci prawo dostępu do danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, przenoszenia oraz wniesienia sprzeciwu wobec przetwarzania. Prawa te możesz realizować w dowolnym momencie, pisząc na adres contact@louez.io. Masz również prawo do wniesienia skargi do właściwego organu ochrony danych osobowych (w Polsce UODO)."
+        "body": "Zgodnie z RODO przysługuje Ci prawo dostępu do danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, przenoszenia oraz wniesienia sprzeciwu wobec przetwarzania. Prawa te możesz realizować w dowolnym momencie, pisząc na adres it@enstudios.pl . Masz również prawo do wniesienia skargi do właściwego organu ochrony danych osobowych (w Polsce UODO)."
       },
       "s7": {
         "title": "Pliki cookie i narzędzia śledzące",

@@ -193,10 +193,13 @@ export function IntegrationsCatalogView() {
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      {/* Built-in by Louez.io */}
+      {/* Built-in by Rental eNStudios */}
       <section className="space-y-3">
         <h3 className="text-muted-foreground text-xs font-medium tracking-wider uppercase">
-          {resolveMessage("dashboard.settings.integrationsHub.sections.byLouez", "By Louez.io")}
+          {resolveMessage(
+            "dashboard.settings.integrationsHub.sections.byLouez",
+            "By Rental eNStudios",
+          )}
         </h3>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {LOUEZ_ITEMS.map((item) => (
