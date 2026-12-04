@@ -51,18 +51,14 @@ const global = dashboardProcedure
     try {
       const storeId = context.store.id;
       const term = `%${input.query}%`;
-      const tokens = input.query.split(/\s+/).filter(Boolean);
-
       const productConditions = [eq(products.storeId, storeId)];
-      for (const token of tokens) {
-        const pattern = `%${escapeLikePattern(token)}%`;
-        productConditions.push(
-          or(
-            like(products.name, pattern),
-            like(sql`COALESCE(${products.description}, '')`, pattern),
-          )!,
-        );
-      }
+      const productPattern = `%${escapeLikePattern(input.query)}%`;
+      productConditions.push(
+        or(
+          like(products.name, productPattern),
+          like(sql`COALESCE(${products.description}, '')`, productPattern),
+        )!,
+      );
 
       const [productRows, reservationRows, customerRows] = await Promise.all([
         db
@@ -76,7 +72,10 @@ const global = dashboardProcedure
           })
           .from(products)
           .where(and(...productConditions))
-          .orderBy(products.name)
+          .orderBy(
+            sql`CASE WHEN ${products.name} LIKE ${productPattern} THEN 0 ELSE 1 END`,
+            products.name,
+          )
           .limit(RESULT_LIMIT),
         db
           .select({
