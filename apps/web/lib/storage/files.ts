@@ -96,7 +96,11 @@ const createHeroVideoFiles = () => {
           );
         },
       }),
-      contentType({ onMismatch: "reject", onUnknown: "reject" }),
+      // The SDK's magic-byte sniffer only recognizes images, PDF, and
+      // HTML/SVG/XML — it cannot identify MP4. `onUnknown: "reject"` would
+      // therefore refuse every valid MP4; `onMismatch: "reject"` still blocks
+      // HTML/SVG/XML masquerading as video/mp4.
+      contentType({ onMismatch: "reject" }),
       validation({
         minSize: 1,
         allowedTypes: ["video/mp4"],
