@@ -174,6 +174,7 @@ export async function generateContract({
         depositAmount: reservation.depositAmount,
         totalAmount: reservation.totalAmount,
         deliveryFee: reservation.deliveryFee,
+        discountAmount: reservation.discountAmount,
         subtotalExclTax: reservation.subtotalExclTax,
         taxAmount: reservation.taxAmount,
         taxRate: reservation.taxRate,

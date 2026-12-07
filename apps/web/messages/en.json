@@ -8452,6 +8452,8 @@
       "tax": "VAT ({rate}%)",
       "deliveryFee": "Delivery fee",
       "totalTTC": "Total (incl. VAT)",
+      "discount": "Discount",
+      "totalAfterDiscount": "Total after discount",
       "deposit": "Deposit"
     },
     "paymentTypes": {

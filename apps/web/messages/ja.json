@@ -8404,6 +8404,8 @@
       "tax": "VAT ({rate}%)",
       "deliveryFee": "配送料",
       "totalTTC": "合計（VATを含む）",
+      "discount": "割引",
+      "totalAfterDiscount": "割引後の合計",
       "deposit": "保証金"
     },
     "paymentTypes": {

@@ -8404,6 +8404,8 @@
       "tax": "增值税 ({rate}%)",
       "deliveryFee": "送货费",
       "totalTTC": "总计（含增值税）",
+      "discount": "折扣",
+      "totalAfterDiscount": "折扣后总计",
       "deposit": "押金"
     },
     "paymentTypes": {

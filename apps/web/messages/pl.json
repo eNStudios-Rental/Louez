@@ -8452,6 +8452,8 @@
       "tax": "VAT ({rate}%)",
       "deliveryFee": "Koszt dostawy",
       "totalTTC": "Suma brutto",
+      "discount": "Rabat",
+      "totalAfterDiscount": "Suma brutto po rabacie",
       "deposit": "Kaucja"
     },
     "paymentTypes": {

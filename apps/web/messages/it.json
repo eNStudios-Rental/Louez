@@ -8404,6 +8404,8 @@
       "tax": "IVA ({rate}%)",
       "deliveryFee": "Spese di consegna",
       "totalTTC": "Totale (IVA inclusa)",
+      "discount": "Sconto",
+      "totalAfterDiscount": "Totale dopo lo sconto",
       "deposit": "Deposito"
     },
     "paymentTypes": {

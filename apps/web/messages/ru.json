@@ -8404,6 +8404,8 @@
       "tax": "НДС ({rate}%)",
       "deliveryFee": "Стоимость доставки",
       "totalTTC": "Итого (с НДС)",
+      "discount": "Скидка",
+      "totalAfterDiscount": "Итого со скидкой",
       "deposit": "Залог"
     },
     "paymentTypes": {
