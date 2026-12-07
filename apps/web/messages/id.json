@@ -906,7 +906,8 @@
       "store": "Toko saya",
       "multiStore": "Multi-toko",
       "aiCredits": "Kredit AI",
-      "inventoryAudits": "Audit inventaris"
+      "inventoryAudits": "Audit inventaris",
+      "mondayIntegration": "monday.com"
     },
     "multiStore": {
       "title": "Multi-toko",
@@ -1207,7 +1208,16 @@
           "photoUploadError": "Tidak dapat mengunggah atau menyimpan foto.",
           "photoDeleteError": "Foto telah dilepas, tetapi tidak dapat dihapus dari penyimpanan.",
           "attachmentPhoto": "Foto bukti inventaris",
-          "removePhoto": "Hapus foto {number}"
+          "removePhoto": "Hapus foto {number}",
+          "checkedItems": "Item yang diperiksa",
+          "emptyScope": "Tidak ada item dalam cakupan.",
+          "identifierLabel": "Referensi atau nomor seri",
+          "identifierPlaceholder": "Masukkan nomor identifikasi",
+          "lookup": {
+            "ambiguous": "Beberapa catatan cocok. Masukkan nomor yang lebih spesifik.",
+            "notFound": "Tidak ada catatan yang cocok ditemukan."
+          },
+          "uncategorized": "Tanpa kategori"
         },
         "assignees": "Petugas",
         "scope": "Cakupan",
@@ -1242,7 +1252,10 @@
           "categoryProductsAdded": "{count} barang ditambahkan dari kategori.",
           "categoryProductCount": "{count} barang",
           "addCategory": "Tambah kategori",
-          "submitting": "Menjadwalkan?"
+          "submitting": "Menjadwalkan?",
+          "addAll": "Tambahkan semua",
+          "allProductsLimit": "Katalog melebihi batas 5.000 item untuk satu inventaris. Pilih kategori atau item secara manual.",
+          "removeAll": "Hapus semua"
         },
         "heading": "Audit inventaris",
         "scheduledDateLabel": "Dijadwalkan untuk",
@@ -1954,7 +1967,13 @@
           "scheduled": "Dijadwalkan",
           "expired": "Kedaluwarsa",
           "none": "Tidak dikonfigurasi"
-        }
+        },
+        "priceNegotiableDescription": "Harga dapat dinegosiasikan (menampilkan pemberitahuan alih-alih harga di toko)",
+        "priceNegotiableLabel": "Penetapan harga",
+        "priceNegotiableNotice": "Harga tidak diperlukan. Pelanggan akan melihat bahwa harga dapat dinegosiasikan.",
+        "priceNegotiableValue": "Harga dapat dinegosiasikan",
+        "searchingProducts": "Mencari produk...",
+        "suggestionsTitle": "Saran produk"
       },
       "deleteConfirm": {
         "title": "Hapus produk ini?",
@@ -2030,7 +2049,8 @@
           "noAccessories": "Tidak ada aksesori yang ditautkan",
           "gallery": "Foto",
           "galleryImageAlt": "Foto {index}",
-          "noImages": "Tidak ada foto yang ditambahkan"
+          "noImages": "Tidak ada foto yang ditambahkan",
+          "priceNegotiable": "Harga dapat dinegosiasikan"
         },
         "quickFacts": {
           "title": "Fakta singkat",
@@ -2826,7 +2846,8 @@
         },
         "bookedByName": "Orang yang membuat reservasi",
         "bookedByNamePlaceholder": "mis. Budi Santoso",
-        "bookedByNameHelp": "Nama orang yang memasukkan reservasi (mis. staf pada akun bersama)."
+        "bookedByNameHelp": "Nama orang yang memasukkan reservasi (mis. staf pada akun bersama).",
+        "priceNegotiable": "Harga dapat dinegosiasikan — sepakati harga sekarang atau nanti."
       },
       "rejectDialog": {
         "title": "Tolak permintaan",
@@ -3235,7 +3256,12 @@
       },
       "displayCards": "Tampilan kartu",
       "displayTable": "Tampilan tabel",
-      "bookedBy": "Dipesan oleh"
+      "bookedBy": "Dipesan oleh",
+      "agreedUnitPrice": "Harga yang disepakati per item",
+      "negotiablePricePending": "Harga akan disepakati",
+      "saveAgreedPrice": "Tetapkan harga",
+      "saveAgreedPriceError": "Harga yang disepakati tidak dapat disimpan. Silakan coba lagi.",
+      "savingAgreedPrice": "Menyimpan…"
     },
     "customers": {
       "title": "Pelanggan",
@@ -6224,7 +6250,11 @@
         "description": "Pelanggan dapat memperpanjang ketika peralatan tersedia dan biaya tambahan dapat dihitung. Kasus khusus memerlukan persetujuan Anda.",
         "maxDays": "Maksimum tambahan hari (biarkan kosong tanpa batas)"
       },
-      "readOnlyNotice": "Hanya baca: hanya pemilik dan administrator yang dapat mengubah pengaturan toko ini."
+      "readOnlyNotice": "Hanya baca: hanya pemilik dan administrator yang dapat mengubah pengaturan toko ini.",
+      "mondayIntegration": {
+        "navDescription": "Sinkronisasi dua arah reservasi, peralatan, dan ruangan dengan papan monday.com (GraphQL + Webhooks).",
+        "navTitle": "monday.com"
+      }
     },
     "commandPalette": {
       "title": "Palet perintah",
@@ -6714,7 +6744,10 @@
       "availableOfTotal": "{available} dari {total} tersedia",
       "product": {
         "priceNegotiable": "Harga dapat dinegosiasikan"
-      }
+      },
+      "searchingProducts": "Mencari produk...",
+      "seeAllResults": "Lihat semua hasil untuk \"{query}\"",
+      "suggestionsTitle": "Saran produk"
     },
     "product": {
       "viewDetails": "Lihat produk",
@@ -6847,7 +6880,8 @@
         "rateApplied": "Tarif yang diterapkan: {period}",
         "proratedPrice": "Harga prorata",
         "depositNotCharged": "Penahanan kartu, tidak dikenakan biaya"
-      }
+      },
+      "priceNegotiable": "Harga dapat dinegosiasikan"
     },
     "quickAdd": {
       "chooseDates": "Pilih tanggal Anda",
@@ -6872,7 +6906,17 @@
       },
       "continueWithout": "Lanjutkan tanpa aksesori",
       "addToCart": "{count,plural,one{Tambahkan # aksesori} other{Tambahkan # aksesoris}}",
-      "accessoriesAdded": "{count,plural,one{# aksesori ditambahkan ke keranjang} other{# aksesori ditambahkan ke keranjang}}"
+      "accessoriesAdded": "{count,plural,one{# aksesori ditambahkan ke keranjang} other{# aksesori ditambahkan ke keranjang}}",
+      "autoAddedBadge": "Ditambahkan otomatis",
+      "clickToSelect": "Tambahkan ke pesanan",
+      "closePopup": "Ke keranjang",
+      "optionalSectionBadge": "Opsional • Pilihan Anda",
+      "optionalSectionDescription": "Aksesori ini sepenuhnya opsional. Pilih item apa pun yang ingin Anda tambahkan ke reservasi.",
+      "optionalSectionTitle": "Aksesori opsional — pilih yang Anda butuhkan",
+      "requiredSectionBadge": "Wajib • Di keranjang",
+      "requiredSectionDescription": "Item ini wajib saat menyewa produk ini dan sudah otomatis disertakan dalam pesanan Anda.",
+      "requiredSectionTitle": "Aksesori wajib — ditambahkan otomatis",
+      "selectedBadge": "Dipilih"
     },
     "dateSelection": {
       "availabilityChecking": "Memeriksa ketersediaan…",
@@ -7062,7 +7106,9 @@
       "fixedPrice": "Tarif tetap",
       "depositHold": "deposit tidak dikenakan biaya",
       "checking": "Memeriksa ketersediaan…",
-      "checkoutBlocked": "Perbarui item yang tidak tersedia sebelum melanjutkan."
+      "checkoutBlocked": "Perbarui item yang tidak tersedia sebelum melanjutkan.",
+      "negotiablePriceNotice": "Beberapa item memiliki harga yang dapat dinegosiasikan dan tidak termasuk dalam total yang ditampilkan. Biaya tambahan mungkin berlaku; harga akhir akan disepakati kemudian.",
+      "priceNegotiable": "Harga dapat dinegosiasikan"
     },
     "checkout": {
       "title": "Selesaikan reservasi saya",
@@ -8363,7 +8409,9 @@
     },
     "addImage": "Tambahkan gambar",
     "changeImage": "Ubah gambar",
-    "removeImage": "Hapus gambar"
+    "removeImage": "Hapus gambar",
+    "noneParent": "Tidak ada (kategori akar)",
+    "parentCategory": "Kategori induk"
   },
   "contract": {
     "pageLabel": "Halaman",
@@ -8752,7 +8800,8 @@
     "requestCancellationPaymentChanged": "Informasi pembayaran telah berubah. Tinjau sebelum mengonfirmasi pembatalan lagi.",
     "promoCodeProductsAlreadyDiscounted": "Kode ini tidak berlaku untuk produk yang sedang dalam masa promosi.",
     "paymentAmountTooSmall": "Pembayaran kartu memerlukan minimum {minimumAmount, number} {currency}. Ubah keranjang atau hubungi toko.",
-    "checkoutPaymentFailed": "Pembayaran tidak dapat dimulai. Reservasi belum dikonfirmasi. Coba lagi atau hubungi toko."
+    "checkoutPaymentFailed": "Pembayaran tidak dapat dimulai. Reservasi belum dikonfirmasi. Coba lagi atau hubungi toko.",
+    "negotiablePricePending": "Selesaikan semua harga item yang dapat dinegosiasikan sebelum mengonfirmasi reservasi ini."
   },
   "welcome": {
     "greeting": "Selamat datang di Louez.io",

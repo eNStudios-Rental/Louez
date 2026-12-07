@@ -38,7 +38,7 @@ export const getDemoText = (locale: Locale = defaultLocale): DemoText => {
   return { ...message, steps: [message.steps[0], message.steps[1], message.steps[2]] };
 };
 
-/** The demo language, from the `locale` query parameter; French when absent or unknown. */
+/** The demo language, from the `locale` query parameter; the default locale when absent or unknown. */
 export const getDemoLocale = (value: string | string[] | undefined): Locale => {
   const first = Array.isArray(value) ? value[0] : value;
   return isLocale(first) ? first : defaultLocale;
