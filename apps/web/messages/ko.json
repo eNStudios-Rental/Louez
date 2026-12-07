@@ -8404,6 +8404,8 @@
       "tax": "부가가치세({rate}%)",
       "deliveryFee": "배송비",
       "totalTTC": "합계(부가세 포함)",
+      "discount": "할인",
+      "totalAfterDiscount": "할인 후 합계",
       "deposit": "보증금"
     },
     "paymentTypes": {

@@ -8404,6 +8404,8 @@
       "tax": "PPN ({rate}%)",
       "deliveryFee": "Biaya pengiriman",
       "totalTTC": "Total (termasuk PPN)",
+      "discount": "Diskon",
+      "totalAfterDiscount": "Total setelah diskon",
       "deposit": "Uang jaminan"
     },
     "paymentTypes": {

@@ -8404,6 +8404,8 @@
       "tax": "MwSt ({rate}%)",
       "deliveryFee": "Liefergebühr",
       "totalTTC": "Gesamt (brutto)",
+      "discount": "Rabatt",
+      "totalAfterDiscount": "Gesamt nach Rabatt",
       "deposit": "Kaution"
     },
     "paymentTypes": {

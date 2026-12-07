@@ -68,6 +68,8 @@ export interface ContractTranslations {
     tax: string;
     deliveryFee: string;
     totalTTC: string;
+    discount: string;
+    totalAfterDiscount: string;
     deposit: string;
   };
   paymentTypes: {
@@ -199,6 +201,8 @@ interface Reservation {
   depositAmount: string;
   totalAmount: string;
   deliveryFee?: string | null;
+  /** Summary discount (promo/customer), not per-item discounts. */
+  discountAmount?: string | null;
   // Tax fields
   subtotalExclTax?: string | null;
   taxAmount?: string | null;
@@ -544,6 +548,11 @@ export function ContractDocument({
                   <Text style={styles.totalValue}>{formatCurrency(reservation.taxAmount)}</Text>
                 </View>
               )}
+              {/* Gross subtotal before the summary discount, delivery excluded. */}
+              <View style={styles.totalRow}>
+                <Text style={styles.totalLabel}>{t.totals.totalTTC}</Text>
+                <Text style={styles.totalValue}>{formatCurrency(reservation.subtotalAmount)}</Text>
+              </View>
               {/* Delivery fee line */}
               {reservation.deliveryFee && parseFloat(reservation.deliveryFee) > 0 && (
                 <View style={styles.totalRow}>
@@ -551,8 +560,17 @@ export function ContractDocument({
                   <Text style={styles.totalValue}>{formatCurrency(reservation.deliveryFee)}</Text>
                 </View>
               )}
+              {/* Summary discount only: per-line discounts are already in the item prices. */}
+              {reservation.discountAmount && parseFloat(reservation.discountAmount) > 0 && (
+                <View style={styles.totalRow}>
+                  <Text style={styles.totalLabel}>{t.totals.discount}</Text>
+                  <Text style={styles.totalValue}>
+                    -{formatCurrency(reservation.discountAmount)}
+                  </Text>
+                </View>
+              )}
               <View style={[styles.totalRow, styles.totalRowMain]}>
-                <Text style={styles.totalLabelMain}>{t.totals.totalTTC}</Text>
+                <Text style={styles.totalLabelMain}>{t.totals.totalAfterDiscount}</Text>
                 <Text style={styles.totalValueMain}>{formatCurrency(reservation.totalAmount)}</Text>
               </View>
               {parseFloat(reservation.depositAmount) > 0 && (

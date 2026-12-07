@@ -8419,6 +8419,8 @@
       "tax": "TVA ({rate}%)",
       "deliveryFee": "Frais de livraison",
       "totalTTC": "Total TTC",
+      "discount": "Remise",
+      "totalAfterDiscount": "Total TTC après remise",
       "deposit": "Caution"
     },
     "paymentTypes": {

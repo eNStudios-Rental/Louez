@@ -8404,6 +8404,8 @@
       "tax": "BTW ({rate}%)",
       "deliveryFee": "Bezorgkosten",
       "totalTTC": "Totaal (incl. BTW)",
+      "discount": "Korting",
+      "totalAfterDiscount": "Totaal na korting",
       "deposit": "Borg"
     },
     "paymentTypes": {

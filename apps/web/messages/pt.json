@@ -8404,6 +8404,8 @@
       "tax": "IVA ({rate}%)",
       "deliveryFee": "Taxa de entrega",
       "totalTTC": "Total (com IVA)",
+      "discount": "Desconto",
+      "totalAfterDiscount": "Total após desconto",
       "deposit": "Caucao"
     },
     "paymentTypes": {
