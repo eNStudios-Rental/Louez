@@ -906,7 +906,8 @@
       "store": "私の店",
       "multiStore": "多店舗展開",
       "aiCredits": "AIクレジット",
-      "inventoryAudits": "???"
+      "inventoryAudits": "???",
+      "mondayIntegration": "monday.com"
     },
     "multiStore": {
       "title": "多店舗展開",
@@ -1207,7 +1208,16 @@
           "photoUploadError": "???????????????????????",
           "photoDeleteError": "???????????????????????????????????",
           "attachmentPhoto": "????????",
-          "removePhoto": "??{number}???"
+          "removePhoto": "??{number}???",
+          "checkedItems": "確認済みアイテム",
+          "emptyScope": "対象アイテムがありません。",
+          "identifierLabel": "参照番号またはシリアル番号",
+          "identifierPlaceholder": "識別番号を入力",
+          "lookup": {
+            "ambiguous": "複数のレコードが一致します。より具体的な番号を入力してください。",
+            "notFound": "一致するレコードが見つかりません。"
+          },
+          "uncategorized": "未分類"
         },
         "assignees": "担当者",
         "scope": "対象",
@@ -1242,7 +1252,10 @@
           "categoryProductsAdded": "?????????{count}????????",
           "categoryProductCount": "{count}????",
           "addCategory": "???????",
-          "submitting": "???????"
+          "submitting": "???????",
+          "addAll": "すべて追加",
+          "allProductsLimit": "カタログが1回の棚卸しの上限5,000点を超えています。カテゴリまたはアイテムを手動で選択してください。",
+          "removeAll": "すべて削除"
         },
         "heading": "???",
         "scheduledDateLabel": "???",
@@ -1954,7 +1967,13 @@
           "scheduled": "予定されている",
           "expired": "期限切れ",
           "none": "未設定"
-        }
+        },
+        "priceNegotiableDescription": "価格交渉可（ストアでは価格の代わりに案内を表示）",
+        "priceNegotiableLabel": "価格設定",
+        "priceNegotiableNotice": "価格は不要です。お客様には価格交渉可と表示されます。",
+        "priceNegotiableValue": "価格交渉可",
+        "searchingProducts": "商品を検索中...",
+        "suggestionsTitle": "商品の候補"
       },
       "deleteConfirm": {
         "title": "この商品を削除しますか?",
@@ -2030,7 +2049,8 @@
           "noAccessories": "アクセサリがリンクされていません",
           "gallery": "写真",
           "galleryImageAlt": "写真{index}",
-          "noImages": "写真は追加されていません"
+          "noImages": "写真は追加されていません",
+          "priceNegotiable": "価格交渉可"
         },
         "quickFacts": {
           "title": "簡単な事実",
@@ -2826,7 +2846,8 @@
         },
         "bookedByName": "予約作成者",
         "bookedByNamePlaceholder": "例：山田 太郎",
-        "bookedByNameHelp": "予約を入力した担当者の氏名（共有アカウント使用時のスタッフなど）。"
+        "bookedByNameHelp": "予約を入力した担当者の氏名（共有アカウント使用時のスタッフなど）。",
+        "priceNegotiable": "価格交渉可 — 今価格を決めるか、後で決めてください。"
       },
       "rejectDialog": {
         "title": "リクエストを拒否する",
@@ -3235,7 +3256,12 @@
       },
       "displayCards": "カードビュー",
       "displayTable": "テーブルビュー",
-      "bookedBy": "予約担当者"
+      "bookedBy": "予約担当者",
+      "agreedUnitPrice": "アイテムごとの合意価格",
+      "negotiablePricePending": "価格は要相談",
+      "saveAgreedPrice": "価格を設定",
+      "saveAgreedPriceError": "合意価格を保存できませんでした。もう一度お試しください。",
+      "savingAgreedPrice": "保存中…"
     },
     "customers": {
       "title": "お客様",
@@ -6224,7 +6250,11 @@
         "description": "お客様は機器が利用可能な場合に延長することができ、追加料金を計算できます。特別な場合にはあなたの承認が必要です。",
         "maxDays": "最大追加日数 (無制限の場合は空白のままにします)"
       },
-      "readOnlyNotice": "読み取り専用: 所有者と管理者のみがこのストアの設定を変更できます。"
+      "readOnlyNotice": "読み取り専用: 所有者と管理者のみがこのストアの設定を変更できます。",
+      "mondayIntegration": {
+        "navDescription": "予約、機材、部屋をmonday.comボードと双方向同期（GraphQL + Webhooks）。",
+        "navTitle": "monday.com"
+      }
     },
     "commandPalette": {
       "title": "コマンドパレット",
@@ -6714,7 +6744,10 @@
       "availableOfTotal": "{available} または {total} が利用可能",
       "product": {
         "priceNegotiable": "価格は応相談"
-      }
+      },
+      "searchingProducts": "商品を検索中...",
+      "seeAllResults": "「{query}」のすべての結果を見る",
+      "suggestionsTitle": "商品の候補"
     },
     "product": {
       "viewDetails": "製品を見る",
@@ -6847,7 +6880,8 @@
         "rateApplied": "適用レート: {period}",
         "proratedPrice": "日割り価格",
         "depositNotCharged": "カード保留、チャージなし"
-      }
+      },
+      "priceNegotiable": "価格交渉可"
     },
     "quickAdd": {
       "chooseDates": "日付を選択してください",
@@ -6872,7 +6906,17 @@
       },
       "continueWithout": "付属品なしで続行",
       "addToCart": "{count,plural,one{追加 # アクセサリー} other{追加 # アクセサリー}}",
-      "accessoriesAdded": "{count,plural,one{# アクセサリーがカートに追加されました} other{# アクセサリーがカートに追加されました}}"
+      "accessoriesAdded": "{count,plural,one{# アクセサリーがカートに追加されました} other{# アクセサリーがカートに追加されました}}",
+      "autoAddedBadge": "自動追加済み",
+      "clickToSelect": "注文に追加",
+      "closePopup": "カートへ進む",
+      "optionalSectionBadge": "任意 • お好みで",
+      "optionalSectionDescription": "これらのアクセサリーは任意です。予約に追加したいアイテムを選択してください。",
+      "optionalSectionTitle": "任意のアクセサリー — 必要なものを選択",
+      "requiredSectionBadge": "必須 • カート内",
+      "requiredSectionDescription": "これらのアイテムはこの商品のレンタルに必須で、すでに注文へ自動的に追加されています。",
+      "requiredSectionTitle": "必須アクセサリー — 自動追加済み",
+      "selectedBadge": "選択済み"
     },
     "dateSelection": {
       "availabilityChecking": "空き状況を確認中…",
@@ -7062,7 +7106,9 @@
       "fixedPrice": "定額料金",
       "depositHold": "デポジットが請求されない",
       "checking": "空き状況を確認中…",
-      "checkoutBlocked": "続行する前に、使用できないアイテムを更新してください。"
+      "checkoutBlocked": "続行する前に、使用できないアイテムを更新してください。",
+      "negotiablePriceNotice": "一部のアイテムは価格交渉可のため、表示合計には含まれていません。追加料金が発生する場合があり、最終価格は後ほどご相談のうえ決定します。",
+      "priceNegotiable": "価格交渉可"
     },
     "checkout": {
       "title": "予約を完了してください",
@@ -8363,7 +8409,9 @@
     },
     "addImage": "画像を追加",
     "changeImage": "イメージを変更する",
-    "removeImage": "画像を削除"
+    "removeImage": "画像を削除",
+    "noneParent": "なし（ルートカテゴリ）",
+    "parentCategory": "親カテゴリ"
   },
   "contract": {
     "pageLabel": "ページ",
@@ -8752,7 +8800,8 @@
     "requestCancellationPaymentChanged": "お支払い情報が変更になりました。再度キャンセルを確認する前に確認してください。",
     "promoCodeProductsAlreadyDiscounted": "このコードは、すでにプロモーション中の製品には適用されません。",
     "paymentAmountTooSmall": "カード払いの最低金額は{minimumAmount, number} {currency}です。カートを変更するか、店舗にお問い合わせください。",
-    "checkoutPaymentFailed": "支払いを開始できませんでした。予約は確定していません。再試行するか、店舗にお問い合わせください。"
+    "checkoutPaymentFailed": "支払いを開始できませんでした。予約は確定していません。再試行するか、店舗にお問い合わせください。",
+    "negotiablePricePending": "この予約を確定する前に、交渉対象アイテムの価格をすべて確定してください。"
   },
   "welcome": {
     "greeting": "Louez.ioへようこそ",

@@ -906,7 +906,8 @@
       "store": "내 가게",
       "multiStore": "다중 매장",
       "aiCredits": "AI 크레딧",
-      "inventoryAudits": "?? ??"
+      "inventoryAudits": "?? ??",
+      "mondayIntegration": "monday.com"
     },
     "multiStore": {
       "title": "다중 매장",
@@ -1207,7 +1208,16 @@
           "photoUploadError": "??? ?????? ???? ?????.",
           "photoDeleteError": "?? ??? ????? ????? ???? ?????.",
           "attachmentPhoto": "?? ?? ??",
-          "removePhoto": "?? {number} ??"
+          "removePhoto": "?? {number} ??",
+          "checkedItems": "확인된 항목",
+          "emptyScope": "범위 내 항목이 없습니다.",
+          "identifierLabel": "참조 번호 또는 일련번호",
+          "identifierPlaceholder": "식별 번호 입력",
+          "lookup": {
+            "ambiguous": "여러 레코드가 일치합니다. 더 구체적인 번호를 입력하세요.",
+            "notFound": "일치하는 레코드를 찾을 수 없습니다."
+          },
+          "uncategorized": "미분류"
         },
         "assignees": "담당자",
         "scope": "범위",
@@ -1242,7 +1252,10 @@
           "categoryProductsAdded": "?????? ?? {count}?? ??????.",
           "categoryProductCount": "?? {count}?",
           "addCategory": "???? ??",
-          "submitting": "?? ??"
+          "submitting": "?? ??",
+          "addAll": "모두 추가",
+          "allProductsLimit": "카탈로그가 한 번의 재고 조사 한도인 5,000개 항목을 초과합니다. 카테고리나 항목을 수동으로 선택하세요.",
+          "removeAll": "모두 제거"
         },
         "heading": "?? ??",
         "scheduledDateLabel": "???",
@@ -1954,7 +1967,13 @@
           "scheduled": "예정됨",
           "expired": "만료됨",
           "none": "구성되지 않음"
-        }
+        },
+        "priceNegotiableDescription": "가격 협의 가능(스토어에서 가격 대신 안내 표시)",
+        "priceNegotiableLabel": "가격 책정",
+        "priceNegotiableNotice": "가격이 필요하지 않습니다. 고객은 가격이 협의 가능하다고 보게 됩니다.",
+        "priceNegotiableValue": "가격 협의 가능",
+        "searchingProducts": "제품 검색 중...",
+        "suggestionsTitle": "제품 추천"
       },
       "deleteConfirm": {
         "title": "이 제품을 삭제하시겠습니까?",
@@ -2030,7 +2049,8 @@
           "noAccessories": "연결된 액세서리 없음",
           "gallery": "사진",
           "galleryImageAlt": "사진 {index}",
-          "noImages": "추가된 사진 없음"
+          "noImages": "추가된 사진 없음",
+          "priceNegotiable": "가격 협의 가능"
         },
         "quickFacts": {
           "title": "간단한 사실",
@@ -2826,7 +2846,8 @@
         },
         "bookedByName": "예약 작성자",
         "bookedByNamePlaceholder": "예: 홍길동",
-        "bookedByNameHelp": "예약을 등록한 사람의 이름 (예: 공용 계정 사용 시 직원 이름)."
+        "bookedByNameHelp": "예약을 등록한 사람의 이름 (예: 공용 계정 사용 시 직원 이름).",
+        "priceNegotiable": "가격 협의 가능 — 지금 가격을 정하거나 나중에 정하세요."
       },
       "rejectDialog": {
         "title": "요청 거부",
@@ -3235,7 +3256,12 @@
       },
       "displayCards": "카드 보기",
       "displayTable": "테이블 보기",
-      "bookedBy": "예약 담당자"
+      "bookedBy": "예약 담당자",
+      "agreedUnitPrice": "항목별 합의 가격",
+      "negotiablePricePending": "가격 협의 예정",
+      "saveAgreedPrice": "가격 설정",
+      "saveAgreedPriceError": "합의 가격을 저장할 수 없습니다. 다시 시도해 주세요.",
+      "savingAgreedPrice": "저장 중…"
     },
     "customers": {
       "title": "고객",
@@ -6224,7 +6250,11 @@
         "description": "고객은 장비를 사용할 수 있을 때 연장할 수 있으며 추가 비용을 계산할 수 있습니다. 특별한 경우에는 귀하의 승인이 필요합니다.",
         "maxDays": "최대 추가 일수(제한이 없으면 비워두세요)"
       },
-      "readOnlyNotice": "읽기 전용: 소유자와 관리자만 이 스토어의 설정을 변경할 수 있습니다."
+      "readOnlyNotice": "읽기 전용: 소유자와 관리자만 이 스토어의 설정을 변경할 수 있습니다.",
+      "mondayIntegration": {
+        "navDescription": "예약, 장비, 공간을 monday.com 보드와 양방향 동기화(GraphQL + Webhooks).",
+        "navTitle": "monday.com"
+      }
     },
     "commandPalette": {
       "title": "명령 팔레트",
@@ -6714,7 +6744,10 @@
       "availableOfTotal": "{total}의 {available} 사용 가능",
       "product": {
         "priceNegotiable": "가격 협의 가능"
-      }
+      },
+      "searchingProducts": "제품 검색 중...",
+      "seeAllResults": "\"{query}\"에 대한 모든 결과 보기",
+      "suggestionsTitle": "제품 추천"
     },
     "product": {
       "viewDetails": "상품보기",
@@ -6847,7 +6880,8 @@
         "rateApplied": "적용요금 : {period}",
         "proratedPrice": "일할 계산된 가격",
         "depositNotCharged": "카드 보류, 청구되지 않음"
-      }
+      },
+      "priceNegotiable": "가격 협의 가능"
     },
     "quickAdd": {
       "chooseDates": "날짜를 선택하세요",
@@ -6872,7 +6906,17 @@
       },
       "continueWithout": "액세서리 없이 계속하기",
       "addToCart": "{count,plural,one{추가 # 액세서리} other{추가 # 액세서리}}",
-      "accessoriesAdded": "{count,plural,one{# 장바구니에 추가된 액세서리} other{# 장바구니에 추가된 액세서리}}"
+      "accessoriesAdded": "{count,plural,one{# 장바구니에 추가된 액세서리} other{# 장바구니에 추가된 액세서리}}",
+      "autoAddedBadge": "자동 추가됨",
+      "clickToSelect": "주문에 추가",
+      "closePopup": "장바구니로 이동",
+      "optionalSectionBadge": "선택 사항 • 원하는 대로",
+      "optionalSectionDescription": "이 액세서리는 완전히 선택 사항입니다. 예약에 추가할 항목을 선택하세요.",
+      "optionalSectionTitle": "선택 액세서리 — 필요한 것을 선택하세요",
+      "requiredSectionBadge": "필수 • 장바구니에 있음",
+      "requiredSectionDescription": "이 항목은 이 제품을 대여할 때 필수이며 이미 주문에 자동으로 포함되었습니다.",
+      "requiredSectionTitle": "필수 액세서리 — 자동 추가됨",
+      "selectedBadge": "선택됨"
     },
     "dateSelection": {
       "availabilityChecking": "이용 가능 여부 확인 중…",
@@ -7062,7 +7106,9 @@
       "fixedPrice": "정액요금",
       "depositHold": "보증금이 부과되지 않음",
       "checking": "이용 가능 여부 확인 중…",
-      "checkoutBlocked": "계속하기 전에 사용할 수 없는 항목을 업데이트하세요."
+      "checkoutBlocked": "계속하기 전에 사용할 수 없는 항목을 업데이트하세요.",
+      "negotiablePriceNotice": "일부 항목은 가격 협의 가능하며 표시된 총액에 포함되지 않습니다. 추가 비용이 발생할 수 있으며 최종 가격은 추후 협의됩니다.",
+      "priceNegotiable": "가격 협의 가능"
     },
     "checkout": {
       "title": "내 예약을 완료하세요",
@@ -8363,7 +8409,9 @@
     },
     "addImage": "이미지 추가",
     "changeImage": "이미지 변경",
-    "removeImage": "이미지 삭제"
+    "removeImage": "이미지 삭제",
+    "noneParent": "없음(루트 카테고리)",
+    "parentCategory": "상위 카테고리"
   },
   "contract": {
     "pageLabel": "페이지",
@@ -8752,7 +8800,8 @@
     "requestCancellationPaymentChanged": "결제정보가 변경되었습니다. 취소를 다시 확인하기 전에 검토해 보세요.",
     "promoCodeProductsAlreadyDiscounted": "이 코드는 이미 프로모션 중인 제품에는 적용되지 않습니다.",
     "paymentAmountTooSmall": "카드 결제 최소 금액은 {minimumAmount, number} {currency}입니다. 장바구니를 수정하거나 매장에 문의하세요.",
-    "checkoutPaymentFailed": "결제를 시작할 수 없습니다. 예약이 확정되지 않았습니다. 다시 시도하거나 매장에 문의하세요."
+    "checkoutPaymentFailed": "결제를 시작할 수 없습니다. 예약이 확정되지 않았습니다. 다시 시도하거나 매장에 문의하세요.",
+    "negotiablePricePending": "이 예약을 확정하기 전에 협의 가능한 모든 항목의 가격을 확정하세요."
   },
   "welcome": {
     "greeting": "Louez.io에 오신 것을 환영합니다",

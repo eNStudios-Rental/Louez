@@ -906,7 +906,8 @@
       "store": "我的商店",
       "multiStore": "多店",
       "aiCredits": "AI 额度",
-      "inventoryAudits": "????"
+      "inventoryAudits": "????",
+      "mondayIntegration": "monday.com"
     },
     "multiStore": {
       "title": "多店",
@@ -1207,7 +1208,16 @@
           "photoUploadError": "??????????",
           "photoDeleteError": "??????????????????",
           "attachmentPhoto": "??????",
-          "removePhoto": "???? {number}"
+          "removePhoto": "???? {number}",
+          "checkedItems": "已核对项目",
+          "emptyScope": "范围内没有项目。",
+          "identifierLabel": "参考号或序列号",
+          "identifierPlaceholder": "输入识别编号",
+          "lookup": {
+            "ambiguous": "匹配到多条记录。请输入更具体的编号。",
+            "notFound": "未找到匹配的记录。"
+          },
+          "uncategorized": "未分类"
         },
         "assignees": "负责人",
         "scope": "范围",
@@ -1242,7 +1252,10 @@
           "categoryProductsAdded": "?????? {count} ????",
           "categoryProductCount": "{count} ???",
           "addCategory": "????",
-          "submitting": "?????"
+          "submitting": "?????",
+          "addAll": "全部添加",
+          "allProductsLimit": "目录超过单次盘点 5,000 项的上限。请手动选择分类或项目。",
+          "removeAll": "全部移除"
         },
         "heading": "????",
         "scheduledDateLabel": "????",
@@ -1954,7 +1967,13 @@
           "scheduled": "预定",
           "expired": "已过期",
           "none": "未配置"
-        }
+        },
+        "priceNegotiableDescription": "价格可协商（在商店中显示提示而非价格）",
+        "priceNegotiableLabel": "定价",
+        "priceNegotiableNotice": "无需设置价格。客户将看到价格可协商。",
+        "priceNegotiableValue": "价格可协商",
+        "searchingProducts": "正在搜索产品...",
+        "suggestionsTitle": "产品建议"
       },
       "deleteConfirm": {
         "title": "删除该产品？",
@@ -2030,7 +2049,8 @@
           "noAccessories": "没有链接配件",
           "gallery": "照片",
           "galleryImageAlt": "照片 {index}",
-          "noImages": "没有添加照片"
+          "noImages": "没有添加照片",
+          "priceNegotiable": "价格可协商"
         },
         "quickFacts": {
           "title": "速览",
@@ -2826,7 +2846,8 @@
         },
         "bookedByName": "预订提交人",
         "bookedByNamePlaceholder": "例如：张三",
-        "bookedByNameHelp": "输入预订的人员姓名（例如使用共享账户时的员工）。"
+        "bookedByNameHelp": "输入预订的人员姓名（例如使用共享账户时的员工）。",
+        "priceNegotiable": "价格可协商 — 现在商定价格，或稍后再定。"
       },
       "rejectDialog": {
         "title": "拒绝请求",
@@ -3235,7 +3256,12 @@
       },
       "displayCards": "卡片视图",
       "displayTable": "表格视图",
-      "bookedBy": "预订人"
+      "bookedBy": "预订人",
+      "agreedUnitPrice": "每项协商价格",
+      "negotiablePricePending": "价格待协商",
+      "saveAgreedPrice": "设置价格",
+      "saveAgreedPriceError": "无法保存协商价格。请重试。",
+      "savingAgreedPrice": "正在保存…"
     },
     "customers": {
       "title": "客户",
@@ -6224,7 +6250,11 @@
         "description": "当设备可用时，客户可以延长，并且可以计算额外的费用。特殊情况需要您的批准。",
         "maxDays": "最多额外天数（留空则无限制）"
       },
-      "readOnlyNotice": "只读：只有所有者和管理员才能更改该商店的设置。"
+      "readOnlyNotice": "只读：只有所有者和管理员才能更改该商店的设置。",
+      "mondayIntegration": {
+        "navDescription": "与 monday.com 看板双向同步预订、设备和房间（GraphQL + Webhooks）。",
+        "navTitle": "monday.com"
+      }
     },
     "commandPalette": {
       "title": "命令面板",
@@ -6714,7 +6744,10 @@
       "availableOfTotal": "{available} 或 {total} 可用",
       "product": {
         "priceNegotiable": "价格可议"
-      }
+      },
+      "searchingProducts": "正在搜索产品...",
+      "seeAllResults": "查看“{query}”的所有结果",
+      "suggestionsTitle": "产品建议"
     },
     "product": {
       "viewDetails": "查看产品",
@@ -6847,7 +6880,8 @@
         "rateApplied": "适用利率：{period}",
         "proratedPrice": "按比例分配的价格",
         "depositNotCharged": "持卡，未扣费"
-      }
+      },
+      "priceNegotiable": "价格可协商"
     },
     "quickAdd": {
       "chooseDates": "选择您的日期",
@@ -6872,7 +6906,17 @@
       },
       "continueWithout": "无需配件即可继续",
       "addToCart": "{count,plural,one{添加 # 配件} other{添加 # 配件}}",
-      "accessoriesAdded": "{count,plural,one{# 配件已添加到购物车} other{# 配件已添加到购物车}}"
+      "accessoriesAdded": "{count,plural,one{# 配件已添加到购物车} other{# 配件已添加到购物车}}",
+      "autoAddedBadge": "已自动添加",
+      "clickToSelect": "添加到订单",
+      "closePopup": "前往购物车",
+      "optionalSectionBadge": "可选 • 由您选择",
+      "optionalSectionDescription": "这些配件完全可选。请选择要添加到预订中的任何项目。",
+      "optionalSectionTitle": "可选配件 — 选择您需要的",
+      "requiredSectionBadge": "必需 • 已在购物车",
+      "requiredSectionDescription": "租用此产品时需要这些项目，且已自动包含在您的订单中。",
+      "requiredSectionTitle": "必需配件 — 已自动添加",
+      "selectedBadge": "已选择"
     },
     "dateSelection": {
       "availabilityChecking": "正在检查可用性...",
@@ -7062,7 +7106,9 @@
       "fixedPrice": "统一费率",
       "depositHold": "未收取押金",
       "checking": "正在检查可用性...",
-      "checkoutBlocked": "在继续之前更新不可用的项目。"
+      "checkoutBlocked": "在继续之前更新不可用的项目。",
+      "negotiablePriceNotice": "某些项目价格可协商，未包含在显示的总价中。可能产生额外费用，最终价格将在之后与您商定。",
+      "priceNegotiable": "价格可协商"
     },
     "checkout": {
       "title": "完成我的预订",
@@ -8363,7 +8409,9 @@
     },
     "addImage": "添加图片",
     "changeImage": "更改图像",
-    "removeImage": "删除图像"
+    "removeImage": "删除图像",
+    "noneParent": "无（根分类）",
+    "parentCategory": "父分类"
   },
   "contract": {
     "pageLabel": "页",
@@ -8752,7 +8800,8 @@
     "requestCancellationPaymentChanged": "付款信息已更改。在再次确认取消之前请先查看。",
     "promoCodeProductsAlreadyDiscounted": "此代码不适用于已促销的产品。",
     "paymentAmountTooSmall": "银行卡付款的最低金额为{minimumAmount, number} {currency}。请修改购物车或联系店铺。",
-    "checkoutPaymentFailed": "无法开始付款。您的预订尚未确认。请重试或联系店铺。"
+    "checkoutPaymentFailed": "无法开始付款。您的预订尚未确认。请重试或联系店铺。",
+    "negotiablePricePending": "请在确认此预订前，确定所有可协商项目的价格。"
   },
   "welcome": {
     "greeting": "欢迎来到Louez.io",

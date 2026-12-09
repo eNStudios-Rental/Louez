@@ -7,7 +7,7 @@ import {
   buildDateTimeRange,
   splitStoreDateTime,
 } from "@/components/storefront/date-picker/core/use-rental-date-core";
-import { locales } from "@/i18n/config";
+import { defaultLocale, locales } from "@/i18n/config";
 import { createDemoPeriod, DEMO_RULES, getDemoProducts } from "@/lib/landing-demos/fixtures";
 import {
   getStorefrontHomeDemo,
@@ -37,7 +37,10 @@ test("home fixtures keep the shared rental inventory, prices and French shop ide
     new Set(locales.map((locale) => getStorefrontHomeDemo(locale).tagline)).size,
     locales.length,
   );
-  assert.deepEqual(getStorefrontHomeDemoText("unknown"), getStorefrontHomeDemoText("fr"));
+  assert.deepEqual(
+    getStorefrontHomeDemoText("unknown"),
+    getStorefrontHomeDemoText(defaultLocale),
+  );
 });
 
 test("the brand overrides primary, foreground and focus ring using the production theme builder", () => {

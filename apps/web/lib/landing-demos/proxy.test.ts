@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { NextRequest } from "next/server";
+
+import { defaultLocale } from "@/i18n/config";
+
 import { proxy } from "../../proxy";
 
 test("demo requests bypass both dashboard and storefront resolution", async () => {
@@ -34,7 +37,7 @@ test("demo document language follows the validated query", async () => {
     );
     assert.equal(
       response.headers.get("x-middleware-request-x-louez-demo-locale"),
-      locale === "unknown" ? "fr" : locale,
+      locale === "unknown" ? defaultLocale : locale,
     );
   }
   const spoof = await proxy(

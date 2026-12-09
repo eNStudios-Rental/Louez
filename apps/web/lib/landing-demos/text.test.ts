@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { locales } from "@/i18n/config";
+import { defaultLocale, locales } from "@/i18n/config";
 import { DEMO_CATEGORIES, DEMO_PRODUCTS, getDemoCategories, getDemoProducts } from "./fixtures";
 import { getDemoLocale, getDemoText } from "./text";
 
@@ -22,13 +22,13 @@ test("translated catalogues keep ids, prices and order", () => {
     DEMO_PRODUCTS.map(({ id, price }) => [id, price]),
   );
   assert.equal(english[0].name, "City bike");
-  assert.equal(getDemoProducts()[0].name, "Vélo de ville");
+  assert.equal(getDemoProducts("fr")[0].name, "Vélo de ville");
   assert.equal(getDemoCategories("de")[0].name, "Fahrräder");
 });
 
-test("the demo language falls back to French for a missing or unknown value", () => {
+test("the demo language falls back to the default locale for a missing or unknown value", () => {
   assert.equal(getDemoLocale("en"), "en");
   assert.equal(getDemoLocale(["pl", "en"]), "pl");
-  assert.equal(getDemoLocale(undefined), "fr");
-  assert.equal(getDemoLocale("xx"), "fr");
+  assert.equal(getDemoLocale(undefined), defaultLocale);
+  assert.equal(getDemoLocale("xx"), defaultLocale);
 });
