@@ -924,6 +924,7 @@ export function PlanningTimeline({
                             href={getReservationHref?.(placed.reservation.id)}
                             returnTo={returnTo}
                             isLabelSticky
+                            isOpenEnded={placed.isOpenEnded}
                             stickyLabelOffset={PRODUCT_COLUMN_WIDTH}
                             continuesBeforeViewport={placed.startIndex < leftmostVisibleDayIndex}
                             style={{

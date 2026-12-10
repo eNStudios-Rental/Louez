@@ -32,6 +32,15 @@ export type BlockingReservationStatus = (typeof BLOCKING_RESERVATION_STATUSES)[n
 
 export type BusyUnitReason = "overlap" | "buffer";
 
+/**
+ * Stand-in for the end of a reservation that has no return date yet. Such a
+ * reservation is treated as holding its units until it is explicitly finished.
+ */
+export const OPEN_ENDED_RESERVATION_END = new Date("9999-12-31T23:59:59.000Z");
+
+/** SQL literal matching {@link OPEN_ENDED_RESERVATION_END}, for `COALESCE` in queries. */
+const OPEN_ENDED_RESERVATION_END_SQL = "9999-12-31 23:59:59";
+
 function applyTurnoverBuffer(date: Date, minutes: number, direction: -1 | 1) {
   return new Date(date.getTime() + direction * Math.max(0, minutes) * 60_000);
 }
@@ -42,16 +51,22 @@ export function getBlockingReservationStatuses(
   return pendingBlocksAvailability ? [...BLOCKING_RESERVATION_STATUSES] : ["confirmed", "ongoing"];
 }
 
-/** Effective stock end includes a live customer extension checkout. */
+/**
+ * Effective stock end includes a live customer extension checkout. An
+ * open-ended reservation (`endDate` null) holds its units indefinitely.
+ */
 export function reservationAvailabilityEndSql() {
-  return sql<Date>`GREATEST(${reservations.endDate}, COALESCE((
-    SELECT FROM_UNIXTIME(MAX(CAST(JSON_UNQUOTE(JSON_EXTRACT(extension_hold.metadata, '$.requestedEndMs')) AS UNSIGNED)) / 1000)
-    FROM reservation_activity extension_hold
-    WHERE extension_hold.reservation_id = ${reservations.id}
-      AND JSON_UNQUOTE(JSON_EXTRACT(extension_hold.metadata, '$.kind')) = 'rental_extension'
-      AND JSON_UNQUOTE(JSON_EXTRACT(extension_hold.metadata, '$.status')) = 'checkout'
-      AND CAST(JSON_UNQUOTE(JSON_EXTRACT(extension_hold.metadata, '$.expiresMs')) AS UNSIGNED) > UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3)) * 1000
-  ), ${reservations.endDate}))`.mapWith(reservations.endDate);
+  return sql<Date>`GREATEST(
+    COALESCE(${reservations.endDate}, ${OPEN_ENDED_RESERVATION_END_SQL}),
+    COALESCE((
+      SELECT FROM_UNIXTIME(MAX(CAST(JSON_UNQUOTE(JSON_EXTRACT(extension_hold.metadata, '$.requestedEndMs')) AS UNSIGNED)) / 1000)
+      FROM reservation_activity extension_hold
+      WHERE extension_hold.reservation_id = ${reservations.id}
+        AND JSON_UNQUOTE(JSON_EXTRACT(extension_hold.metadata, '$.kind')) = 'rental_extension'
+        AND JSON_UNQUOTE(JSON_EXTRACT(extension_hold.metadata, '$.status')) = 'checkout'
+        AND CAST(JSON_UNQUOTE(JSON_EXTRACT(extension_hold.metadata, '$.expiresMs')) AS UNSIGNED) > UNIX_TIMESTAMP(CURRENT_TIMESTAMP(3)) * 1000
+    ), COALESCE(${reservations.endDate}, ${OPEN_ENDED_RESERVATION_END_SQL}))
+  )`.mapWith(reservations.endDate);
 }
 
 /**
@@ -66,12 +81,12 @@ export function reservationStillHoldsUnitsSql(now: Date = new Date()): SQL | und
 
 export function getReservationAvailabilityEnd(
   reservation: {
-    endDate: Date;
+    endDate: Date | null;
     activity?: Array<{ metadata: unknown }>;
   },
   now = Date.now(),
 ): Date {
-  let end = reservation.endDate.getTime();
+  let end = reservation.endDate?.getTime() ?? OPEN_ENDED_RESERVATION_END.getTime();
   for (const row of reservation.activity ?? []) {
     const value = row.metadata;
     if (!value || typeof value !== "object") continue;
@@ -92,11 +107,15 @@ export function getReservationAvailabilityEnd(
 
 export function buildReservationOverlapPredicate(params: {
   start: Date;
-  end: Date;
+  end: Date | null;
   turnoverBufferMinutes: number;
 }) {
   const bufferedStart = applyTurnoverBuffer(params.start, params.turnoverBufferMinutes, -1);
-  const bufferedEnd = applyTurnoverBuffer(params.end, params.turnoverBufferMinutes, 1);
+  const bufferedEnd = applyTurnoverBuffer(
+    params.end ?? OPEN_ENDED_RESERVATION_END,
+    params.turnoverBufferMinutes,
+    1,
+  );
 
   const predicate = and(
     lt(reservations.startDate, bufferedEnd),
@@ -156,8 +175,9 @@ export function buildUnitInDowntimeAtPredicate(now: Date) {
 export function buildUnitRentableDuringPredicate(
   database: Pick<Database, "select">,
   startDate: Date,
-  endDate: Date,
+  endDate: Date | null,
 ) {
+  const resolvedEndDate = endDate ?? OPEN_ENDED_RESERVATION_END;
   return and(
     eq(productUnits.lifecycleStatus, "active"),
     notExists(
@@ -167,7 +187,7 @@ export function buildUnitRentableDuringPredicate(
         .where(
           and(
             eq(productUnitDowntimes.productUnitId, productUnits.id),
-            lt(productUnitDowntimes.startsAt, endDate),
+            lt(productUnitDowntimes.startsAt, resolvedEndDate),
             or(isNull(productUnitDowntimes.endsAt), gt(productUnitDowntimes.endsAt, startDate)),
           ),
         ),
@@ -180,7 +200,7 @@ export async function findBusyUnitIds(
   params: {
     unitIds: string[];
     start: Date;
-    end: Date;
+    end: Date | null;
     blockingStatuses: readonly BlockingReservationStatus[];
     turnoverBufferMinutes: number;
     excludeReservationItemId?: string;
@@ -189,6 +209,8 @@ export async function findBusyUnitIds(
   if (params.unitIds.length === 0 || params.blockingStatuses.length === 0) {
     return new Map();
   }
+
+  const resolvedEnd = params.end ?? OPEN_ENDED_RESERVATION_END;
 
   const conditions: SQL<unknown>[] = [
     inArray(reservationItemUnits.productUnitId, params.unitIds),
@@ -224,7 +246,7 @@ export async function findBusyUnitIds(
     }
 
     const reason =
-      assignment.reservationStart < params.end && assignment.reservationEnd > params.start
+      assignment.reservationStart < resolvedEnd && assignment.reservationEnd > params.start
         ? "overlap"
         : "buffer";
 

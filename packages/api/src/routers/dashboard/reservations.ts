@@ -220,7 +220,7 @@ const createManualReservation = requirePermission("write")
       const result = await fn({
         ...payload,
         startDate: toDate(payload.startDate)!,
-        endDate: toDate(payload.endDate)!,
+        endDate: payload.endDate ? (toDate(payload.endDate) ?? null) : null,
         productionStartDate: payload.productionStartDate
           ? toDate(payload.productionStartDate)
           : undefined,

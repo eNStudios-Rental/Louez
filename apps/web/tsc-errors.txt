@@ -1,0 +1,260 @@
+﻿
+> @louez/web@0.0.0 type-check C:\Users\Wiktor\Documents\GitHub\Louez-repo\apps\web
+> next typegen && tsc --noEmit
+
+[dotenv@17.2.3] injecting env (0) from ..\..\.env.local -- tip: ≡ƒöÉ encrypt with Dotenvx: https://dotenvx.com
+[dotenv@17.2.3] injecting env (0) from ..\..\.env -- tip: ΓÜÖ∩╕Å  write to custom object with { processEnv: myObject }
+Generating route types...
+Γ£ô Types generated successfully
+app/(dashboard)/dashboard/products/[id]/actions.ts(880,53): error TS2322: Type 'Date | null' is not assignable to type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+app/(dashboard)/dashboard/products/[id]/queries.ts(692,9): error TS2322: Type '{ kind: "assignment"; id: string; type: "assigned"; reservationId: string; reservationNumber: string; reservationItemId: string; identifierSnapshot: string; customerName: string | null; startDate: Date; endDate: Date | null; createdAt: Date; }[]' is not assignable to type 'UnitTimelineEntry[]'.
+  Type '{ kind: "assignment"; id: string; type: "assigned"; reservationId: string; reservationNumber: string; reservationItemId: string; identifierSnapshot: string; customerName: string | null; startDate: Date; endDate: Date | null; createdAt: Date; }' is not assignable to type 'UnitTimelineEntry'.
+    Type '{ kind: "assignment"; id: string; type: "assigned"; reservationId: string; reservationNumber: string; reservationItemId: string; identifierSnapshot: string; customerName: string | null; startDate: Date; endDate: Date | null; createdAt: Date; }' is not assignable to type '{ kind: "assignment"; id: string; type: "assigned"; reservationId: string; reservationNumber: string; reservationItemId: string; identifierSnapshot: string; customerName: string | null; startDate: Date; endDate: Date; createdAt: Date; }'.
+      Types of property 'endDate' are incompatible.
+        Type 'Date | null' is not assignable to type 'Date'.
+          Type 'null' is not assignable to type 'Date'.
+app/(dashboard)/dashboard/products/actions.ts(824,11): error TS2322: Type '{ startDate: Date; endDate: Date | null; quantity: number; combinationKey: string | null; }[]' is not assignable to type 'TrackedUnitCapacityReservation[]'.
+  Type '{ startDate: Date; endDate: Date | null; quantity: number; combinationKey: string | null; }' is not assignable to type 'TrackedUnitCapacityReservation'.
+    Types of property 'endDate' are incompatible.
+      Type 'Date | null' is not assignable to type 'Date'.
+        Type 'null' is not assignable to type 'Date'.
+app/(dashboard)/dashboard/reservations/[id]/delete-reservation-action.ts(347,11): error TS2322: Type '{ id: string; number: string; startDate: Date; endDate: Date | null; }' is not assignable to type '{ id: string; number: string; startDate: Date; endDate: Date; }'.
+  Types of property 'endDate' are incompatible.
+    Type 'Date | null' is not assignable to type 'Date'.
+      Type 'null' is not assignable to type 'Date'.
+app/(dashboard)/dashboard/reservations/[id]/edit/edit-reservation-page-client.tsx(71,7): error TS2322: Type '{ id: string; number: string; internalTitle: string | null; status: "cancelled" | "completed" | "confirmed" | "declined" | "ongoing" | "pending" | "quote" | "rejected"; updatedAt: Date; ... 11 more ...; customer: { firstName: string; lastName: string; }; }' is not assignable to type 'Reservation'.
+  Types of property 'endDate' are incompatible.
+    Type 'Date | null' is not assignable to type 'Date'.
+      Type 'null' is not assignable to type 'Date'.
+app/(dashboard)/dashboard/reservations/[id]/edit/edit-reservation-page-client.tsx(73,7): error TS2322: Type '{ items: { productId: string | null; quantity: number; consumedQuantity: number; stockKind: "consumable" | "returnable" | "untracked"; }[]; endDate: Date | null; id: string; startDate: Date; status: "cancelled" | ... 6 more ... | "rejected"; }[]' is not assignable to type 'ExistingReservation[]'.
+  Type '{ items: { productId: string | null; quantity: number; consumedQuantity: number; stockKind: "consumable" | "returnable" | "untracked"; }[]; endDate: Date | null; id: string; startDate: Date; status: "cancelled" | ... 6 more ... | "rejected"; }' is not assignable to type 'ExistingReservation'.
+    Types of property 'endDate' are incompatible.
+      Type 'Date | null' is not assignable to type 'Date'.
+        Type 'null' is not assignable to type 'Date'.
+app/(dashboard)/dashboard/reservations/actions.ts(581,11): error TS2322: Type 'Date | null' is not assignable to type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+app/(dashboard)/dashboard/reservations/actions.ts(828,65): error TS2345: Argument of type '{ store: { id: string; name: string; email: string | null; logoUrl: string | null; darkLogoUrl: string | null; address: string | null; phone: string | null; theme: StoreTheme | null; settings: StoreSettings | null; emailSettings: EmailSettings | null; customerNotificationSettings: CustomerNotificationSettings | null...' is not assignable to parameter of type 'CustomerNotificationContext'.
+  The types of 'reservation.endDate' are incompatible between these types.
+    Type 'Date | null' is not assignable to type 'Date'.
+      Type 'null' is not assignable to type 'Date'.
+app/(dashboard)/dashboard/reservations/actions.ts(842,63): error TS2345: Argument of type '{ store: { id: string; name: string; email: string | null; logoUrl: string | null; darkLogoUrl: string | null; address: string | null; phone: string | null; theme: StoreTheme | null; settings: StoreSettings | null; emailSettings: EmailSettings | null; customerNotificationSettings: CustomerNotificationSettings | null...' is not assignable to parameter of type 'CustomerNotificationContext'.
+  The types of 'reservation.endDate' are incompatible between these types.
+    Type 'Date | null' is not assignable to type 'Date'.
+      Type 'null' is not assignable to type 'Date'.
+app/(dashboard)/dashboard/reservations/actions.ts(874,9): error TS2322: Type 'Date | null' is not assignable to type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+app/(dashboard)/dashboard/reservations/actions.ts(1059,7): error TS2322: Type 'Date | null' is not assignable to type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+app/(dashboard)/dashboard/reservations/actions.ts(1541,9): error TS2322: Type 'Date | null' is not assignable to type 'string | Date'.
+  Type 'null' is not assignable to type 'string | Date'.
+app/(dashboard)/dashboard/reservations/actions.ts(1777,7): error TS2322: Type 'Date | null' is not assignable to type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+app/(dashboard)/dashboard/reservations/actions.ts(1907,26): error TS18047: 'conflictingReservation.endDate' is possibly 'null'.
+app/(dashboard)/dashboard/reservations/actions.ts(2363,11): error TS2322: Type 'Date | null' is not assignable to type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+app/(dashboard)/dashboard/reservations/actions.ts(2385,11): error TS2322: Type 'Date | null' is not assignable to type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+app/(dashboard)/dashboard/reservations/actions.ts(2954,7): error TS18047: 'newEndDate' is possibly 'null'.
+app/(dashboard)/dashboard/reservations/actions.ts(2958,28): error TS18047: 'reservation.endDate' is possibly 'null'.
+app/(dashboard)/dashboard/reservations/actions.ts(2959,24): error TS18047: 'newEndDate' is possibly 'null'.
+app/(dashboard)/dashboard/reservations/actions.ts(2975,5): error TS2322: Type 'Date | null' is not assignable to type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+app/(dashboard)/dashboard/reservations/actions.ts(3051,54): error TS2345: Argument of type 'Date | null' is not assignable to parameter of type 'string | Date'.
+  Type 'null' is not assignable to type 'string | Date'.
+app/(dashboard)/dashboard/reservations/actions.ts(3081,54): error TS2345: Argument of type 'Date | null' is not assignable to parameter of type 'string | Date'.
+  Type 'null' is not assignable to type 'string | Date'.
+app/(dashboard)/dashboard/reservations/actions.ts(3082,74): error TS2345: Argument of type 'Date | null' is not assignable to parameter of type 'string | Date'.
+  Type 'null' is not assignable to type 'string | Date'.
+app/(dashboard)/dashboard/reservations/actions.ts(3120,13): error TS2345: Argument of type 'Date | null' is not assignable to parameter of type 'string | Date'.
+  Type 'null' is not assignable to type 'string | Date'.
+app/(dashboard)/dashboard/reservations/actions.ts(3254,78): error TS2345: Argument of type 'Date | null' is not assignable to parameter of type 'string | Date'.
+  Type 'null' is not assignable to type 'string | Date'.
+app/(dashboard)/dashboard/reservations/actions.ts(3292,13): error TS2345: Argument of type 'Date | null' is not assignable to parameter of type 'string | Date'.
+  Type 'null' is not assignable to type 'string | Date'.
+app/(dashboard)/dashboard/reservations/actions.ts(3338,49): error TS2345: Argument of type 'Date | null' is not assignable to parameter of type 'string | Date'.
+  Type 'null' is not assignable to type 'string | Date'.
+app/(dashboard)/dashboard/reservations/actions.ts(3372,47): error TS2345: Argument of type 'Date | null' is not assignable to parameter of type 'string | Date'.
+  Type 'null' is not assignable to type 'string | Date'.
+app/(dashboard)/dashboard/reservations/actions.ts(3435,11): error TS2322: Type 'Date | null' is not assignable to type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+app/(dashboard)/dashboard/reservations/actions.ts(3689,5): error TS18047: 'newEndDate' is possibly 'null'.
+app/(dashboard)/dashboard/reservations/actions.ts(3689,30): error TS18047: 'reservation.endDate' is possibly 'null'.
+app/(dashboard)/dashboard/reservations/actions.ts(4014,44): error TS2322: Type 'Date | null' is not assignable to type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+app/(dashboard)/dashboard/reservations/actions.ts(4138,9): error TS2322: Type 'Date | null' is not assignable to type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+app/(dashboard)/dashboard/reservations/actions.ts(5215,9): error TS2322: Type 'Date | null' is not assignable to type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+app/(dashboard)/dashboard/reservations/actions.ts(6206,53): error TS2322: Type 'Date | null' is not assignable to type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+app/(dashboard)/dashboard/reservations/actions.ts(6455,7): error TS2345: Argument of type 'Date | null' is not assignable to parameter of type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+app/(dashboard)/dashboard/reservations/new/hooks/use-new-reservation-warnings.ts(74,5): error TS2322: Type '{ id: string; startDate: Date; endDate: Date | null; status: string; items: { productId: string | null; quantity: number; consumedQuantity: number; stockKind: StockKind; combinationKey: string | null; }[]; }[]' is not assignable to type 'AvailabilityReservation[]'.
+  Type '{ id: string; startDate: Date; endDate: Date | null; status: string; items: { productId: string | null; quantity: number; consumedQuantity: number; stockKind: StockKind; combinationKey: string | null; }[]; }' is not assignable to type 'AvailabilityReservation'.
+    Types of property 'endDate' are incompatible.
+      Type 'Date | null' is not assignable to type 'Date'.
+        Type 'null' is not assignable to type 'Date'.
+app/(dashboard)/dashboard/reservations/reservations-card-view.tsx(221,27): error TS2345: Argument of type 'Date | null' is not assignable to parameter of type 'string | Date'.
+  Type 'null' is not assignable to type 'string | Date'.
+app/(dashboard)/dashboard/reservations/reservations-table-view.tsx(319,25): error TS2345: Argument of type 'Date | null' is not assignable to parameter of type 'string | Date'.
+  Type 'null' is not assignable to type 'string | Date'.
+app/(storefront)/[slug]/account/page.tsx(90,54): error TS2345: Argument of type 'Date | null' is not assignable to parameter of type 'string | Date'.
+  Type 'null' is not assignable to type 'string | Date'.
+app/(storefront)/[slug]/account/reservations/[reservationId]/actions.ts(249,7): error TS2322: Type 'Date | null' is not assignable to type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+app/(storefront)/[slug]/account/reservations/[reservationId]/actions.ts(311,9): error TS2322: Type 'Date | null' is not assignable to type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+app/(storefront)/[slug]/account/reservations/[reservationId]/actions.ts(418,7): error TS2322: Type 'Date | null' is not assignable to type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+app/(storefront)/[slug]/account/reservations/[reservationId]/actions.ts(538,11): error TS2322: Type 'Date | null' is not assignable to type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+app/(storefront)/[slug]/account/reservations/[reservationId]/date-change-actions.ts(63,66): error TS2345: Argument of type 'Date | null' is not assignable to parameter of type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+app/(storefront)/[slug]/account/reservations/[reservationId]/date-change-actions.ts(81,28): error TS18047: 'reservation.endDate' is possibly 'null'.
+app/(storefront)/[slug]/account/reservations/[reservationId]/page.tsx(335,38): error TS2345: Argument of type 'Date | null' is not assignable to parameter of type 'string | Date'.
+  Type 'null' is not assignable to type 'string | Date'.
+app/(storefront)/[slug]/account/reservations/[reservationId]/page.tsx(368,11): error TS2345: Argument of type 'Date | null' is not assignable to parameter of type 'string | Date'.
+  Type 'null' is not assignable to type 'string | Date'.
+app/(storefront)/[slug]/account/reservations/[reservationId]/page.tsx(387,20): error TS18047: 'reservation.endDate' is possibly 'null'.
+app/(storefront)/[slug]/account/reservations/[reservationId]/page.tsx(486,13): error TS2345: Argument of type 'Date | null' is not assignable to parameter of type 'string | Date'.
+  Type 'null' is not assignable to type 'string | Date'.
+app/api/rpc/[...path]/route.ts(114,9): error TS2322: Type '(reservationId: string) => Promise<ManualEmailRenderContext | { error: string; }>' is not assignable to type '(reservationId: string) => Promise<{ store: { name: string; email?: string | null | undefined; phone?: string | null | undefined; address?: string | null | undefined; theme?: { mode?: "dark" | "light" | undefined; primaryColor?: string | undefined; } | null | undefined; settings?: { ...; } | ... 1 more ... | undefin...'.
+  Type 'Promise<ManualEmailRenderContext | { error: string; }>' is not assignable to type 'Promise<{ store: { name: string; email?: string | null | undefined; phone?: string | null | undefined; address?: string | null | undefined; theme?: { mode?: "dark" | "light" | undefined; primaryColor?: string | undefined; } | null | undefined; settings?: { ...; } | ... 1 more ... | undefined; emailSettings?: { ...; ...'.
+    Type 'ManualEmailRenderContext | { error: string; }' is not assignable to type '{ store: { name: string; email?: string | null | undefined; phone?: string | null | undefined; address?: string | null | undefined; theme?: { mode?: "dark" | "light" | undefined; primaryColor?: string | undefined; } | null | undefined; settings?: { ...; } | ... 1 more ... | undefined; emailSettings?: { ...; } | ... ...'.
+      Type 'ManualEmailRenderContext' is not assignable to type '{ store: { name: string; email?: string | null | undefined; phone?: string | null | undefined; address?: string | null | undefined; theme?: { mode?: "dark" | "light" | undefined; primaryColor?: string | undefined; } | null | undefined; settings?: { ...; } | ... 1 more ... | undefined; emailSettings?: { ...; } | ... ...'.
+        Type 'ManualEmailRenderContext' is not assignable to type '{ store: { name: string; email?: string | null | undefined; phone?: string | null | undefined; address?: string | null | undefined; theme?: { mode?: "dark" | "light" | undefined; primaryColor?: string | undefined; } | null | undefined; settings?: { ...; } | ... 1 more ... | undefined; emailSettings?: { ...; } | ... ...'.
+          The types of 'reservation.endDate' are incompatible between these types.
+            Type 'string | null' is not assignable to type 'string'.
+              Type 'null' is not assignable to type 'string'.
+components/dashboard/ai-chat/command-palette.tsx(296,24): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Argument of type 'Date | null' is not assignable to parameter of type 'string | number'.
+      Type 'null' is not assignable to type 'string | number'.
+components/dashboard/home/activity-list-item.tsx(83,66): error TS2345: Argument of type 'Date | null' is not assignable to parameter of type 'string | number | Date'.
+  Type 'null' is not assignable to type 'string | number | Date'.
+components/landing-demos/features/customer-detail.tsx(32,70): error TS2345: Argument of type '{ start: Date; end: Date | null; }' is not assignable to parameter of type 'RentalPeriodValue'.
+  Types of property 'end' are incompatible.
+    Type 'Date | null' is not assignable to type 'Date'.
+      Type 'null' is not assignable to type 'Date'.
+components/landing-demos/features/customers-search.tsx(54,72): error TS2345: Argument of type '{ start: Date; end: Date | null; }' is not assignable to parameter of type 'RentalPeriodValue'.
+  Types of property 'end' are incompatible.
+    Type 'Date | null' is not assignable to type 'Date'.
+      Type 'null' is not assignable to type 'Date'.
+components/landing-demos/features/delivery-calendar.tsx(36,39): error TS2322: Type 'Date | null' is not assignable to type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+components/landing-demos/features/product-detail.tsx(36,31): error TS2322: Type 'Date | null' is not assignable to type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+components/landing-demos/planning-scene.tsx(80,31): error TS2322: Type 'Date | null' is not assignable to type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+lib/integrations/tulip/contracts.ts(851,7): error TS2345: Argument of type 'Date | null' is not assignable to parameter of type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+lib/integrations/tulip/contracts.ts(882,7): error TS2322: Type 'Date | null' is not assignable to type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+lib/integrations/tulip/contracts.ts(913,7): error TS2322: Type 'Date | null' is not assignable to type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+lib/integrations/tulip/contracts.ts(1090,5): error TS2345: Argument of type 'Date | null' is not assignable to parameter of type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+lib/integrations/tulip/contracts.ts(1121,5): error TS2322: Type 'Date | null' is not assignable to type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+lib/integrations/tulip/contracts.ts(1151,5): error TS2322: Type 'Date | null' is not assignable to type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+lib/integrations/tulip/contracts.ts(1211,53): error TS18047: 'reservation.endDate' is possibly 'null'.
+lib/landing-demos/customers.test.ts(58,13): error TS18047: 'entry.period.end' is possibly 'null'.
+lib/landing-demos/customers.ts(56,24): error TS18047: 'row.endDate' is possibly 'null'.
+lib/landing-demos/delivery.test.ts(27,20): error TS18047: 'reservation.endDate' is possibly 'null'.
+lib/landing-demos/delivery.test.ts(27,51): error TS2531: Object is possibly 'null'.
+lib/landing-demos/delivery.test.ts(58,18): error TS18047: 'returning.endDate' is possibly 'null'.
+lib/landing-demos/delivery.ts(50,7): error TS18047: 'reservation.endDate' is possibly 'null'.
+lib/landing-demos/delivery.ts(51,7): error TS18047: 'reservation.endDate' is possibly 'null'.
+lib/landing-demos/portal.ts(60,21): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Argument of type 'Date | null' is not assignable to parameter of type 'string | number'.
+      Type 'null' is not assignable to type 'string | number'.
+lib/landing-demos/products.test.ts(70,69): error TS2345: Argument of type 'Date | null' is not assignable to parameter of type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+lib/landing-demos/products.ts(114,15): error TS2345: Argument of type 'Date | null' is not assignable to parameter of type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+lib/landing-demos/products.ts(122,42): error TS2345: Argument of type 'Date | null' is not assignable to parameter of type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+lib/landing-demos/products.ts(141,58): error TS2345: Argument of type 'Date | null' is not assignable to parameter of type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+lib/landing-demos/products.ts(185,43): error TS18047: 'reservation.endDate' is possibly 'null'.
+lib/landing-demos/reservation-detail.test.ts(16,55): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Argument of type 'Date | null' is not assignable to parameter of type 'string | number'.
+      Type 'null' is not assignable to type 'string | number'.
+lib/landing-demos/reservations.test.ts(19,15): error TS18047: 'row.endDate' is possibly 'null'.
+lib/landing-demos/reservations.ts(232,27): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Argument of type 'Date | null' is not assignable to parameter of type 'string | number'.
+      Type 'null' is not assignable to type 'string | number'.
+lib/pdf/generate.ts(172,9): error TS2322: Type 'Date | null' is not assignable to type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+lib/reminders/automation.ts(430,7): error TS2322: Type 'Date | null' is not assignable to type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+lib/reminders/automation.ts(495,7): error TS2322: Type 'Date | null' is not assignable to type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+lib/reminders/automation.ts(697,3): error TS2322: Type '{ number: string; date: Date | null; firstName: string | null; lastName: string | null; companyName: string | null; }[]' is not assignable to type 'DigestReservationRow[]'.
+  Type '{ number: string; date: Date | null; firstName: string | null; lastName: string | null; companyName: string | null; }' is not assignable to type 'DigestReservationRow'.
+    Types of property 'date' are incompatible.
+      Type 'Date | null' is not assignable to type 'Date'.
+        Type 'null' is not assignable to type 'Date'.
+lib/reservations/complete-checkout-payment.ts(311,7): error TS2322: Type '{ id: string; number: string; startDate: Date; endDate: Date | null; totalAmount: number; }' is not assignable to type '{ id: string; number: string; startDate: Date; endDate: Date; totalAmount: number; }'.
+  Types of property 'endDate' are incompatible.
+    Type 'Date | null' is not assignable to type 'Date'.
+      Type 'null' is not assignable to type 'Date'.
+lib/reservations/complete-checkout-payment.ts(370,7): error TS2322: Type 'Date | null' is not assignable to type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+lib/reservations/complete-checkout-payment.ts(404,7): error TS2322: Type '{ id: string; number: string; startDate: Date; endDate: Date | null; totalAmount: number; }' is not assignable to type '{ id: string; number: string; startDate: Date; endDate: Date; totalAmount: number; }'.
+  Types of property 'endDate' are incompatible.
+    Type 'Date | null' is not assignable to type 'Date'.
+      Type 'null' is not assignable to type 'Date'.
+lib/reservations/complete-checkout-payment.ts(433,9): error TS2322: Type '{ id: string; number: string; startDate: Date; endDate: Date | null; totalAmount: number; subtotalAmount: number; depositAmount: number; taxEnabled: boolean; taxRate: number | null; subtotalExclTax: number | null; taxAmount: number | null; }' is not assignable to type 'CustomerNotificationReservation'.
+  Types of property 'endDate' are incompatible.
+    Type 'Date | null' is not assignable to type 'Date'.
+      Type 'null' is not assignable to type 'Date'.
+lib/reservations/extension-quote.test.ts(99,60): error TS2345: Argument of type 'Date | null' is not assignable to parameter of type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+lib/reservations/extension-quote.test.ts(369,25): error TS18047: 'reservation.endDate' is possibly 'null'.
+lib/reservations/extension-quote.ts(129,7): error TS18047: 'reservation.endDate' is possibly 'null'.
+lib/reservations/extension-quote.ts(265,15): error TS18047: 'reservation.endDate' is possibly 'null'.
+lib/reservations/extension-quote.ts(275,5): error TS18047: 'reservation.endDate' is possibly 'null'.
+lib/reservations/extension-quote.ts(315,26): error TS2345: Argument of type 'Date | null' is not assignable to parameter of type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+lib/reservations/extension-service.ts(102,9): error TS18047: 'reservation.endDate' is possibly 'null'.
+lib/reservations/extension-service.ts(153,24): error TS18047: 'reservation.endDate' is possibly 'null'.
+lib/reservations/extension-service.ts(433,40): error TS2345: Argument of type '{ store: { address: string | null; aiAdvisorSettings: AiAdvisorSettings | null; aiPhoneSettings: AiPhoneSettings | null; cgv: string | null; ... 37 more ...; userId: string; }; ... 5 more ...; reservationUrl: string; }' is not assignable to parameter of type '{ to: string; store: Store; customer: Customer; reservation: { id: string; number: string; startDate: Date; endDate: Date; }; reservationUrl: string; previousPeriod?: { ...; } | ... 1 more ... | undefined; locale?: "de" | ... 12 more ... | undefined; }'.
+  The types of 'reservation.endDate' are incompatible between these types.
+    Type 'Date | null' is not assignable to type 'Date'.
+      Type 'null' is not assignable to type 'Date'.
+lib/reservations/extension-service.ts(445,40): error TS2345: Argument of type '{ store: { address: string | null; aiAdvisorSettings: AiAdvisorSettings | null; aiPhoneSettings: AiPhoneSettings | null; cgv: string | null; ... 37 more ...; userId: string; }; ... 5 more ...; reservationUrl: string; }' is not assignable to parameter of type '{ to: string; store: Store; customer: Customer; reservation: { id: string; number: string; startDate: Date; endDate: Date; }; reservationUrl: string; previousPeriod?: { ...; } | ... 1 more ... | undefined; locale?: "de" | ... 12 more ... | undefined; }'.
+  The types of 'reservation.endDate' are incompatible between these types.
+    Type 'Date | null' is not assignable to type 'Date'.
+      Type 'null' is not assignable to type 'Date'.
+lib/reservations/reserve-inventory.ts(550,45): error TS2322: Type 'Date | null' is not assignable to type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+lib/review-booster/automation.ts(167,11): error TS2322: Type 'Date | null' is not assignable to type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+lib/review-booster/automation.ts(340,11): error TS2322: Type 'Date | null' is not assignable to type 'Date'.
+  Type 'null' is not assignable to type 'Date'.
+../../packages/api/src/routers/dashboard/products.ts(151,12): error TS2345: Argument of type '({ context, input }: ProcedureHandlerOptions<MergedCurrentContext<BaseContext, { headers: Headers; invalidateStoreViewport?: ((storeSlug: string) => void | Promise<void>) | undefined; getCurrentStore?: (() => Promise<...>) | undefined; ... 9 more ...; role: MemberRole; }>, { ...; }, ORPCErrorConstructorMap<...>, Rec...' is not assignable to parameter of type 'ProcedureHandler<MergedCurrentContext<BaseContext, { headers: Headers; invalidateStoreViewport?: ((storeSlug: string) => void | Promise<void>) | undefined; getCurrentStore?: (() => Promise<...>) | undefined; ... 9 more ...; role: MemberRole; }>, { ...; }, { ...; }, Record<...>, Record<...>>'.
+  Type 'Promise<{ timeline: ({ kind: "event"; id: string; type: "assigned" | "created" | "deleted" | "downtime_closed" | "downtime_declared" | "downtime_deleted" | "downtime_updated" | "reinstated" | "retired" | "unassigned" | "updated"; actorUserId: string | null; actorName: string | null; payload: Record<...> | null; crea...' is not assignable to type 'Promisable<{ timeline: ({ kind: "event"; id: string; type: "assigned" | "created" | "deleted" | "downtime_closed" | "downtime_declared" | "downtime_deleted" | "downtime_updated" | "reinstated" | "retired" | "unassigned" | "updated"; actorUserId: string | null; actorName: string | null; payload: Record<...> | null; c...'.
+    Type 'Promise<{ timeline: ({ kind: "event"; id: string; type: "assigned" | "created" | "deleted" | "downtime_closed" | "downtime_declared" | "downtime_deleted" | "downtime_updated" | "reinstated" | "retired" | "unassigned" | "updated"; actorUserId: string | null; actorName: string | null; payload: Record<...> | null; crea...' is not assignable to type 'PromiseLike<{ timeline: ({ kind: "event"; id: string; type: "assigned" | "created" | "deleted" | "downtime_closed" | "downtime_declared" | "downtime_deleted" | "downtime_updated" | "reinstated" | "retired" | "unassigned" | "updated"; actorUserId: string | null; actorName: string | null; payload: Record<...> | null; ...'.
+      Types of property 'then' are incompatible.
+        Type '<TResult1 = { timeline: ({ kind: "event"; id: string; type: "assigned" | "created" | "deleted" | "downtime_closed" | "downtime_declared" | "downtime_deleted" | "downtime_updated" | "reinstated" | "retired" | "unassigned" | "updated"; actorUserId: string | null; actorName: string | null; payload: Record<...> | null; ...' is not assignable to type '<TResult1 = { timeline: ({ kind: "event"; id: string; type: "assigned" | "created" | "deleted" | "downtime_closed" | "downtime_declared" | "downtime_deleted" | "downtime_updated" | "reinstated" | "retired" | "unassigned" | "updated"; actorUserId: string | null; actorName: string | null; payload: Record<...> | null; ...'. Two different types with this name exist, but they are unrelated.
+          Types of parameters 'onfulfilled' and 'onfulfilled' are incompatible.
+            Types of parameters 'value' and 'value' are incompatible.
+              Type '{ timeline: ({ kind: "event"; id: string; type: "assigned" | "created" | "deleted" | "downtime_closed" | "downtime_declared" | "downtime_deleted" | "downtime_updated" | "reinstated" | "retired" | "unassigned" | "updated"; actorUserId: string | null; actorName: string | null; payload: Record<...> | null; createdAt: s...' is not assignable to type '{ timeline: ({ kind: "event"; id: string; type: "assigned" | "created" | "deleted" | "downtime_closed" | "downtime_declared" | "downtime_deleted" | "downtime_updated" | "reinstated" | "retired" | "unassigned" | "updated"; actorUserId: string | null; actorName: string | null; payload: Record<...> | null; createdAt: s...'. Two different types with this name exist, but they are unrelated.
+                Types of property 'timeline' are incompatible.
+                  Type '({ kind: "event"; id: string; type: "assigned" | "created" | "deleted" | "downtime_closed" | "downtime_declared" | "downtime_deleted" | "downtime_updated" | "reinstated" | "retired" | "unassigned" | "updated"; actorUserId: string | null; actorName: string | null; payload: Record<...> | null; createdAt: string; } | {...' is not assignable to type '({ kind: "event"; id: string; type: "assigned" | "created" | "deleted" | "downtime_closed" | "downtime_declared" | "downtime_deleted" | "downtime_updated" | "reinstated" | "retired" | "unassigned" | "updated"; actorUserId: string | null; actorName: string | null; payload: Record<...> | null; createdAt: string; } | {...'. Two different types with this name exist, but they are unrelated.
+                    Type '{ kind: "event"; id: string; type: "assigned" | "created" | "deleted" | "downtime_closed" | "downtime_declared" | "downtime_deleted" | "downtime_updated" | "reinstated" | "retired" | "unassigned" | "updated"; actorUserId: string | null; actorName: string | null; payload: Record<...> | null; createdAt: string; } | { ...' is not assignable to type '{ kind: "event"; id: string; type: "assigned" | "created" | "deleted" | "downtime_closed" | "downtime_declared" | "downtime_deleted" | "downtime_updated" | "reinstated" | "retired" | "unassigned" | "updated"; actorUserId: string | null; actorName: string | null; payload: Record<...> | null; createdAt: string; } | { ...'. Two different types with this name exist, but they are unrelated.
+                      Type '{ kind: "assignment"; id: string; type: "assigned"; reservationId: string; reservationNumber: string; reservationItemId: string; identifierSnapshot: string; customerName: string | null; startDate: string; endDate: string | null; createdAt: string; }' is not assignable to type '{ kind: "event"; id: string; type: "assigned" | "created" | "deleted" | "downtime_closed" | "downtime_declared" | "downtime_deleted" | "downtime_updated" | "reinstated" | "retired" | "unassigned" | "updated"; actorUserId: string | null; actorName: string | null; payload: Record<...> | null; createdAt: string; } | { ...'.
+                        Type '{ kind: "assignment"; id: string; type: "assigned"; reservationId: string; reservationNumber: string; reservationItemId: string; identifierSnapshot: string; customerName: string | null; startDate: string; endDate: string | null; createdAt: string; }' is not assignable to type '{ kind: "assignment"; id: string; type: "assigned"; reservationId: string; reservationNumber: string; reservationItemId: string; identifierSnapshot: string; customerName: string | null; startDate: string; endDate: string; createdAt: string; }'.
+                          Types of property 'endDate' are incompatible.
+                            Type 'string | null' is not assignable to type 'string'.
+                              Type 'null' is not assignable to type 'string'.
+../../packages/api/src/routers/dashboard/reservations.ts(223,9): error TS2322: Type 'Date | null | undefined' is not assignable to type 'Date'.
+  Type 'undefined' is not assignable to type 'Date'.
+../../packages/mcp/src/resources/dashboard.ts(125,60): error TS18047: 'r.endDate' is possibly 'null'.
+ΓÇëELIFECYCLEΓÇë Command failed with exit code 1.

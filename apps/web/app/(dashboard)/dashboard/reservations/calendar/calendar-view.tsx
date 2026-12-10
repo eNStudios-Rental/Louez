@@ -273,7 +273,7 @@ export function ReservationsCalendarView({
           number: reservation.number,
           status: reservation.status,
           startDate: new Date(reservation.startDate),
-          endDate: new Date(reservation.endDate),
+          endDate: reservation.endDate ? new Date(reservation.endDate) : null,
           customerId: reservation.customer?.id ?? null,
           customerName:
             reservation.internalTitle?.trim() ||
@@ -897,6 +897,7 @@ export function ReservationsCalendarView({
                       href={getReservationHref?.(item.reservation.id)}
                       returnTo={returnTo}
                       isLabelSticky
+                      isOpenEnded={item.isOpenEnded}
                       continuesBeforeViewport={item.startIndex < visibleDayRange.startIndex}
                       style={{
                         left: from * dayWidth + 4,

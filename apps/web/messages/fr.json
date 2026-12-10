@@ -2421,6 +2421,7 @@
       },
       "periodStart": "Début",
       "periodEnd": "Fin",
+        "noEndDate": "Pas de date de fin",
       "duration": "Durée",
       "subtotalRental": "Sous-total location",
       "subtotalExclTax": "Sous-total HT",
@@ -2592,6 +2593,9 @@
         "error": "Une erreur est survenue"
       },
       "manualForm": {
+        "noEndTimeLabel": "Réservation sans date de fin",
+        "noEndTimeDescription": "La date de retour est inconnue. Elle sera renseignée lorsque la réservation sera marquée comme terminée.",
+        "noEndTimeStartDateHint": "Seule la date de début est requise pour cette réservation.",
         "title": "Nouvelle réservation manuelle",
         "selectCustomer": "Sélectionner un client",
         "newCustomerBadge": "Nouveau client",

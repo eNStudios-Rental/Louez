@@ -1298,6 +1298,7 @@ export function ProductReservationsTimeline({
                           }
                           href={getReservationHref?.(placed.reservation.id)}
                           isConflict={placed.isConflict}
+                          isOpenEnded={placed.isOpenEnded}
                           isLabelSticky
                           stickyLabelOffset={unitColumnWidth}
                           continuesBeforeViewport={placed.startIndex < leftmostVisibleDayIndex}
