@@ -156,7 +156,7 @@ export function TimelineReservationBar({
   const openEndedFade = isOpenEnded ? (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute inset-y-0 right-0 w-1/2 bg-gradient-to-r from-transparent to-card"
+      className="pointer-events-none absolute inset-y-0 right-0 w-1/2 bg-linear-to-r from-transparent to-card"
     />
   ) : null;
 

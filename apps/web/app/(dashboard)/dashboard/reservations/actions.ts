@@ -2175,7 +2175,11 @@ export async function createManualReservation(data: CreateReservationData) {
       });
     }
 
-    if (!data.sendAsQuote && !hasNoEndTime && !productDetails.some((detail) => detail.pricePending)) {
+    if (
+      !data.sendAsQuote &&
+      !hasNoEndTime &&
+      !productDetails.some((detail) => detail.pricePending)
+    ) {
       await consumeReservationStock(tx, reservationId, store.id);
       await validateReservationContract(tx, reservationId, store.id, "confirmation");
     }
@@ -2954,13 +2958,15 @@ export async function updateReservation(
   // Determine new dates
   const newStartDate = data.startDate || reservation.startDate;
   const newEndDate = data.endDate || reservation.endDate;
-  if (newEndDate < newStartDate) {
+  if (newEndDate && newEndDate < newStartDate) {
     return { error: "errors.endDateBeforeStart" };
   }
 
-  const previousPeriodMs = reservation.endDate.getTime() - reservation.startDate.getTime();
-  const nextPeriodMs = newEndDate.getTime() - newStartDate.getTime();
-  const isPeriodReduced = nextPeriodMs < previousPeriodMs;
+  const isPeriodReduced =
+    reservation.endDate !== null &&
+    newEndDate !== null &&
+    newEndDate.getTime() - newStartDate.getTime() <
+      reservation.endDate.getTime() - reservation.startDate.getTime();
   const tulipMode = await getDashboardTulipInsuranceMode(store.id);
   const requestedTulipInsuranceOptIn = resolveTulipInsuranceOptIn({
     mode: tulipMode,
@@ -2973,11 +2979,13 @@ export async function updateReservation(
     ? false
     : requestedTulipInsuranceOptIn;
 
-  const validationWarnings = evaluateReservationRules({
-    startDate: newStartDate,
-    endDate: newEndDate,
-    storeSettings: store.settings,
-  });
+  const validationWarnings = newEndDate
+    ? evaluateReservationRules({
+        startDate: newStartDate,
+        endDate: newEndDate,
+        storeSettings: store.settings,
+      })
+    : [];
 
   // Calculate new totals
   let newSubtotalAmount = 0;
@@ -3051,7 +3059,7 @@ export async function updateReservation(
       let pricePending = !item.isManualPrice && existingItem?.pricePending === true;
       let finalUnitPrice = item.unitPrice;
       let itemPricingMode: PricingMode = toPricingMode(item.pricingMode);
-      let duration = calculateDuration(newStartDate, newEndDate, itemPricingMode);
+      let duration = newEndDate ? calculateDuration(newStartDate, newEndDate, itemPricingMode) : 0;
       let totalPrice = item.unitPrice * duration * item.quantity;
       let manualPricingKind: PricingKind = "duration";
 
@@ -3081,67 +3089,74 @@ export async function updateReservation(
         if (product) {
           const effectivePricingMode = toPricingMode(product.pricingMode);
           itemPricingMode = effectivePricingMode;
-          duration = calculateDuration(newStartDate, newEndDate, itemPricingMode);
-          const durationMinutes = calculateDurationMinutes(newStartDate, newEndDate);
-          const tiers: PricingTier[] = (product.pricingTiers || []).map((tier) => ({
-            id: tier.id,
-            minDuration: tier.minDuration ?? 1,
-            discountPercent: parseFloat(tier.discountPercent ?? "0"),
-            displayOrder: tier.displayOrder || 0,
-          }));
-          const rates: Rate[] = (product.pricingTiers || [])
-            .filter(
-              (tier): tier is typeof tier & { period: number; price: string } =>
-                typeof tier.period === "number" &&
-                tier.period > 0 &&
-                typeof tier.price === "string",
-            )
-            .map((tier, index) => ({
+          if (!newEndDate) {
+            pricePending = true;
+            duration = 0;
+            finalUnitPrice = 0;
+            totalPrice = 0;
+          } else {
+            duration = calculateDuration(newStartDate, newEndDate, itemPricingMode);
+            const durationMinutes = calculateDurationMinutes(newStartDate, newEndDate);
+            const tiers: PricingTier[] = (product.pricingTiers || []).map((tier) => ({
               id: tier.id,
-              period: tier.period,
-              price: parseFloat(tier.price),
-              displayOrder: tier.displayOrder ?? index,
+              minDuration: tier.minDuration ?? 1,
+              discountPercent: parseFloat(tier.discountPercent ?? "0"),
+              displayOrder: tier.displayOrder || 0,
             }));
+            const rates: Rate[] = (product.pricingTiers || [])
+              .filter(
+                (tier): tier is typeof tier & { period: number; price: string } =>
+                  typeof tier.period === "number" &&
+                  tier.period > 0 &&
+                  typeof tier.price === "string",
+              )
+              .map((tier, index) => ({
+                id: tier.id,
+                period: tier.period,
+                price: parseFloat(tier.price),
+                displayOrder: tier.displayOrder ?? index,
+              }));
 
-          // Fetch seasonal pricings for this product
-          const seasonalPricingConfigsForItem = await fetchSeasonalPricingConfigs(product.id);
+            // Fetch seasonal pricings for this product
+            const seasonalPricingConfigsForItem = await fetchSeasonalPricingConfigs(product.id);
 
-          const seasonalResultForItem = calculateSeasonalAwarePrice(
-            {
-              timezone: store.settings?.timezone,
-              basePrice: parseFloat(product.price),
-              basePeriodMinutes: product.basePeriodMinutes ?? null,
-              deposit: parseFloat(product.deposit || "0"),
+            const seasonalResultForItem = calculateSeasonalAwarePrice(
+              {
+                timezone: store.settings?.timezone,
+                basePrice: parseFloat(product.price),
+                basePeriodMinutes: product.basePeriodMinutes ?? null,
+                deposit: parseFloat(product.deposit || "0"),
+                pricingKind: product.pricingKind,
+                pricingMode: itemPricingMode,
+                enforceStrictTiers: product.enforceStrictTiers ?? false,
+                tiers,
+                rates,
+              },
+              seasonalPricingConfigsForItem,
+              newStartDate,
+              newEndDate,
+              item.quantity,
+            );
+
+            const priceResult = {
+              subtotal: seasonalResultForItem.subtotal,
+              originalSubtotal: seasonalResultForItem.originalSubtotal,
+              savings: seasonalResultForItem.savings,
+              deposit: seasonalResultForItem.deposit,
+            };
+
+            pricingBreakdown = buildReservationPricingBreakdown({
               pricingKind: product.pricingKind,
+              basePrice: parseFloat(product.price),
+              deposit: parseFloat(product.deposit || "0"),
               pricingMode: itemPricingMode,
-              enforceStrictTiers: product.enforceStrictTiers ?? false,
-              tiers,
-              rates,
-            },
-            seasonalPricingConfigsForItem,
-            newStartDate,
-            newEndDate,
-            item.quantity,
-          );
-
-          const priceResult = {
-            subtotal: seasonalResultForItem.subtotal,
-            originalSubtotal: seasonalResultForItem.originalSubtotal,
-            savings: seasonalResultForItem.savings,
-            deposit: seasonalResultForItem.deposit,
-          };
-
-          pricingBreakdown = buildReservationPricingBreakdown({
-            pricingKind: product.pricingKind,
-            basePrice: parseFloat(product.price),
-            deposit: parseFloat(product.deposit || "0"),
-            pricingMode: itemPricingMode,
-            quantity: item.quantity,
-            durationMinutes,
-            result: seasonalResultForItem,
-          });
-          finalUnitPrice = priceResult.subtotal / Math.max(1, item.quantity);
-          totalPrice = priceResult.subtotal;
+              quantity: item.quantity,
+              durationMinutes,
+              result: seasonalResultForItem,
+            });
+            finalUnitPrice = priceResult.subtotal / Math.max(1, item.quantity);
+            totalPrice = priceResult.subtotal;
+          }
           pricePending = !item.isManualPrice && existingItem?.pricePending === true;
           if (pricePending || (!item.isManualPrice && !existingItem && product.priceNegotiable)) {
             pricePending = true;
@@ -3252,7 +3267,7 @@ export async function updateReservation(
           with: { pricingTiers: true },
         });
 
-        if (product) {
+        if (product && newEndDate) {
           const effectivePricingMode = toPricingMode(product.pricingMode);
           const itemDurationMinutes = calculateDurationMinutes(newStartDate, newEndDate);
           const tiers: PricingTier[] = (product.pricingTiers || []).map((tier) => ({
@@ -3338,7 +3353,9 @@ export async function updateReservation(
           const itemDuration =
             fallbackPricingKind === "fixed"
               ? 1
-              : calculateDuration(newStartDate, newEndDate, fallbackPricingMode);
+              : newEndDate
+                ? calculateDuration(newStartDate, newEndDate, fallbackPricingMode)
+                : 0;
           totalPrice = finalUnitPrice * itemDuration * item.quantity;
           const itemValues = {
             productId: item.productId,
@@ -3372,7 +3389,9 @@ export async function updateReservation(
         const itemDuration =
           manualPricingKind === "fixed"
             ? 1
-            : calculateDuration(newStartDate, newEndDate, fallbackPricingMode);
+            : newEndDate
+              ? calculateDuration(newStartDate, newEndDate, fallbackPricingMode)
+              : 0;
         totalPrice = finalUnitPrice * itemDuration * item.quantity;
         const nextPricingBreakdown = item.pricingBreakdown
           ? {
@@ -3412,7 +3431,7 @@ export async function updateReservation(
     }
   }
 
-  if (nextTulipInsuranceOptIn && insuranceQuoteItems.length > 0) {
+  if (nextTulipInsuranceOptIn && insuranceQuoteItems.length > 0 && newEndDate) {
     if (!reservation.customer) {
       tulipWarnings.push({ key: "errors.customerNotFound" });
       if (previousTulipInsuranceAmount) {
@@ -3689,7 +3708,7 @@ export async function updateReservation(
   const difference = newTotalAmount - previousState.totalAmount;
   const dateChanged =
     newStartDate.getTime() !== reservation.startDate.getTime() ||
-    newEndDate.getTime() !== reservation.endDate.getTime();
+    (newEndDate?.getTime() ?? null) !== (reservation.endDate?.getTime() ?? null);
   const blockingStatuses = getBlockingReservationStatuses(
     store.settings?.pendingBlocksAvailability ?? true,
   );
@@ -4138,7 +4157,7 @@ export async function updateReservation(
     const emailResult = await sendReservationModificationEmail(reservationId, {
       previousPeriod: {
         startDate: reservation.startDate,
-        endDate: reservation.endDate,
+        endDate: reservation.endDate ?? reservation.startDate,
       },
     });
 
@@ -4149,10 +4168,12 @@ export async function updateReservation(
         ...(reservation.customer.email ? { to: reservation.customer.email } : {}),
       };
     } else {
-      emailNotification = emailResult.to ? {
-        status: "sent",
-        to: emailResult.to,
-      } : { status: "failed", error: "errors.emailRequired" };
+      emailNotification = emailResult.to
+        ? {
+            status: "sent",
+            to: emailResult.to,
+          }
+        : { status: "failed", error: "errors.emailRequired" };
     }
   }
 
@@ -5215,7 +5236,7 @@ export async function sendReservationModificationEmail(
         id: reservation.id,
         number: reservation.number,
         startDate: reservation.startDate,
-        endDate: reservation.endDate,
+        endDate: reservation.endDate ?? reservation.startDate,
       },
       previousPeriod: data?.previousPeriod,
       reservationUrl,
@@ -5873,8 +5894,8 @@ export async function requestPayment(
             },
             customer: {
               id: reservation.customer.id,
-            firstName: reservation.customer.firstName ?? reservation.customer.companyName ?? "",
-            lastName: reservation.customer.lastName ?? "",
+              firstName: reservation.customer.firstName ?? reservation.customer.companyName ?? "",
+              lastName: reservation.customer.lastName ?? "",
               phone: reservation.customer.phone,
             },
             reservation: {
