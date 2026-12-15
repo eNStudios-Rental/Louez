@@ -5,14 +5,13 @@ import { useTranslations } from "next-intl";
 
 import type { TaxSettings } from "@louez/types";
 import { Button, Separator } from "@louez/ui";
-import { cn, isFixedPriceProduct } from "@louez/utils";
+import { cn, formatTaxLabel, isFixedPriceProduct } from "@louez/utils";
 
 import { ProductImage } from "@/components/product/product-image";
 import { InsuredProductShield } from "@/components/storefront/ui/insured-product-shield";
 import { SeasonalPriceBreakdown } from "@/components/storefront/product/seasonal-price-breakdown";
 import { BillingDetail } from "@/components/storefront/product/billing-detail";
 import { getStorefrontBillingDetail } from "@/lib/utils/util.storefront-product-pricing";
-import { Price } from "@/components/storefront/ui/price";
 import type { CartItem } from "@/contexts/cart-context";
 import { useDiscountVisibility } from "@/contexts/store-context";
 import { useFormatLocale } from "@/hooks/use-format-locale";
@@ -115,6 +114,7 @@ export const CheckoutOrderSummary = ({
   className,
 }: CheckoutOrderSummaryProps) => {
   const t = useTranslations("storefront.checkout");
+  const tCommon = useTranslations("common");
   const formatMoney = useFormatMoney();
   const { intl: formatLocale } = useFormatLocale();
   const isDiscountVisible = useDiscountVisibility();
@@ -354,6 +354,25 @@ export const CheckoutOrderSummary = ({
             />
           )}
 
+        {taxSettings?.enabled && (
+          <>
+            <SummaryRow
+              label={tCommon("net")}
+              value={formatMoney(totals.subtotalExclTax)}
+              tone="muted"
+            />
+            <SummaryRow
+              label={formatTaxLabel(
+                taxSettings.taxLabel,
+                taxSettings.defaultRate,
+                formatLocale.split("-")[0] ?? "fr",
+              )}
+              value={formatMoney(totals.taxAmount)}
+              tone="muted"
+            />
+          </>
+        )}
+
         <div className="flex items-baseline justify-between gap-3">
           <span className="text-base font-medium">
             {customerDiscount &&
@@ -361,8 +380,15 @@ export const CheckoutOrderSummary = ({
             customerDiscount.discountAmount > 0
               ? "Cena po rabacie"
               : t("pricing.total")}
+            {taxSettings?.enabled ? (
+              <span className="ms-1 text-xs font-normal text-muted-foreground">
+                ({tCommon("gross")})
+              </span>
+            ) : null}
           </span>
-          <Price amount={totals.total} size="lg" tone="primary" />
+          <span className="text-lg font-semibold tracking-tight tabular-nums">
+            {formatMoney(totals.total)}
+          </span>
         </div>
 
         {customerDiscount &&

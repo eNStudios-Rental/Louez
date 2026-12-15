@@ -1,4 +1,8 @@
-import type { ReservationBillingSnapshot } from "@louez/types";
+import type {
+  ReservationBillingSnapshot,
+  ReservationTaxSnapshot,
+  TaxSettings,
+} from "@louez/types";
 import { INDIVIDUAL_BILLING } from "@louez/utils";
 import {
   digitsOnly,
@@ -51,6 +55,30 @@ export const resolveCustomerCompanyIdentity = (
   };
 };
 
+const toReservationTaxSnapshot = (
+  taxSettings: TaxSettings | null | undefined,
+): ReservationTaxSnapshot | undefined =>
+  taxSettings
+    ? {
+        enabled: taxSettings.enabled,
+        displayMode: taxSettings.displayMode,
+        defaultRate: taxSettings.defaultRate,
+        ...(taxSettings.taxLabel !== undefined ? { taxLabel: taxSettings.taxLabel } : {}),
+      }
+    : undefined;
+
+/**
+ * Attach the store tax configuration to an existing billing identity so the
+ * invoice keeps the tax rules that applied when the reservation was booked.
+ */
+export const attachReservationTaxSnapshot = (
+  billing: ReservationBillingSnapshot,
+  taxSettings: TaxSettings | null | undefined,
+): ReservationBillingSnapshot => {
+  const tax = toReservationTaxSnapshot(taxSettings);
+  return tax ? { ...billing, tax } : billing;
+};
+
 /**
  * Billing identity frozen on the reservation: what the checkout said, with
  * the identifiers as normalized above. An individual checkout carries no
@@ -59,13 +87,17 @@ export const resolveCustomerCompanyIdentity = (
 export const buildReservationBillingSnapshot = (
   customer: Pick<CreateReservationCustomerInput, "customerType" | "companyName">,
   companyIdentity: CustomerCompanyIdentity,
-): ReservationBillingSnapshot =>
-  customer.customerType === "business"
-    ? {
-        customerType: "business",
-        companyName: customer.companyName?.trim() || null,
-        companyNumber: companyIdentity.companyNumber,
-        companyNumberScheme: companyIdentity.companyNumberScheme,
-        vatNumber: companyIdentity.vatNumber,
-      }
-    : INDIVIDUAL_BILLING;
+  taxSettings?: TaxSettings | null,
+): ReservationBillingSnapshot => {
+  const billing: ReservationBillingSnapshot =
+    customer.customerType === "business"
+      ? {
+          customerType: "business",
+          companyName: customer.companyName?.trim() || null,
+          companyNumber: companyIdentity.companyNumber,
+          companyNumberScheme: companyIdentity.companyNumberScheme,
+          vatNumber: companyIdentity.vatNumber,
+        }
+      : INDIVIDUAL_BILLING;
+  return attachReservationTaxSnapshot(billing, taxSettings);
+};

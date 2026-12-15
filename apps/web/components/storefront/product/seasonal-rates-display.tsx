@@ -2,6 +2,7 @@
 
 import { useStoreTimezone } from "@/contexts/store-context";
 import { usePricingNow } from "@/hooks/use-pricing-now";
+import { useProductTaxRate } from "@/hooks/use-product-tax-rate";
 import { useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle } from "@louez/ui";
 
@@ -14,6 +15,7 @@ export const SeasonalRatesDisplay = ({ product }: { product: StorefrontProductPr
   const t = useTranslations("storefront.seasonalPricing");
   const timezone = useStoreTimezone();
   const now = usePricingNow();
+  const taxRate = useProductTaxRate(product.taxSettings);
   const rates = getStorefrontSeasonalRates(product, { timezone, now });
   if (rates.length === 0) return null;
 
@@ -26,7 +28,7 @@ export const SeasonalRatesDisplay = ({ product }: { product: StorefrontProductPr
       <CardContent>
         <div className="divide-y divide-border/60">
           {rates.map((rate) => (
-            <SeasonalRateRow key={rate.id} rate={rate} />
+            <SeasonalRateRow key={rate.id} rate={rate} taxRate={taxRate} />
           ))}
         </div>
       </CardContent>

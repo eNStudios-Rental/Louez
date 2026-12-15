@@ -83,6 +83,7 @@ export async function loadStorefrontBundles(storeId: string): Promise<Storefront
               name: acc.accessory.name,
               slug: acc.accessory.slug,
               price: String(acc.accessory.price),
+              taxSettings: acc.accessory.taxSettings ?? null,
               deposit: String(acc.accessory.deposit ?? "0"),
               images: Array.isArray(acc.accessory.images) ? acc.accessory.images : [],
               quantity:
@@ -102,6 +103,7 @@ export async function loadStorefrontBundles(storeId: string): Promise<Storefront
             description: p.description,
             images: Array.isArray(p.images) ? p.images : [],
             price: String(p.price),
+            taxSettings: p.taxSettings ?? null,
             deposit: p.deposit ? String(p.deposit) : null,
             quantity: effectiveQty,
             stockKind: p.stockKind,

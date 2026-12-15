@@ -4,6 +4,7 @@ import type {
   InvoiceLineSnapshot,
   InvoiceSellerSnapshot,
   InvoiceVatBreakdownSnapshot,
+  ReservationTaxSnapshot,
 } from "@louez/types";
 
 export type InvoiceSeries = "invoice" | "credit_note";
@@ -16,6 +17,9 @@ interface SnapshotReservation {
   subtotalExclTax: string | null;
   taxAmount: string | null;
   tulipInsuranceAmount: string | null;
+  billingSnapshot?: {
+    tax?: ReservationTaxSnapshot | null;
+  } | null;
 }
 
 interface SnapshotItem {
@@ -35,11 +39,7 @@ interface SnapshotStore {
   email: string | null;
   phone: string | null;
   settings: {
-    tax?: {
-      enabled: boolean;
-      displayMode: TaxDisplayMode;
-      defaultRate: number;
-    };
+    tax?: ReservationTaxSnapshot;
   } | null;
 }
 
@@ -191,6 +191,23 @@ export interface BuiltInvoiceSnapshots {
 
 const VAT_EXEMPTION_293_B = "TVA non applicable, art. 293 B du CGI";
 const INSURANCE_VAT_EXEMPTION = "Exonération de TVA — art. 261 C, 2° du CGI";
+
+/**
+ * Tax configuration frozen at booking wins over the store's current settings,
+ * so changing settings later never rewrites historical tax on an invoice.
+ */
+function resolveTaxConfig(source: BuildInvoiceSnapshotsSource): {
+  enabled: boolean;
+  displayMode: TaxDisplayMode;
+  defaultRate: number;
+} {
+  const taxSettings = source.reservation.billingSnapshot?.tax ?? source.store.settings?.tax;
+  return {
+    enabled: taxSettings?.enabled ?? false,
+    displayMode: taxSettings?.displayMode ?? "inclusive",
+    defaultRate: taxSettings?.defaultRate ?? 0,
+  };
+}
 
 function toCents(value: string | number | null | undefined): number {
   const amount = typeof value === "number" ? value : Number(value ?? 0);
@@ -349,9 +366,9 @@ function buildChargeLine(
   chargeKind: NonNullable<BuildInvoiceSnapshotsAmounts["chargeKind"]>,
   amountInclTax: string,
 ): InvoiceLineSnapshot {
-  const taxSettings = source.store.settings?.tax;
-  const taxEnabled = taxSettings?.enabled ?? false;
-  const defaultRate = taxEnabled ? String(taxSettings?.defaultRate ?? 0) : null;
+  const taxSettings = resolveTaxConfig(source);
+  const taxEnabled = taxSettings.enabled;
+  const defaultRate = taxEnabled ? String(taxSettings.defaultRate) : null;
   const useFrenchLabels = ["FR", "BE"].includes(source.legalProfile.country);
   const locale = source.legalProfile.country === "PL" ? "pl" : useFrenchLabels ? "fr" : "en";
   // The charged amount is money actually collected, so it is a TTC amount
@@ -369,17 +386,40 @@ function buildChargeLine(
 }
 
 function buildFullInvoiceLines(source: BuildInvoiceSnapshotsSource): InvoiceLineSnapshot[] {
-  const taxSettings = source.store.settings?.tax;
-  const taxEnabled = taxSettings?.enabled ?? false;
-  const displayMode = taxSettings?.displayMode ?? "inclusive";
-  const defaultRate = taxEnabled ? String(taxSettings?.defaultRate ?? 0) : null;
+  const taxSettings = resolveTaxConfig(source);
+  const taxEnabled = taxSettings.enabled;
+  const displayMode = taxSettings.displayMode;
+  const defaultRate = taxEnabled ? String(taxSettings.defaultRate) : null;
   const lines: InvoiceLineSnapshot[] = [];
   const discountByRate = new Map<string, { exclTaxCents: number; taxCents: number }>();
   let persistedItemExclTaxCents = 0;
   let persistedItemTaxCents = 0;
+  let allItemsHavePersistedTax = true;
   const useFrenchLabels = ["FR", "BE"].includes(source.legalProfile.country);
 
   for (const item of source.items) {
+    const hasPersistedTax = item.totalExclTax !== null && item.taxAmount !== null;
+    if (hasPersistedTax) {
+      // Persisted per-item tax columns are authoritative: never recompute
+      // them from the store's current config or emit a reconciling discount.
+      const exclTaxCents = toCents(item.totalExclTax);
+      const taxCents = toCents(item.taxAmount);
+      persistedItemExclTaxCents += exclTaxCents;
+      persistedItemTaxCents += taxCents;
+      lines.push(
+        createLine({
+          id: item.id,
+          description: item.productSnapshot.name,
+          quantity: item.quantity,
+          exclTaxCents,
+          taxCents,
+          taxRate: item.taxRate,
+        }),
+      );
+      continue;
+    }
+
+    allItemsHavePersistedTax = false;
     const gross = calculateGrossAmounts(item.totalPrice, item.taxRate, taxEnabled, displayMode);
     const persistedExclTaxCents =
       taxEnabled && item.totalExclTax !== null ? toCents(item.totalExclTax) : gross.exclTaxCents;
@@ -408,38 +448,59 @@ function buildFullInvoiceLines(source: BuildInvoiceSnapshotsSource): InvoiceLine
 
   const deliveryFeeCents = toCents(source.reservation.deliveryFee);
   if (deliveryFeeCents > 0) {
-    const gross = calculateGrossAmounts(
-      fromCents(deliveryFeeCents),
-      defaultRate,
-      taxEnabled,
-      displayMode,
-    );
-    lines.push(
-      createLine({
-        id: "delivery",
-        description:
-          source.legalProfile.country === "PL"
-            ? "Dostawa"
-            : useFrenchLabels
-              ? "Livraison"
-              : "Delivery",
-        quantity: 1,
-        exclTaxCents: gross.exclTaxCents,
-        taxCents: gross.taxCents,
-        taxRate: defaultRate,
-      }),
-    );
+    const deliveryDescription =
+      source.legalProfile.country === "PL"
+        ? "Dostawa"
+        : useFrenchLabels
+          ? "Livraison"
+          : "Delivery";
+    const hasPersistedReservationTax =
+      source.reservation.subtotalExclTax !== null && source.reservation.taxAmount !== null;
 
-    if (taxEnabled && source.reservation.subtotalExclTax !== null) {
+    if (hasPersistedReservationTax && allItemsHavePersistedTax) {
       const persistedDeliveryExclTaxCents =
         toCents(source.reservation.subtotalExclTax) - persistedItemExclTaxCents;
       const persistedDeliveryTaxCents =
         toCents(source.reservation.taxAmount) - persistedItemTaxCents;
-      const rateKey = defaultRate ?? "0.00";
-      const discount = discountByRate.get(rateKey) ?? { exclTaxCents: 0, taxCents: 0 };
-      discount.exclTaxCents += gross.exclTaxCents - persistedDeliveryExclTaxCents;
-      discount.taxCents += gross.taxCents - persistedDeliveryTaxCents;
-      discountByRate.set(rateKey, discount);
+      lines.push(
+        createLine({
+          id: "delivery",
+          description: deliveryDescription,
+          quantity: 1,
+          exclTaxCents: persistedDeliveryExclTaxCents,
+          taxCents: persistedDeliveryTaxCents,
+          taxRate: defaultRate,
+        }),
+      );
+    } else {
+      const gross = calculateGrossAmounts(
+        fromCents(deliveryFeeCents),
+        defaultRate,
+        taxEnabled,
+        displayMode,
+      );
+      lines.push(
+        createLine({
+          id: "delivery",
+          description: deliveryDescription,
+          quantity: 1,
+          exclTaxCents: gross.exclTaxCents,
+          taxCents: gross.taxCents,
+          taxRate: defaultRate,
+        }),
+      );
+
+      if (taxEnabled && source.reservation.subtotalExclTax !== null) {
+        const persistedDeliveryExclTaxCents =
+          toCents(source.reservation.subtotalExclTax) - persistedItemExclTaxCents;
+        const persistedDeliveryTaxCents =
+          toCents(source.reservation.taxAmount) - persistedItemTaxCents;
+        const rateKey = defaultRate ?? "0.00";
+        const discount = discountByRate.get(rateKey) ?? { exclTaxCents: 0, taxCents: 0 };
+        discount.exclTaxCents += gross.exclTaxCents - persistedDeliveryExclTaxCents;
+        discount.taxCents += gross.taxCents - persistedDeliveryTaxCents;
+        discountByRate.set(rateKey, discount);
+      }
     }
   }
 
@@ -703,7 +764,7 @@ export function buildInvoiceSnapshots(
 ): BuiltInvoiceSnapshots {
   const seller = toSellerSnapshot(source);
   const buyer = toBuyerSnapshot(source);
-  const taxEnabled = source.store.settings?.tax?.enabled ?? false;
+  const taxEnabled = resolveTaxConfig(source).enabled;
   const lines = amounts.chargeKind
     ? [buildChargeLine(source, amounts.chargeKind, amounts.amountInclTax)]
     : scaleInvoiceLines(buildFullInvoiceLines(source), amounts.amountInclTax);

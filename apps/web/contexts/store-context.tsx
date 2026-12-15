@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, type ReactNode } from "react";
+import type { TaxSettings } from "@louez/types";
 import { hasPermission, type MemberRole, type Permission } from "@louez/utils";
 
 import { setStorefrontSlug } from "@/lib/orpc/client";
@@ -24,6 +25,8 @@ interface StoreContextValue {
   basePath?: string;
   /** What every period picker validates against; absent outside the storefront. */
   periodRules?: RentalPeriodRules;
+  /** Store VAT configuration; absent outside the storefront or when not configured. */
+  tax?: TaxSettings;
 }
 
 const StoreContext = createContext<StoreContextValue | undefined>(undefined);
@@ -39,6 +42,7 @@ interface StoreProviderProps {
   maxDiscountPercent?: number | null;
   basePath?: string;
   periodRules?: RentalPeriodRules;
+  tax?: TaxSettings;
 }
 
 export const StoreProvider = ({
@@ -52,6 +56,7 @@ export const StoreProvider = ({
   maxDiscountPercent,
   basePath,
   periodRules,
+  tax,
 }: StoreProviderProps) => {
   // Set the store slug for the ORPC client synchronously during render,
   // so it's available before any child component makes API calls.
@@ -69,6 +74,7 @@ export const StoreProvider = ({
         maxDiscountPercent,
         basePath,
         periodRules,
+        tax,
       }}
     >
       {children}
@@ -104,6 +110,12 @@ export const useStoreTimezone = (): string | undefined => {
 export const useStoreMaxDiscountPercent = (): number | null | undefined => {
   const context = useContext(StoreContext);
   return context?.maxDiscountPercent;
+};
+
+/** Store VAT settings, or undefined outside a provider / when not configured. */
+export const useStoreTaxSettings = (): TaxSettings | undefined => {
+  const context = useContext(StoreContext);
+  return context?.tax;
 };
 
 /**

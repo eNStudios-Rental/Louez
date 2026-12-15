@@ -6,6 +6,7 @@ import { calculateDurationMinutes, isFixedPriceProduct, pricingModeToMinutes } f
 import { useStoreTimezone } from "@/contexts/store-context";
 import { usePricingNow } from "@/hooks/use-pricing-now";
 import { usePeriodLabel } from "@/hooks/use-period-label";
+import { useProductTaxRate } from "@/hooks/use-product-tax-rate";
 import type { RentalPeriodValue } from "@/components/storefront/date-picker/core/types";
 import { BookingAttributeSelects } from "@/components/storefront/product/booking-attribute-selects";
 import { ExtrasList } from "@/components/storefront/product/extras-list";
@@ -104,6 +105,7 @@ export const BookingPanelView = ({
   const formatPeriodLabel = usePeriodLabel();
   const promotionTimezone = useStoreTimezone();
   const promotionNow = usePricingNow();
+  const taxRate = useProductTaxRate(product.taxSettings);
   const hasAxes = booking.attributeAxes.length > 0;
   const isFixed = isFixedPriceProduct(product);
   const basePer = isFixed
@@ -193,6 +195,7 @@ export const BookingPanelView = ({
           <PriceSummary
             price={price}
             priceNegotiable={product.priceNegotiable}
+            taxRate={taxRate}
             seasons={product.seasonalPricings}
             durationLabel={durationLabel}
           />
@@ -230,6 +233,7 @@ export const BookingPanelView = ({
         priceText={product.priceNegotiable ? t("storefront.product.priceNegotiable") : null}
         per={price.isPriced ? null : basePer}
         label={price.isPriced ? null : isFixed ? t("storefront.product.fixedPricingLabel") : null}
+        taxRate={taxRate}
         ctaLabel={ctaLabel}
         onClick={handleReserve}
         disabled={isCtaDisabled}

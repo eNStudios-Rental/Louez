@@ -1,5 +1,11 @@
 import type { ProductPromotion } from "@louez/types";
-import type { BookingAttributeAxis, PricingKind, PricingMode, StockKind } from "@louez/types";
+import type {
+  BookingAttributeAxis,
+  PricingKind,
+  PricingMode,
+  ProductTaxSettings,
+  StockKind,
+} from "@louez/types";
 import type { SeasonalPricingConfig } from "@louez/utils";
 
 import type { AccessoryLink } from "@/lib/utils/cart-required-accessories";
@@ -25,6 +31,8 @@ export interface StorefrontPricingTier {
 export interface StorefrontProductPricing {
   price: string | number;
   promotion?: ProductPromotion | null;
+  /** Product-level VAT override; absent/null inherits the store default rate. */
+  taxSettings?: ProductTaxSettings | null;
   deposit?: string | number | null;
   pricingKind?: PricingKind | null;
   pricingMode?: PricingMode | null;

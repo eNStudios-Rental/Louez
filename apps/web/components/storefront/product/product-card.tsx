@@ -10,6 +10,7 @@ import { ProductImage } from "@/components/product/product-image";
 import { AvailabilityBadge } from "@/components/storefront/availability-badge";
 import { Price } from "@/components/storefront/ui/price";
 import { StorefrontLink } from "@/components/storefront/ui/storefront-link";
+import { useProductTaxRate } from "@/hooks/use-product-tax-rate";
 import type { StorefrontCatalogProduct } from "@/lib/storefront/storefront.types";
 
 import { QuickAddButton } from "./quick-add-button";
@@ -72,6 +73,7 @@ export const ProductCard = ({
   const t = useTranslations("storefront.product");
   const tAccessories = useTranslations("storefront.accessories");
   const pricing = useProductCardPricing(product, period);
+  const taxRate = useProductTaxRate(product.taxSettings);
   const currentAvailability = availability ?? getStockAvailability(product);
   const isUnavailable =
     currentAvailability !== null &&
@@ -177,6 +179,7 @@ export const ProductCard = ({
               compareAt={pricing.compareAt}
               per={pricing.per}
               label={pricing.label}
+              taxRate={taxRate}
               size="md"
             />
           )}

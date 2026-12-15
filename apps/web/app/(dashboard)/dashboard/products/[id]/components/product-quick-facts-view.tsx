@@ -4,8 +4,12 @@ import { useTranslations } from "next-intl";
 import { Info } from "lucide-react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@louez/ui";
-import { formatCurrency } from "@louez/utils";
-import type { BookingAttributeAxis, ProductTaxSettings } from "@louez/types";
+import {
+  formatCurrency,
+  getEffectiveTaxRate,
+  taxSettingsToConfig,
+} from "@louez/utils";
+import type { BookingAttributeAxis, ProductTaxSettings, TaxSettings } from "@louez/types";
 
 import { formatDate } from "@/lib/utils";
 import { useFormatLocale } from "@/hooks/use-format-locale";
@@ -21,18 +25,31 @@ interface ProductQuickFactsProduct {
 export interface ProductQuickFactsProps {
   product: ProductQuickFactsProduct;
   currency: string;
+  storeTaxSettings?: TaxSettings;
 }
 
-export const ProductQuickFactsView = ({ product, currency }: ProductQuickFactsProps) => {
+export const ProductQuickFactsView = ({
+  product,
+  currency,
+  storeTaxSettings,
+}: ProductQuickFactsProps) => {
   const t = useTranslations("dashboard.products.detail.quickFacts");
+  const tCommon = useTranslations("common");
   const { intl: formatLocale } = useFormatLocale();
 
   const depositAmount = product.deposit ? parseFloat(product.deposit) : 0;
-  const taxLabel = product.taxSettings?.inheritFromStore
-    ? t("taxInherited")
-    : product.taxSettings?.customRate != null
-      ? t("taxCustomRate", { rate: product.taxSettings.customRate })
-      : t("taxInherited");
+  const effectiveTaxRate = getEffectiveTaxRate(
+    taxSettingsToConfig(storeTaxSettings),
+    product.taxSettings,
+  );
+  const displayMode = storeTaxSettings?.displayMode === "exclusive" ? "exclusive" : "inclusive";
+  const priceUnit = displayMode === "exclusive" ? tCommon("net") : tCommon("gross");
+  const hasCustomRate =
+    product.taxSettings?.inheritFromStore === false && product.taxSettings.customRate != null;
+  const taxLabel =
+    effectiveTaxRate === null
+      ? tCommon("none")
+      : `${hasCustomRate ? t("taxCustomRate", { rate: effectiveTaxRate }) : `${t("taxInherited")} (${effectiveTaxRate}%)`} · ${priceUnit}`;
 
   return (
     <Card>

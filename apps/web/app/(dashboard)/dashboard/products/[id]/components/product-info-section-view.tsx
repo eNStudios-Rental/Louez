@@ -12,7 +12,7 @@ import {
   getProductPromotionStatus,
   pricingModeToMinutes,
 } from "@louez/utils";
-import type { PricingKind, ProductPromotion } from "@louez/types";
+import type { PricingKind, ProductPromotion, TaxSettings } from "@louez/types";
 import { formatPeriodDuration } from "./util.product-pricing";
 
 import { ProductImage } from "@/components/product/product-image";
@@ -68,6 +68,7 @@ export interface ProductInfoSectionProps {
   product: ProductInfoSectionProduct;
   currency: string;
   timezone?: string;
+  storeTaxSettings?: TaxSettings;
   readOnly?: boolean;
 }
 
@@ -75,11 +76,15 @@ export const ProductInfoSectionView = ({
   product,
   currency,
   timezone,
+  storeTaxSettings,
   readOnly = false,
 }: ProductInfoSectionProps) => {
   const { intl: formatLocale } = useFormatLocale();
   const t = useTranslations("dashboard.products.detail.info");
   const tForm = useTranslations("dashboard.products.form");
+  const tCommon = useTranslations("common");
+  const priceUnit =
+    storeTaxSettings?.displayMode === "exclusive" ? tCommon("net") : tCommon("gross");
   const now = new Date();
   const promotionStatus = getProductPromotionStatus(product.promotion, timezone, now);
   const activePromotion = promotionStatus === "active" ? product.promotion : null;
@@ -124,6 +129,7 @@ export const ProductInfoSectionView = ({
               <p className="text-lg font-semibold">
                 {formatCurrency(price.subtotal, currency, formatLocale)}
               </p>
+              <span className="text-muted-foreground text-xs">{priceUnit}</span>
               <span className="text-sm text-muted-foreground">
                 {product.pricingKind === "fixed"
                   ? tForm("fixedPrice")
@@ -161,6 +167,7 @@ export const ProductInfoSectionView = ({
               currency={currency}
               promotion={activePromotion}
               timezone={timezone}
+              storeTaxSettings={storeTaxSettings}
             />
           )}
 
@@ -197,6 +204,7 @@ export const ProductInfoSectionView = ({
                         <span className="font-medium">
                           {formatCurrency(seasonalPrice.subtotal, currency, formatLocale)}
                         </span>
+                        <span className="text-muted-foreground text-xs">{priceUnit}</span>
                       </span>
                     </li>
                   );

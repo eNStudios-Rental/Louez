@@ -47,3 +47,51 @@ test("a checkout without a type is billed as an individual", () => {
   assert.ok(identity);
   assert.equal(buildReservationBillingSnapshot(checkout, identity).customerType, "individual");
 });
+
+test("a checkout freezes the store tax configuration on the reservation", () => {
+  const identity = resolveCustomerCompanyIdentity(businessCheckout, "FR");
+  assert.ok(identity);
+  const taxSettings = {
+    enabled: true,
+    displayMode: "inclusive" as const,
+    defaultRate: 20,
+    taxLabel: "TVA",
+    taxNumber: "FR00123456789",
+  };
+
+  assert.deepEqual(buildReservationBillingSnapshot(businessCheckout, identity, taxSettings), {
+    customerType: "business",
+    companyName: "LUMY",
+    companyNumber: "552100554",
+    companyNumberScheme: "fr_siren",
+    vatNumber: "FR40552100554",
+    tax: {
+      enabled: true,
+      displayMode: "inclusive",
+      defaultRate: 20,
+      taxLabel: "TVA",
+    },
+  });
+});
+
+test("an individual checkout with tax settings carries no company but keeps the tax snapshot", () => {
+  const checkout = { ...businessCheckout, customerType: "individual" as const };
+  const identity = resolveCustomerCompanyIdentity(checkout, "FR");
+  assert.ok(identity);
+
+  assert.deepEqual(
+    buildReservationBillingSnapshot(checkout, identity, {
+      enabled: false,
+      displayMode: "exclusive",
+      defaultRate: 10,
+    }),
+    {
+      customerType: "individual",
+      companyName: null,
+      companyNumber: null,
+      companyNumberScheme: null,
+      vatNumber: null,
+      tax: { enabled: false, displayMode: "exclusive", defaultRate: 10 },
+    },
+  );
+});

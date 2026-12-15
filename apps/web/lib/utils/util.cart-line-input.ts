@@ -24,6 +24,7 @@ export type CartLineProduct = Pick<
   | "images"
   | "price"
   | "promotion"
+  | "taxSettings"
   | "deposit"
   | "stockKind"
   | "pricingKind"
@@ -85,6 +86,7 @@ export const toCartLineInput = (
     productImage: productImage === undefined ? product.images?.[0] || null : productImage,
     price: parseStorefrontDecimal(product.price) ?? 0,
     ...(product.promotion !== undefined ? { promotion: product.promotion } : {}),
+    ...(product.taxSettings !== undefined ? { taxSettings: product.taxSettings } : {}),
     deposit: parseStorefrontDecimal(product.deposit) ?? 0,
     quantity,
     maxQuantity,

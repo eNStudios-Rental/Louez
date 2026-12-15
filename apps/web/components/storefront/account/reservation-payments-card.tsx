@@ -71,7 +71,11 @@ export const ReservationPaymentsCard = ({ payments }: ReservationPaymentsCardPro
                 ) : null}
               </div>
               <div className="flex shrink-0 flex-col items-end gap-1">
-                <Price amount={payment.isRefund ? -payment.amount : payment.amount} size="sm" />
+                <Price
+                  amount={payment.isRefund ? -payment.amount : payment.amount}
+                  taxExempt
+                  size="sm"
+                />
                 <Badge variant={STATUS_VARIANT[payment.status] ?? "tertiary"} size="sm">
                   {t(`${isHold ? "holdStatus" : "status"}.${payment.status}`)}
                 </Badge>

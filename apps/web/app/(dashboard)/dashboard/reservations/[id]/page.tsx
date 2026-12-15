@@ -227,6 +227,7 @@ export default async function ReservationDetailPage({ params }: ReservationDetai
         stripeConfigured={stripeConfigured}
         defaultPaymentMethod={defaultPaymentMethod}
         inspectionSettings={inspectionSettings}
+        taxSettings={store.settings?.tax}
         showStoreLocations={Boolean(store.settings?.delivery?.multiLocationEnabled)}
         departureInspection={formattedDepartureInspection}
         returnInspection={formattedReturnInspection}

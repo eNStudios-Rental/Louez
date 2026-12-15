@@ -21,6 +21,7 @@ import type {
   CombinationAvailability,
   PricingKind,
   PricingMode,
+  ProductTaxSettings,
   StockKind,
   StoreSettings,
   StoreTheme,
@@ -80,6 +81,7 @@ export interface ProductPageProduct {
   videoUrl: string | null;
   price: string;
   promotion?: ProductPromotion | null;
+  taxSettings?: ProductTaxSettings | null;
   deposit: string | null;
   pricingKind: PricingKind;
   pricingMode: PricingMode;
@@ -347,6 +349,7 @@ export const loadProductPage = cache(
         name: link.accessory.name,
         price: link.accessory.price,
         promotion: link.accessory.promotion,
+        taxSettings: link.accessory.taxSettings ?? null,
         deposit: link.accessory.deposit ?? "0",
         images: link.accessory.images,
         quantity,
@@ -403,6 +406,7 @@ export const loadProductPage = cache(
         videoUrl: product.videoUrl ?? null,
         price: product.price,
         promotion: product.promotion,
+        taxSettings: product.taxSettings ?? null,
         deposit: product.deposit,
         pricingKind: product.pricingKind,
         pricingMode: product.pricingMode ?? "day",

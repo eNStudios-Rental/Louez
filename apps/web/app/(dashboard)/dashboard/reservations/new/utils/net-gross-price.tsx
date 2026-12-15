@@ -1,23 +1,50 @@
-import { cn, formatCurrency } from "@louez/utils";
+import { useTranslations } from "next-intl";
 
-export const DEFAULT_POLISH_VAT_RATE = 23;
+import type { ProductTaxSettings, TaxSettings } from "@louez/types";
+import {
+  cn,
+  formatCurrency,
+  getEffectiveTaxRate,
+  resolvePriceDisplay,
+  taxSettingsToConfig,
+  type PriceDisplayResolution,
+} from "@louez/utils";
 
-export const calculateGrossFromNet = (
-  netAmount: number,
-  vatRatePercent: number = DEFAULT_POLISH_VAT_RATE,
-): number => {
-  if (!Number.isFinite(netAmount)) return 0;
-  const safeRate = Number.isFinite(vatRatePercent) && vatRatePercent >= 0 ? vatRatePercent : 0;
-  return Math.round(netAmount * (1 + safeRate / 100) * 100) / 100;
-};
+export interface ResolveNetGrossDisplayParams {
+  amount: number;
+  taxSettings?: TaxSettings | null;
+  productTaxSettings?: ProductTaxSettings | null;
+  /** Explicit effective VAT rate; `null` means no tax applies. */
+  vatRate?: number | null;
+}
+
+export function resolveNetGrossDisplay({
+  amount,
+  taxSettings,
+  productTaxSettings,
+  vatRate,
+}: ResolveNetGrossDisplayParams): PriceDisplayResolution {
+  const taxConfig = taxSettingsToConfig(taxSettings ?? undefined);
+  const displayMode = taxSettings?.displayMode ?? "inclusive";
+  const taxRate = taxSettings && !taxSettings.enabled
+    ? null
+    : vatRate !== undefined
+      ? vatRate
+      : getEffectiveTaxRate(taxConfig, productTaxSettings ?? undefined);
+
+  return resolvePriceDisplay({ amount, displayMode, taxRate });
+}
 
 export interface NetGrossPriceProps {
   amount: number;
-  currency?: string;
+  currency: string;
   locale?: string;
   suffix?: string;
   prefix?: string;
-  vatRate?: number;
+  taxSettings?: TaxSettings | null;
+  productTaxSettings?: ProductTaxSettings | null;
+  /** Explicit effective VAT rate; `null` means no tax applies. */
+  vatRate?: number | null;
   align?: "left" | "right";
   size?: "sm" | "md" | "lg";
   netClassName?: string;
@@ -27,18 +54,54 @@ export interface NetGrossPriceProps {
 
 export const NetGrossPrice = ({
   amount,
-  currency = "PLN",
+  currency,
   locale,
   suffix = "",
   prefix = "",
-  vatRate = DEFAULT_POLISH_VAT_RATE,
+  taxSettings,
+  productTaxSettings,
+  vatRate,
   align = "right",
   size = "md",
   netClassName,
   grossClassName,
   className,
 }: NetGrossPriceProps) => {
-  const grossAmount = calculateGrossFromNet(amount, vatRate);
+  const tCommon = useTranslations("common");
+  const resolved = resolveNetGrossDisplay({
+    amount,
+    taxSettings,
+    productTaxSettings,
+    vatRate,
+  });
+  const showSplit = resolved.rate !== null;
+  const storedIsGross = resolved.storedMode === "gross";
+  const primaryAmount = storedIsGross ? resolved.gross : resolved.net;
+  const secondaryAmount = storedIsGross ? resolved.net : resolved.gross;
+  const primaryLabel = storedIsGross ? tCommon("gross") : tCommon("net");
+  const secondaryLabel = storedIsGross ? tCommon("net") : tCommon("gross");
+
+  if (!showSplit) {
+    return (
+      <span
+        className={cn(
+          "inline-flex leading-tight tabular-nums",
+          align === "right" ? "items-end text-right" : "items-start text-left",
+          size === "lg"
+            ? "text-base font-bold sm:text-lg"
+            : size === "sm"
+              ? "text-xs font-semibold"
+              : "text-sm font-semibold",
+          netClassName,
+          className,
+        )}
+      >
+        {prefix}
+        {formatCurrency(amount, currency, locale)}
+        {suffix}
+      </span>
+    );
+  }
 
   return (
     <span
@@ -55,23 +118,23 @@ export const NetGrossPrice = ({
             : size === "sm"
               ? "text-xs font-semibold"
               : "text-sm font-semibold",
-          netClassName,
+          storedIsGross ? grossClassName : netClassName,
         )}
       >
         {prefix}
-        {formatCurrency(amount, currency, locale)}
-        {suffix} netto
+        {formatCurrency(primaryAmount, currency, locale)}
+        {suffix} {primaryLabel}
       </span>
       <span
         className={cn(
           "font-normal text-muted-foreground",
           size === "lg" ? "text-xs" : "text-[11px]",
-          grossClassName,
+          storedIsGross ? netClassName : grossClassName,
         )}
       >
         {prefix}
-        {formatCurrency(grossAmount, currency, locale)}
-        {suffix} brutto
+        {formatCurrency(secondaryAmount, currency, locale)}
+        {suffix} {secondaryLabel}
       </span>
     </span>
   );

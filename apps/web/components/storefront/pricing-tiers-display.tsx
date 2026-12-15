@@ -38,6 +38,8 @@ interface PricingTiersDisplayProps {
   pricingMode: PricingMode;
   basePeriodMinutes?: number | null;
   tiers: StorefrontPricingTier[];
+  /** Effective VAT rate of the product; omitted inherits the store rate. */
+  taxRate?: number | null;
   className?: string;
 }
 
@@ -49,6 +51,7 @@ export const PricingTiersDisplay = ({
   pricingMode,
   basePeriodMinutes,
   tiers,
+  taxRate,
   className,
 }: PricingTiersDisplayProps) => {
   const t = useTranslations("storefront.product.tieredPricing");
@@ -83,7 +86,7 @@ export const PricingTiersDisplay = ({
           <CardTitle className="text-lg font-semibold leading-snug">{t("ratesTitle")}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
-          <RateRows rows={visibleRows} />
+          <RateRows rows={visibleRows} taxRate={taxRate} />
           {hasHiddenRows ? (
             <DrawerTrigger
               render={<Button type="button" variant="ghost" size="sm" className="self-start" />}
@@ -99,7 +102,7 @@ export const PricingTiersDisplay = ({
           <DrawerTitle>{t("ratesTitle")}</DrawerTitle>
         </DrawerHeader>
         <DrawerPanel>
-          <RateRows rows={rateRows} />
+          <RateRows rows={rateRows} taxRate={taxRate} />
         </DrawerPanel>
       </DrawerPopup>
     </Drawer>

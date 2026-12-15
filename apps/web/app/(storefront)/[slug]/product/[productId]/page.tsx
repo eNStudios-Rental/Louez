@@ -5,7 +5,7 @@ import { PackageIcon } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { Button } from "@louez/ui";
-import { formatCurrency } from "@louez/utils";
+import { formatCurrency, resolveProductPriceDisplay } from "@louez/utils";
 
 import { PageTracker } from "@/components/storefront/page-tracker";
 import { EmptyState } from "@/components/storefront/ui/empty-state";
@@ -63,6 +63,12 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   const { displayPrice } = getStorefrontPricingSummary(product, {
     timezone: store.settings?.timezone,
   });
+  // Meta descriptions publish the tax-inclusive amount even in net stores.
+  const displayPriceInclTax = resolveProductPriceDisplay({
+    amount: displayPrice,
+    taxSettings: store.settings?.tax ?? undefined,
+    productTaxSettings: product.taxSettings ?? null,
+  }).gross;
 
   return generateProductMetadata(
     {
@@ -78,6 +84,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
       slug: product.slug,
       description: product.description,
       price: String(displayPrice),
+      taxSettings: product.taxSettings ?? null,
       deposit: product.deposit,
       images: product.images,
       // Effective quantity is irrelevant for metadata (only the JSON-LD
@@ -95,7 +102,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
       description: t("meta.description", {
         product: product.name,
         store: store.name,
-        price: formatCurrency(displayPrice, store.currency, formatLocale),
+        price: formatCurrency(displayPriceInclTax, store.currency, formatLocale),
       }),
     },
   );
@@ -138,6 +145,7 @@ export default async function ProductPage({ params, searchParams }: ProductPageP
     slug: product.slug,
     description: product.description,
     price: String(displayPrice),
+    taxSettings: product.taxSettings ?? null,
     deposit: product.deposit,
     images: product.images,
     quantity: booking.maxQuantity ?? 1,

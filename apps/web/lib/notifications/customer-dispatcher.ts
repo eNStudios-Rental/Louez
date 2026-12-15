@@ -397,6 +397,10 @@ async function sendCustomerEmail(
           totalAmount: ctx.reservation.totalAmount,
           subtotalAmount: ctx.reservation.subtotalAmount,
           discountAmount: ctx.reservation.discountAmount ?? 0,
+          taxEnabled: ctx.reservation.taxEnabled,
+          taxRate: ctx.reservation.taxRate,
+          subtotalExclTax: ctx.reservation.subtotalExclTax,
+          taxAmount: ctx.reservation.taxAmount,
         },
         items: (ctx.items || []).map((item) => ({
           name: item.name,

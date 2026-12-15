@@ -7,6 +7,7 @@ import { SeasonalRatesDisplay } from "@/components/storefront/product/seasonal-r
 import { PricingTiersDisplay } from "@/components/storefront/pricing-tiers-display";
 import { StorefrontLink } from "@/components/storefront/ui/storefront-link";
 import { StorefrontSection } from "@/components/storefront/ui/storefront-section";
+import { useProductTaxRate } from "@/hooks/use-product-tax-rate";
 import type { ProductPageProduct } from "@/lib/storefront/product-page.loader";
 import { ProductBreadcrumb } from "./product-breadcrumb";
 import { ProductDescription } from "./product-description";
@@ -29,6 +30,7 @@ export const ProductPageContent = ({
   allowLightbox?: boolean;
 }) => {
   const t = useTranslations("storefront.product");
+  const taxRate = useProductTaxRate(product.taxSettings);
   return (
     <StorefrontSection spacing="tight" contentClassName="flex flex-col gap-6 sm:gap-8">
       <div className="flex min-w-0 items-center gap-2">
@@ -71,6 +73,7 @@ export const ProductPageContent = ({
               pricingKind={product.pricingKind}
               pricingMode={product.pricingMode}
               basePeriodMinutes={product.basePeriodMinutes}
+              taxRate={taxRate}
               tiers={product.pricingTiers.map((tier) => ({
                 id: tier.id,
                 minDuration: tier.minDuration,

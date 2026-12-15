@@ -152,7 +152,9 @@
       "selectCustomer": "Select a customer",
       "createCustomer": "Create a customer",
       "createNamed": "Create “{query}”"
-    }
+    },
+    "net": "excl. tax",
+    "gross": "incl. tax"
   },
   "auth": {
     "login": "Log in",
@@ -1973,7 +1975,9 @@
           "scheduled": "Scheduled",
           "expired": "Expired",
           "none": "Not configured"
-        }
+        },
+        "vatPreviewGross": "Gross: {gross} · net: {net} (VAT {rate}%)",
+        "vatPreviewNet": "Net: {net} · gross: {gross} (VAT {rate}%)"
       },
       "deleteConfirm": {
         "title": "Delete this product?",
@@ -8450,7 +8454,9 @@
       "unitPrice": "Unit Price",
       "total": "Total",
       "unitIdentifiers": "Identifiers: {identifiers}",
-      "insured": "Covered by breakage/theft coverage"
+      "insured": "Covered by breakage/theft coverage",
+      "unitNet": "excl. tax",
+      "unitGross": "incl. tax"
     },
     "totals": {
       "subtotalHT": "Subtotal (excl. VAT)",
@@ -8459,7 +8465,8 @@
       "totalTTC": "Total (incl. VAT)",
       "discount": "Discount",
       "totalAfterDiscount": "Total after discount",
-      "deposit": "Deposit"
+      "deposit": "Deposit",
+      "subtotal": "Subtotal"
     },
     "paymentTypes": {
       "rental": "Rental",

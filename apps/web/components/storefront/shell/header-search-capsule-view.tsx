@@ -3,9 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Loader2, Package, SearchIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { cn, formatCurrency } from "@louez/utils";
+import { cn } from "@louez/utils";
 
+import { Price } from "@/components/storefront/ui/price";
 import { RentalPeriodPicker } from "@/components/storefront/date-picker/rental-period-picker";
+import { useStoreTaxSettings } from "@/contexts/store-context";
+import { getProductTaxRate } from "@/hooks/use-product-tax-rate";
 import type { RentalPeriodValue } from "@/components/storefront/date-picker/core/types";
 import type { RentalPeriodRules } from "@/lib/utils/util.rental-period";
 import type { ProductSuggestion } from "@/app/(storefront)/[slug]/catalog/search-actions";
@@ -22,6 +25,7 @@ interface HeaderSearchCapsuleViewProps {
   suggestions?: ProductSuggestion[];
   isLoadingSuggestions?: boolean;
   onSelectSuggestion?: (suggestion: ProductSuggestion) => void;
+  /** Unused: `Price` reads the store currency from context. Kept for old callers. */
   currency?: string;
 }
 
@@ -38,9 +42,9 @@ export const HeaderSearchCapsuleView = ({
   suggestions = [],
   isLoadingSuggestions = false,
   onSelectSuggestion,
-  currency = "EUR",
 }: HeaderSearchCapsuleViewProps) => {
   const t = useTranslations("storefront.catalog");
+  const storeTaxSettings = useStoreTaxSettings();
   const [isOpen, setIsOpen] = useState(false);
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -190,8 +194,6 @@ export const HeaderSearchCapsuleView = ({
               </div>
               {suggestions.map((item, index) => {
                 const isHighlighted = highlightedIndex === index;
-                const grossPrice = Number(item.price);
-                const netPrice = Math.round(grossPrice / 1.23);
                 return (
                   <button
                     key={item.id}
@@ -228,14 +230,12 @@ export const HeaderSearchCapsuleView = ({
                           {t("product.priceNegotiable")}
                         </span>
                       ) : (
-                        <div className="mt-0.5 flex flex-col leading-tight tabular-nums">
-                          <span className="text-xs font-semibold text-foreground">
-                            {formatCurrency(netPrice, currency)}{" "}
-                            <span className="font-normal text-muted-foreground">netto</span>
-                          </span>
-                          <span className="text-[11px] text-muted-foreground/80">
-                            {formatCurrency(grossPrice, currency)} brutto
-                          </span>
+                        <div className="mt-0.5">
+                          <Price
+                            amount={Number(item.price)}
+                            taxRate={getProductTaxRate(storeTaxSettings, item.taxSettings)}
+                            size="sm"
+                          />
                         </div>
                       )}
                     </div>

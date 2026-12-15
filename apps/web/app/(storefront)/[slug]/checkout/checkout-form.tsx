@@ -16,6 +16,8 @@ import { DatePickerModal } from "@/components/storefront/date-picker-modal";
 import { useAnalytics } from "@/contexts/analytics-context";
 import { useCart } from "@/contexts/cart-context";
 import { useAppForm } from "@/hooks/form/form";
+import { getProductTaxRate } from "@/hooks/use-product-tax-rate";
+import { calculateCartItemPrice } from "@/lib/utils/cart-pricing";
 import { defaultLocale } from "@/i18n/config";
 import { isLocale } from "@/lib/i18n/format-locale";
 import {
@@ -219,6 +221,15 @@ export const CheckoutForm = ({
     isConfirmStep: stepFlow.currentStep === "confirm",
   });
 
+  const taxLines = useMemo(
+    () =>
+      items.map((item) => ({
+        amount: calculateCartItemPrice(item, globalStartDate, globalEndDate).subtotal,
+        taxRate: getProductTaxRate(taxSettings, item.taxSettings),
+      })),
+    [globalEndDate, globalStartDate, items, taxSettings],
+  );
+
   const totals = useMemo(
     () =>
       calculateCheckoutTotals({
@@ -228,6 +239,8 @@ export const CheckoutForm = ({
         insuranceAmount: tulipQuote.appliedAmount,
         depositPercentage,
         reservationMode,
+        taxSettings,
+        lines: taxLines,
       }),
     [
       customerDiscount.totalDiscountAmount,
@@ -235,6 +248,8 @@ export const CheckoutForm = ({
       depositPercentage,
       reservationMode,
       subtotal,
+      taxLines,
+      taxSettings,
       tulipQuote.appliedAmount,
     ],
   );

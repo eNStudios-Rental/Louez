@@ -38,6 +38,7 @@ export const CartDrawer = () => {
       setOpen={setOpen}
       close={close}
       summary={summary}
+      items={items}
       isEmpty={isEmpty}
       blockedReasonKey={blockedReasonKey}
       checkoutHref={checkoutHref}

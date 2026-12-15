@@ -16,6 +16,7 @@ import { Price } from "@/components/storefront/ui/price";
 import type { ProductPageBooking, ProductPageProduct } from "@/lib/storefront/product-page.loader";
 import { getSeasonalHeadline } from "@/lib/utils/util.storefront-seasonal-pricing";
 import { usePricingNow } from "@/hooks/use-pricing-now";
+import { useProductTaxRate } from "@/hooks/use-product-tax-rate";
 import { useDiscountVisibility, useStoreTimezone } from "@/contexts/store-context";
 
 import { usePeriodLabel } from "@/hooks/use-period-label";
@@ -49,6 +50,7 @@ export const ProductSummary = ({
   const timezone = useStoreTimezone();
   const now = usePricingNow();
   const isDiscountVisible = useDiscountVisibility();
+  const taxRate = useProductTaxRate(product.taxSettings);
   const headline = getSeasonalHeadline(product, seasonalSegments, rentalPrice, {
     timezone,
     rentalMinutes,
@@ -97,6 +99,7 @@ export const ProductSummary = ({
               compareAt={showsOffer ? headline.amount : null}
               per={per}
               label={isFixed ? t("fixedPricingLabel") : null}
+              taxRate={taxRate}
               size="xl"
             />
             {showsOffer && <Badge variant="promo">−{offer.promotion?.percentage}%</Badge>}

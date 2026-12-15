@@ -19,7 +19,8 @@ import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@louez/ui";
-import { cn, formatCurrency } from "@louez/utils";
+import type { TaxSettings } from "@louez/types";
+import { cn, formatCurrency, getCurrencySymbol } from "@louez/utils";
 
 import { useFormatLocale } from "@/hooks/use-format-locale";
 import { formatStoreDate } from "@/lib/utils/store-date";
@@ -70,6 +71,8 @@ interface NewReservationSummaryPanelProps {
   sendConfirmationEmail?: boolean;
   onSendConfirmationEmailChange?: (checked: boolean) => void;
   onNavigateToSection: (sectionId: ReservationSectionId) => void;
+  taxSettings?: TaxSettings | null;
+  currency: string;
 }
 
 export function NewReservationSummaryPanel({
@@ -97,9 +100,12 @@ export function NewReservationSummaryPanel({
   depositOverride,
   onDepositOverrideChange,
   onNavigateToSection,
+  taxSettings,
+  currency,
 }: NewReservationSummaryPanelProps) {
   const t = useTranslations("dashboard.reservations.manualForm");
   const { intl: formatLocale } = useFormatLocale();
+  const currencySymbol = getCurrencySymbol(currency);
   const [isEditingDiscount, setIsEditingDiscount] = useState(false);
   const [isEditingDeposit, setIsEditingDeposit] = useState(false);
 
@@ -268,7 +274,12 @@ export function NewReservationSummaryPanel({
         <div className="space-y-2.5 text-sm">
           <div className="flex items-start justify-between gap-2">
             <span className="text-muted-foreground">{t("subtotal")}</span>
-            <NetGrossPrice amount={subtotal} locale={formatLocale} />
+            <NetGrossPrice
+              amount={subtotal}
+              currency={currency}
+              taxSettings={taxSettings}
+              locale={formatLocale}
+            />
           </div>
           {(tulipInsuranceAmount > 0 || isTulipInsuranceQuoteLoading) && (
             <div className="flex items-start justify-between gap-2">
@@ -276,14 +287,24 @@ export function NewReservationSummaryPanel({
               {isTulipInsuranceQuoteLoading ? (
                 <Loader2 className="text-muted-foreground h-4 w-4 animate-spin" />
               ) : (
-                <NetGrossPrice amount={tulipInsuranceAmount} locale={formatLocale} />
+                <NetGrossPrice
+                  amount={tulipInsuranceAmount}
+                  currency={currency}
+                  taxSettings={taxSettings}
+                  locale={formatLocale}
+                />
               )}
             </div>
           )}
           {deliveryFee > 0 && (
             <div className="flex items-start justify-between gap-2">
               <span className="text-muted-foreground">{t("totalDeliveryFee")}</span>
-              <NetGrossPrice amount={deliveryFee} locale={formatLocale} />
+              <NetGrossPrice
+                amount={deliveryFee}
+                currency={currency}
+                taxSettings={taxSettings}
+                locale={formatLocale}
+              />
             </div>
           )}
           {bulkDiscountAmount > 0 && (
@@ -292,6 +313,8 @@ export function NewReservationSummaryPanel({
               <NetGrossPrice
                 amount={bulkDiscountAmount}
                 prefix="-"
+                currency={currency}
+                taxSettings={taxSettings}
                 locale={formatLocale}
                 netClassName="text-green-600"
               />
@@ -308,6 +331,8 @@ export function NewReservationSummaryPanel({
                     <NetGrossPrice
                       amount={discountAmount}
                       prefix="-"
+                      currency={currency}
+                      taxSettings={taxSettings}
                       locale={formatLocale}
                       netClassName="text-green-600"
                     />
@@ -335,8 +360,8 @@ export function NewReservationSummaryPanel({
                     if (mode) onDiscountChange({ mode, value: discount.value });
                   }}
                 >
-                  <ToggleGroupItem value="amount" aria-label="zł">
-                    zł
+                  <ToggleGroupItem value="amount" aria-label={currencySymbol}>
+                    {currencySymbol}
                   </ToggleGroupItem>
                   <ToggleGroupItem value="percent" aria-label="%">
                     %
@@ -350,7 +375,7 @@ export function NewReservationSummaryPanel({
                   }
                   onEmptyCommitted={() => onDiscountChange({ mode: discount.mode, value: null })}
                   placeholder="0.00"
-                  suffix={discount.mode === "amount" ? "zł" : "%"}
+                  suffix={discount.mode === "amount" ? currencySymbol : "%"}
                   ariaLabel={t("globalDiscount.label")}
                   className="min-w-0 flex-1"
                 />
@@ -377,7 +402,7 @@ export function NewReservationSummaryPanel({
                   setIsEditingDeposit(false);
                 }}
                 placeholder="0.00"
-                suffix="zł"
+                suffix={currencySymbol}
                 ariaLabel={t("deposit")}
                 className="w-32"
               />
@@ -401,7 +426,7 @@ export function NewReservationSummaryPanel({
                     depositOverride != null && "font-medium text-orange-600",
                   )}
                 >
-                  {formatCurrency(effectiveDeposit)}
+                  {formatCurrency(effectiveDeposit, currency, formatLocale)}
                 </span>
                 <Button
                   type="button"
@@ -420,7 +445,13 @@ export function NewReservationSummaryPanel({
           <Separator className="my-2" />
           <div className="flex items-start justify-between gap-2">
             <span className="text-base font-semibold">{t("total")}</span>
-            <NetGrossPrice amount={total} size="lg" locale={formatLocale} />
+            <NetGrossPrice
+              amount={total}
+              currency={currency}
+              taxSettings={taxSettings}
+              size="lg"
+              locale={formatLocale}
+            />
           </div>
         </div>
       </CardContent>

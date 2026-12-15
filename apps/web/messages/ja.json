@@ -152,7 +152,9 @@
       "selectCustomer": "顧客を選択してください",
       "createCustomer": "顧客を作成する",
       "createNamed": "「{query}」を作成します"
-    }
+    },
+    "net": "税抜",
+    "gross": "税込"
   },
   "auth": {
     "login": "ログイン",
@@ -1973,7 +1975,9 @@
         "priceNegotiableNotice": "価格は不要です。お客様には価格交渉可と表示されます。",
         "priceNegotiableValue": "価格交渉可",
         "searchingProducts": "商品を検索中...",
-        "suggestionsTitle": "商品の候補"
+        "suggestionsTitle": "商品の候補",
+        "vatPreviewGross": "税込：{gross} · 税抜：{net}（VAT {rate}%）",
+        "vatPreviewNet": "税抜：{net} · 税込：{gross}（VAT {rate}%）"
       },
       "deleteConfirm": {
         "title": "この商品を削除しますか?",
@@ -8450,7 +8454,9 @@
       "unitPrice": "単価",
       "total": "合計",
       "unitIdentifiers": "識別子: {identifiers}",
-      "insured": "破損・盗難補償の対象となります"
+      "insured": "破損・盗難補償の対象となります",
+      "unitNet": "税抜",
+      "unitGross": "税込"
     },
     "totals": {
       "subtotalHT": "小計（VATを除く）",
@@ -8459,7 +8465,8 @@
       "totalTTC": "合計（VATを含む）",
       "discount": "割引",
       "totalAfterDiscount": "割引後の合計",
-      "deposit": "保証金"
+      "deposit": "保証金",
+      "subtotal": "小計"
     },
     "paymentTypes": {
       "rental": "レンタル",

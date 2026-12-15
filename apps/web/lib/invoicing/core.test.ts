@@ -409,6 +409,220 @@ test("insurance lines use the distinct article 261 C VAT exemption", () => {
   );
 });
 
+test("persisted tax values win over later store tax setting changes", () => {
+  const built = buildInvoiceSnapshots(
+    {
+      ...baseSource,
+      reservation: {
+        ...baseSource.reservation,
+        billingSnapshot: {
+          tax: { enabled: true, displayMode: "inclusive", defaultRate: 20 },
+        },
+      },
+      store: {
+        ...baseSource.store,
+        settings: {
+          // Store changed every tax setting after the booking.
+          tax: { enabled: false, displayMode: "exclusive", defaultRate: 10 },
+        },
+      },
+    },
+    {
+      number: "F-2026-00046",
+      issueDate: "2026-08-20",
+      type: "invoice",
+      currency: "EUR",
+      amountInclTax: "170.00",
+    },
+  );
+
+  assert.deepEqual(
+    built.lines.map(({ id, taxRate, totalExclTax, taxAmount, totalInclTax }) => ({
+      id,
+      taxRate,
+      totalExclTax,
+      taxAmount,
+      totalInclTax,
+    })),
+    [
+      {
+        id: "standard",
+        taxRate: "20.00",
+        totalExclTax: "90.91",
+        taxAmount: "18.18",
+        totalInclTax: "109.09",
+      },
+      {
+        id: "reduced",
+        taxRate: "5.50",
+        totalExclTax: "47.39",
+        taxAmount: "2.61",
+        totalInclTax: "50.00",
+      },
+      {
+        id: "delivery",
+        taxRate: "20.00",
+        totalExclTax: "9.09",
+        taxAmount: "1.82",
+        totalInclTax: "10.91",
+      },
+    ],
+  );
+  assert.equal(built.lines.some((line) => line.id.startsWith("discount:")), false);
+  assert.deepEqual(built.totals, {
+    totalExclTax: "147.39",
+    totalTax: "22.61",
+    totalInclTax: "170.00",
+  });
+  assert.deepEqual(
+    built.vatBreakdown.map(({ taxRate, taxableAmount, taxAmount, exemptionReason }) => ({
+      taxRate,
+      taxableAmount,
+      taxAmount,
+      exemptionReason,
+    })),
+    [
+      { taxRate: "5.50", taxableAmount: "47.39", taxAmount: "2.61", exemptionReason: null },
+      { taxRate: "20.00", taxableAmount: "100.00", taxAmount: "20.00", exemptionReason: null },
+    ],
+  );
+});
+
+test("a tax-disabled booking snapshot keeps tax off even if the store enables it later", () => {
+  const built = buildInvoiceSnapshots(
+    {
+      ...baseSource,
+      reservation: {
+        ...baseSource.reservation,
+        deliveryFee: "0.00",
+        discountAmount: "0.00",
+        subtotalExclTax: null,
+        taxAmount: null,
+        billingSnapshot: {
+          tax: { enabled: false, displayMode: "inclusive", defaultRate: 20 },
+        },
+      },
+      items: [
+        {
+          ...baseSource.items[0],
+          totalPrice: "100.00",
+          taxRate: null,
+          taxAmount: null,
+          priceExclTax: null,
+          totalExclTax: null,
+        },
+      ],
+      store: {
+        ...baseSource.store,
+        settings: {
+          tax: { enabled: true, displayMode: "exclusive", defaultRate: 20 },
+        },
+      },
+    },
+    {
+      number: "F-2026-00047",
+      issueDate: "2026-08-20",
+      type: "invoice",
+      currency: "EUR",
+      amountInclTax: "100.00",
+    },
+  );
+
+  assert.deepEqual(built.totals, {
+    totalExclTax: "100.00",
+    totalTax: "0.00",
+    totalInclTax: "100.00",
+  });
+  assert.equal(built.lines[0]?.taxAmount, "0.00");
+  assert.equal(
+    built.vatBreakdown[0]?.exemptionReason,
+    "TVA non applicable, art. 293 B du CGI",
+  );
+});
+
+test("a booking tax snapshot drives legacy recomputation when persisted tax is null", () => {
+  const built = buildInvoiceSnapshots(
+    {
+      ...baseSource,
+      reservation: {
+        deliveryFee: "12.00",
+        discountAmount: "0.00",
+        subtotalExclTax: null,
+        taxAmount: null,
+        tulipInsuranceAmount: null,
+        billingSnapshot: {
+          tax: { enabled: true, displayMode: "inclusive", defaultRate: 20 },
+        },
+      },
+      items: [
+        {
+          ...baseSource.items[0],
+          quantity: 1,
+          unitPrice: "120.00",
+          totalPrice: "120.00",
+          taxRate: "20.00",
+          taxAmount: null,
+          priceExclTax: null,
+          totalExclTax: null,
+        },
+      ],
+      store: {
+        ...baseSource.store,
+        settings: {
+          // Current store config disagrees with the booking snapshot.
+          tax: { enabled: false, displayMode: "exclusive", defaultRate: 5 },
+        },
+      },
+    },
+    {
+      number: "F-2026-00048",
+      issueDate: "2026-08-20",
+      type: "invoice",
+      currency: "EUR",
+      amountInclTax: "132.00",
+    },
+  );
+
+  assert.deepEqual(
+    built.lines.map(({ id, taxRate, totalExclTax, taxAmount, totalInclTax }) => ({
+      id,
+      taxRate,
+      totalExclTax,
+      taxAmount,
+      totalInclTax,
+    })),
+    [
+      {
+        id: "standard",
+        taxRate: "20.00",
+        totalExclTax: "100.00",
+        taxAmount: "20.00",
+        totalInclTax: "120.00",
+      },
+      {
+        id: "delivery",
+        taxRate: "20.00",
+        totalExclTax: "10.00",
+        taxAmount: "2.00",
+        totalInclTax: "12.00",
+      },
+    ],
+  );
+  assert.deepEqual(built.totals, {
+    totalExclTax: "110.00",
+    totalTax: "22.00",
+    totalInclTax: "132.00",
+  });
+  assert.deepEqual(built.vatBreakdown, [
+    {
+      taxRate: "20.00",
+      taxableAmount: "110.00",
+      taxAmount: "22.00",
+      exemptionReason: null,
+    },
+  ]);
+});
+
 test("post-return charges are invoiced as one dedicated line, never scaled rental lines", () => {
   const built = buildInvoiceSnapshots(baseSource, {
     number: "F-2026-00007",

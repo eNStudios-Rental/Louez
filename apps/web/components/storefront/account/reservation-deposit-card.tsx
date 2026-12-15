@@ -174,7 +174,7 @@ export const ReservationDepositCard = ({ deposit, authorize }: ReservationDeposi
         <div className="flex justify-between gap-4">
           <dt className="text-muted-foreground">{t("amount")}</dt>
           <dd>
-            <Price amount={deposit.amount} size="sm" />
+            <Price amount={deposit.amount} taxExempt size="sm" />
           </dd>
         </div>
         {deposit.kind === "captured" ? (
@@ -189,7 +189,12 @@ export const ReservationDepositCard = ({ deposit, authorize }: ReservationDeposi
               ) : null}
             </dt>
             <dd>
-              <Price amount={-deposit.capturedAmount} size="sm" className="text-destructive" />
+              <Price
+                amount={-deposit.capturedAmount}
+                taxExempt
+                size="sm"
+                className="text-destructive"
+              />
             </dd>
           </div>
         ) : null}
@@ -197,7 +202,12 @@ export const ReservationDepositCard = ({ deposit, authorize }: ReservationDeposi
           <div className="flex justify-between gap-4 text-success">
             <dt>{t("returnedAmount")}</dt>
             <dd>
-              <Price amount={deposit.returnedAmount} size="sm" className="text-success" />
+              <Price
+                amount={deposit.returnedAmount}
+                taxExempt
+                size="sm"
+                className="text-success"
+              />
             </dd>
           </div>
         ) : null}

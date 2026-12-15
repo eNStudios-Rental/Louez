@@ -28,7 +28,12 @@ export function PricingSecondaryOptions({
   storeTaxRate?: number;
 }) {
   const t = useTranslations("dashboard.products.form");
+  const tTaxes = useTranslations("dashboard.settings.taxes");
   const inherits = watchedValues.taxSettings?.inheritFromStore ?? true;
+  const hasCustomOverride =
+    watchedValues.taxSettings?.inheritFromStore === false &&
+    watchedValues.taxSettings.customRate != null;
+  const showVat = storeTaxEnabled || hasCustomOverride;
 
   return (
     <Collapsible className="border-t">
@@ -46,9 +51,12 @@ export function PricingSecondaryOptions({
                 )}
               </form.AppField>
             </div>
+            <p className="text-muted-foreground max-w-md text-xs">
+              {tTaxes("depositNoTaxInfo")}
+            </p>
           </SecondaryField>
 
-          {storeTaxEnabled && (
+          {showVat && (
             <SecondaryField label={t("vatLabel")}>
               <div className="flex min-h-8.5 flex-wrap items-center gap-x-4 gap-y-2">
                 <form.Field name="taxSettings.inheritFromStore">
@@ -72,7 +80,7 @@ export function PricingSecondaryOptions({
                           min="0"
                           max="100"
                           step="any"
-                          placeholder="20"
+                          placeholder={storeTaxRate != null ? String(storeTaxRate) : undefined}
                           className="pr-7"
                           aria-label={t("customTaxRate")}
                           value={field.state.value ?? ""}

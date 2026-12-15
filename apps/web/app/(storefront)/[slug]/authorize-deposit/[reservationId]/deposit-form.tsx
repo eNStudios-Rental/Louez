@@ -99,7 +99,7 @@ export const DepositForm = ({
     <div className="flex flex-col gap-4">
       <div className="flex flex-col items-center gap-1 rounded-2xl bg-muted p-4 text-center">
         <span className="text-xs text-muted-foreground">{t("depositAmount")}</span>
-        <Price amount={depositAmount} size="xl" />
+        <Price amount={depositAmount} taxExempt size="xl" />
       </div>
 
       <Alert>

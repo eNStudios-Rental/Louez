@@ -10,11 +10,13 @@ import { formatCurrency } from "@louez/utils";
 
 import { PriceDurationInput } from "@/components/ui/price-duration-input";
 
+import { PriceTaxHint } from "./price-tax-hint";
 import { PricingModeControl } from "./pricing-mode-control";
 import { PricingSecondaryOptions } from "./pricing-secondary-options";
 import { PricingSimulator } from "./pricing-curve";
 import type { PricingSectionProps } from "./pricing.types";
 import { useDurationFormat } from "./use-duration-format";
+import { toNumber } from "./use-pricing-draft";
 
 /** Slider and typed input share one ceiling so they can never disagree. */
 const MAX_DISCOUNT_PERCENT = 95;
@@ -49,6 +51,20 @@ export function PricingLadder({
   const duplicateRows = new Set(duplicateRateTierIndexes ?? []);
   // A season is saved on its own and has no form field to read errors from.
   const missingBaseRate = !isSeason && showValidationErrors && !draft.hasBaseRate;
+  const liveBasePrice = toNumber(
+    watchedValues.pricingKind === "fixed"
+      ? watchedValues.price
+      : (watchedValues.basePriceDuration?.price ?? watchedValues.price),
+  );
+  const priceTaxHint = (
+    <PriceTaxHint
+      amount={liveBasePrice}
+      currency={currency}
+      storeTaxSettings={storeTaxSettings}
+      taxSettings={watchedValues.taxSettings}
+      priceNegotiable={watchedValues.priceNegotiable}
+    />
+  );
 
   const secondaryOptions = (
     <PricingSecondaryOptions
@@ -74,6 +90,7 @@ export function PricingLadder({
               )}
             </form.AppField>
           </div>
+          {priceTaxHint}
         </div>
         {secondaryOptions}
       </div>
@@ -158,6 +175,8 @@ export function PricingLadder({
           {hasTiers ? t("addRate") : isSeason ? t("addSeasonRate") : t("pricingTiers.enableTiers")}
         </button>
       </div>
+
+      {!isSeason && priceTaxHint}
 
       <PricingModeControl
         draft={draft}

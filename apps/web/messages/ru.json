@@ -152,7 +152,9 @@
       "selectCustomer": "Выберите клиента",
       "createCustomer": "Создать клиента",
       "createNamed": "Создайте «{query}»"
-    }
+    },
+    "net": "без НДС",
+    "gross": "с НДС"
   },
   "auth": {
     "login": "Войти",
@@ -1973,7 +1975,9 @@
         "priceNegotiableNotice": "Цена не требуется. Клиенты увидят, что цена договорная.",
         "priceNegotiableValue": "Цена договорная",
         "searchingProducts": "Поиск товаров...",
-        "suggestionsTitle": "Рекомендации товаров"
+        "suggestionsTitle": "Рекомендации товаров",
+        "vatPreviewGross": "С НДС: {gross} · без НДС: {net} (НДС {rate}%)",
+        "vatPreviewNet": "Без НДС: {net} · с НДС: {gross} (НДС {rate}%)"
       },
       "deleteConfirm": {
         "title": "Удалить этот товар?",
@@ -8450,7 +8454,9 @@
       "unitPrice": "Цена за единицу",
       "total": "Итого",
       "unitIdentifiers": "Идентификаторы: {identifiers}",
-      "insured": "Покрывается страховкой от поломки/кражи"
+      "insured": "Покрывается страховкой от поломки/кражи",
+      "unitNet": "без НДС",
+      "unitGross": "с НДС"
     },
     "totals": {
       "subtotalHT": "Итого (без НДС)",
@@ -8459,7 +8465,8 @@
       "totalTTC": "Итого (с НДС)",
       "discount": "Скидка",
       "totalAfterDiscount": "Итого со скидкой",
-      "deposit": "Залог"
+      "deposit": "Залог",
+      "subtotal": "Подытог"
     },
     "paymentTypes": {
       "rental": "Аренда",

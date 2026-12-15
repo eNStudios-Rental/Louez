@@ -1,4 +1,5 @@
 import { productPromotionSchema } from "./product-promotion";
+import { productTaxSettingsSchema } from "./product";
 import { z } from "zod";
 
 import { isValidImageUrl } from "./image";
@@ -192,6 +193,7 @@ export const storefrontCartLineResolutionSchema = z.discriminatedUnion("status",
     basePeriodMinutes: z.number().nullable(),
     enforceStrictTiers: z.boolean(),
     promotion: productPromotionSchema.nullable().optional(),
+    taxSettings: productTaxSettingsSchema.nullable().optional(),
     pricingTiers: z.array(
       z.object({
         id: z.string(),

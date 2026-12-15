@@ -33,6 +33,7 @@ export const ProductStatsSectionView = ({
   currency,
 }: ProductStatsSectionProps) => {
   const t = useTranslations("dashboard.products.detail.stats");
+  const tCommon = useTranslations("common");
 
   const upcomingCount =
     reservationCounts.pending + reservationCounts.confirmed + reservationCounts.ongoing;
@@ -51,7 +52,7 @@ export const ProductStatsSectionView = ({
   return (
     <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       <ProductStatCard
-        title={t("revenue")}
+        title={`${t("revenue")} (${tCommon("gross")})`}
         value={formatCurrency(revenueStats.allTimeRevenue, currency)}
         icon={Euro}
         trend={{

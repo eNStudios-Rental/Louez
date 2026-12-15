@@ -20,12 +20,12 @@ import {
   Button,
 } from "@louez/ui";
 import { ShieldSolidIcon } from "@louez/ui/icons";
-import type { BookingAttributeAxis } from "@louez/types";
+import type { BookingAttributeAxis, TaxSettings } from "@louez/types";
 import { formatCurrency, formatNumber } from "@louez/utils";
 import { useFormatLocale } from "@/hooks/use-format-locale";
 import { formatStoreDate } from "@/lib/utils/store-date";
 import { settleNegotiableReservationItemPrice } from "../reservation-pricing-actions";
-import { NetGrossPrice } from "../new/utils/net-gross-price";
+import { NetGrossPrice, resolveNetGrossDisplay } from "../new/utils/net-gross-price";
 
 export interface ReservationDisplayItem {
   id: string;
@@ -34,6 +34,10 @@ export interface ReservationDisplayItem {
   unitPrice: string;
   totalPrice: string;
   pricePending?: boolean;
+  taxRate?: string | null;
+  taxAmount?: string | null;
+  priceExclTax?: string | null;
+  totalExclTax?: string | null;
   selectedAttributes?: Record<string, string> | null;
   productSnapshot?: { name?: string; selectedAttributes?: Record<string, string> | null } | null;
   product?: {
@@ -68,6 +72,7 @@ export const ReservationItemsCard = ({
   rental,
   insuredProductIds,
   renderUnitAssignment,
+  taxSettings,
   canWrite = false,
 }: {
   reservation: ReservationItemsDisplay;
@@ -81,6 +86,7 @@ export const ReservationItemsCard = ({
   rental: number;
   insuredProductIds: ReadonlySet<string>;
   renderUnitAssignment?: (item: ReservationDisplayItem) => ReactNode;
+  taxSettings?: TaxSettings | null;
   canWrite?: boolean;
 }) => {
   const t = useTranslations("dashboard.reservations");
@@ -90,6 +96,78 @@ export const ReservationItemsCard = ({
   const [isSavingPrice, startSavingPrice] = useTransition();
   const [priceInputs, setPriceInputs] = useState<Record<string, string>>({});
   const [priceSaveError, setPriceSaveError] = useState(false);
+
+  const parseAmount = (value: string | null | undefined, fallback = 0) => {
+    const parsed = parseFloat(value ?? "");
+    return Number.isFinite(parsed) ? parsed : fallback;
+  };
+
+  const displayMode = taxSettings?.displayMode ?? "inclusive";
+  const storedUnitLabel = displayMode === "exclusive" ? tCommon("net") : tCommon("gross");
+  const subtotalAmountValue = parseAmount(reservation.subtotalAmount);
+  const persistedSubtotalExclTax =
+    reservation.subtotalExclTax != null ? parseAmount(reservation.subtotalExclTax) : null;
+  const persistedTaxAmount =
+    reservation.taxAmount != null ? parseAmount(reservation.taxAmount) : null;
+  const persistedTaxRate =
+    reservation.taxRate != null ? parseAmount(reservation.taxRate) : null;
+  const taxEnabled = taxSettings
+    ? taxSettings.enabled
+    : persistedTaxAmount !== null || persistedSubtotalExclTax !== null;
+  const effectiveTaxRate =
+    persistedTaxRate ?? (taxSettings?.enabled ? taxSettings.defaultRate : null);
+  const resolvedSubtotal = resolveNetGrossDisplay({
+    amount: subtotalAmountValue,
+    taxSettings,
+    vatRate: taxEnabled ? effectiveTaxRate : null,
+  });
+  const netSubtotal = persistedSubtotalExclTax ?? resolvedSubtotal.net;
+  const taxAmountValue = persistedTaxAmount ?? resolvedSubtotal.tax;
+  const grossSubtotal =
+    displayMode === "inclusive" ? subtotalAmountValue : netSubtotal + taxAmountValue;
+  const showTaxBreakdown =
+    taxEnabled &&
+    (persistedTaxAmount !== null ||
+      persistedSubtotalExclTax !== null ||
+      effectiveTaxRate !== null);
+
+  const rateGroupsMap = new Map<string, { rate: number; taxAmount: number }>();
+  for (const item of reservation.items || []) {
+    if (item.taxRate == null || item.taxAmount == null) continue;
+    const rate = parseFloat(item.taxRate);
+    const amount = parseFloat(item.taxAmount);
+    if (!Number.isFinite(rate) || !Number.isFinite(amount)) continue;
+    const key = rate.toFixed(2);
+    const group = rateGroupsMap.get(key) ?? { rate, taxAmount: 0 };
+    group.taxAmount = Math.round((group.taxAmount + amount) * 100) / 100;
+    rateGroupsMap.set(key, group);
+  }
+  const vatLines = [...rateGroupsMap.values()].sort((a, b) => a.rate - b.rate);
+  if (vatLines.length === 0) {
+    vatLines.push({ rate: effectiveTaxRate ?? 0, taxAmount: taxAmountValue });
+  } else {
+    const vatLinesSum = vatLines.reduce((sum, line) => sum + line.taxAmount, 0);
+    const remainingTax = Math.round((taxAmountValue - vatLinesSum) * 100) / 100;
+    if (Math.abs(remainingTax) > 0.02) {
+      const targetRate = effectiveTaxRate ?? vatLines[0].rate;
+      const key = targetRate.toFixed(2);
+      const existing = rateGroupsMap.get(key);
+      if (existing) {
+        existing.taxAmount = Math.round((existing.taxAmount + remainingTax) * 100) / 100;
+      } else {
+        vatLines.push({ rate: targetRate, taxAmount: remainingTax });
+        vatLines.sort((a, b) => a.rate - b.rate);
+      }
+    }
+  }
+
+  const getItemPreviewVatRate = (item: ReservationDisplayItem): number | null => {
+    if (item.taxRate != null) {
+      const rate = parseFloat(item.taxRate);
+      if (Number.isFinite(rate)) return rate;
+    }
+    return taxSettings?.enabled ? taxSettings.defaultRate : null;
+  };
 
   const handleSetPrice = (event: FormEvent<HTMLFormElement>, item: ReservationDisplayItem) => {
     event.preventDefault();
@@ -187,8 +265,12 @@ export const ReservationItemsCard = ({
               <TableRow className="bg-muted/30">
                 <TableHead>{t("productName")}</TableHead>
                 <TableHead className="text-center w-20">{t("productQty")}</TableHead>
-                <TableHead className="text-right w-28">{t("productUnitPrice")}</TableHead>
-                <TableHead className="text-right w-28">{t("productTotal")}</TableHead>
+                <TableHead className="text-right w-28">
+                  {t("productUnitPrice")} ({storedUnitLabel})
+                </TableHead>
+                <TableHead className="text-right w-28">
+                  {t("productTotal")} ({storedUnitLabel})
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -282,6 +364,8 @@ export const ReservationItemsCard = ({
                                     <NetGrossPrice
                                       amount={Number(priceInputs[item.id])}
                                       currency={currency}
+                                      taxSettings={taxSettings}
+                                      vatRate={getItemPreviewVatRate(item)}
                                       locale={formatLocale}
                                       align="left"
                                       size="sm"
@@ -322,32 +406,29 @@ export const ReservationItemsCard = ({
         {/* Pricing summary */}
         <div className="flex justify-end pt-4">
           <div className="w-full sm:w-64 space-y-2 text-sm">
-            {reservation.taxAmount && parseFloat(reservation.taxAmount) > 0 ? (
+            {showTaxBreakdown ? (
               <>
                 <div className="flex justify-between text-muted-foreground">
                   <span>{t("subtotalExclTax")}</span>
-                  <span>
-                    {formatCurrency(
-                      parseFloat(reservation.subtotalExclTax || reservation.subtotalAmount),
-                      currency,
-                      formatLocale,
-                    )}
-                  </span>
+                  <span>{formatCurrency(netSubtotal, currency, formatLocale)}</span>
                 </div>
-                <div className="flex justify-between text-muted-foreground">
-                  <span>
-                    {t("taxLine", {
-                      rate: formatNumber(parseFloat(reservation.taxRate || "0"), 2, formatLocale),
-                    })}
-                  </span>
-                  <span>
-                    {formatCurrency(parseFloat(reservation.taxAmount), currency, formatLocale)}
-                  </span>
-                </div>
+                {vatLines.map((line) => (
+                  <div
+                    key={`vat-${line.rate}`}
+                    className="flex justify-between text-muted-foreground"
+                  >
+                    <span>
+                      {t("taxLine", {
+                        rate: formatNumber(line.rate, 2, formatLocale),
+                      })}
+                    </span>
+                    <span>{formatCurrency(line.taxAmount, currency, formatLocale)}</span>
+                  </div>
+                ))}
                 <div className="flex justify-between">
                   <span>{t("subtotalInclTax")}</span>
                   <span className="font-medium">
-                    {formatCurrency(parseFloat(reservation.subtotalAmount), currency, formatLocale)}
+                    {formatCurrency(grossSubtotal, currency, formatLocale)}
                   </span>
                 </div>
               </>
@@ -355,7 +436,7 @@ export const ReservationItemsCard = ({
               <div className="flex justify-between">
                 <span className="text-muted-foreground">{t("subtotalRental")}</span>
                 <span className="font-medium">
-                  {formatCurrency(parseFloat(reservation.subtotalAmount), currency, formatLocale)}
+                  {formatCurrency(subtotalAmountValue, currency, formatLocale)}
                 </span>
               </div>
             )}

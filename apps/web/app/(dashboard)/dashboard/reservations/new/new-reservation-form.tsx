@@ -39,7 +39,7 @@ import {
   DialogTitle,
 } from "@louez/ui";
 import { Label } from "@louez/ui";
-import { cn, formatCurrency } from "@louez/utils";
+import { cn, formatCurrency, getCurrencySymbol } from "@louez/utils";
 
 import { invalidateReservationList } from "@/lib/orpc/invalidation";
 import { trackOpenReplayEvent } from "@/lib/openreplay/client";
@@ -153,7 +153,10 @@ export function NewReservationForm({
   storeLongitude,
   storeAddress,
   storeLocations,
+  taxSettings,
+  currency,
 }: NewReservationFormProps & { onReservationCreated: () => void }) {
+  const currencySymbol = getCurrencySymbol(currency);
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
@@ -2085,6 +2088,8 @@ export function NewReservationForm({
                   calculateDurationForMode={calculateDurationForMode}
                   getProductPricingDetails={getProductPricingDetails}
                   getCustomItemTotal={getCustomItemTotal}
+                  taxSettings={taxSettings}
+                  currency={currency}
                 />
               </div>
 
@@ -2093,7 +2098,7 @@ export function NewReservationForm({
                   <NewReservationStepDelivery
                     deliverySettings={deliverySettings}
                     subtotal={subtotal + tulipInsuranceAmount}
-                    currency="PLN"
+                    currency={currency}
                     storeAddress={storeAddress}
                     locations={storeLocations}
                     isDeliveryForced={delivery.isDeliveryForced}
@@ -2191,6 +2196,8 @@ export function NewReservationForm({
                 sendConfirmationEmail={sendConfirmationEmail}
                 onSendConfirmationEmailChange={setSendConfirmationEmail}
                 onNavigateToSection={scrollToSection}
+                taxSettings={taxSettings}
+                currency={currency}
               />
             </aside>
           </div>
@@ -2280,6 +2287,8 @@ export function NewReservationForm({
         willSendConfirmationEmail={confirmDrawer.asQuote || sendConfirmationEmail}
         periodWarnings={periodWarnings}
         availabilityWarnings={availabilityWarnings}
+        taxSettings={taxSettings}
+        currency={currency}
       />
 
       {/* Custom Item Dialog */}
@@ -2355,7 +2364,7 @@ export function NewReservationForm({
                       className="pr-8"
                     />
                     <span className="text-muted-foreground absolute top-1/2 right-3 -translate-y-1/2 text-sm">
-                      zł
+                      {currencySymbol}
                     </span>
                   </div>
                 </div>
@@ -2423,7 +2432,7 @@ export function NewReservationForm({
                           className="pr-8"
                         />
                         <span className="text-muted-foreground absolute top-1/2 right-3 -translate-y-1/2 text-sm">
-                          zł
+                          {currencySymbol}
                         </span>
                       </div>
                     </div>
@@ -2444,7 +2453,7 @@ export function NewReservationForm({
                           className="pr-12"
                         />
                         <span className="text-muted-foreground absolute top-1/2 right-3 -translate-y-1/2 text-sm">
-                          zł/
+                          {currencySymbol}/
                           {customItemForm.pricingMode === "hour"
                             ? t("perHour")
                             : customItemForm.pricingMode === "week"
@@ -2458,9 +2467,14 @@ export function NewReservationForm({
                     Number(customItemForm.unitPrice) > 0) && (
                     <div className="flex items-start justify-between rounded-md border bg-background/80 px-3 py-2 text-xs">
                       <span className="text-muted-foreground">
-                        Podgląd ceny pozycji (Netto / Brutto)
+                        Podgląd ceny pozycji ({tCommon("net")} / {tCommon("gross")})
                       </span>
-                      <NetGrossPrice amount={Number(customItemForm.totalPrice) || 0} size="sm" />
+                      <NetGrossPrice
+                        amount={Number(customItemForm.totalPrice) || 0}
+                        currency={currency}
+                        taxSettings={taxSettings}
+                        size="sm"
+                      />
                     </div>
                   )}
                 </div>
@@ -2539,13 +2553,21 @@ export function NewReservationForm({
                     <div className="grid gap-3 text-xs sm:grid-cols-3">
                       <div className="space-y-1">
                         <p className="text-muted-foreground">{t("bulkDiscount.beforePrice")}</p>
-                        <NetGrossPrice amount={line.beforeAmount} align="left" size="sm" />
+                        <NetGrossPrice
+                          amount={line.beforeAmount}
+                          currency={currency}
+                          taxSettings={taxSettings}
+                          align="left"
+                          size="sm"
+                        />
                       </div>
                       <div className="space-y-1">
                         <p className="text-muted-foreground">{t("bulkDiscount.discountAmount")}</p>
                         <NetGrossPrice
                           amount={line.discountAmount}
                           prefix="-"
+                          currency={currency}
+                          taxSettings={taxSettings}
                           align="left"
                           size="sm"
                           netClassName="text-green-600"
@@ -2553,7 +2575,13 @@ export function NewReservationForm({
                       </div>
                       <div className="space-y-1">
                         <p className="text-muted-foreground">{t("bulkDiscount.finalPrice")}</p>
-                        <NetGrossPrice amount={line.finalAmount} align="left" size="sm" />
+                        <NetGrossPrice
+                          amount={line.finalAmount}
+                          currency={currency}
+                          taxSettings={taxSettings}
+                          align="left"
+                          size="sm"
+                        />
                       </div>
                     </div>
                   </div>
@@ -2604,6 +2632,8 @@ export function NewReservationForm({
                   </span>
                   <NetGrossPrice
                     amount={priceOverrideDialog.calculatedPrice}
+                    currency={currency}
+                    taxSettings={taxSettings}
                     suffix={`/${getPricingUnitLabel(priceOverrideDialog.pricingMode)}`}
                   />
                 </div>
@@ -2636,9 +2666,9 @@ export function NewReservationForm({
                   placeholder={t("priceOverride.newPricePlaceholder")}
                   suffix={
                     priceOverrideDialog.mode === "unit"
-                      ? `zł/${getPricingUnitLabel(priceOverrideDialog.pricingMode)}`
+                      ? `${currencySymbol}/${getPricingUnitLabel(priceOverrideDialog.pricingMode)}`
                       : priceOverrideDialog.mode === "total"
-                        ? "zł"
+                        ? currencySymbol
                         : "%"
                   }
                   ariaLabel={t("priceOverride.newPrice")}
@@ -2655,6 +2685,8 @@ export function NewReservationForm({
                     </span>
                     <NetGrossPrice
                       amount={resolvedOverrideUnitPrice}
+                      currency={currency}
+                      taxSettings={taxSettings}
                       suffix={`/${getPricingUnitLabel(priceOverrideDialog.pricingMode)}`}
                     />
                   </div>
@@ -2662,14 +2694,22 @@ export function NewReservationForm({
                     <span className="text-muted-foreground">
                       {t("priceOverride.totalForPeriod")}
                     </span>
-                    <NetGrossPrice amount={resolvedOverrideUnitPrice * priceOverrideDivisor} />
+                    <NetGrossPrice
+                      amount={resolvedOverrideUnitPrice * priceOverrideDivisor}
+                      currency={currency}
+                      taxSettings={taxSettings}
+                    />
                   </div>
                   {Math.abs(resolvedOverrideUnitPrice - priceOverrideDialog.currentPrice) >=
                     0.005 && (
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-muted-foreground">
                         vs.{" "}
-                        {formatCurrency(priceOverrideDialog.currentPrice * priceOverrideDivisor)}
+                        {formatCurrency(
+                          priceOverrideDialog.currentPrice * priceOverrideDivisor,
+                          currency,
+                          formatLocale,
+                        )}
                       </span>
                       <span
                         className={cn(
@@ -2682,6 +2722,8 @@ export function NewReservationForm({
                         {formatCurrency(
                           Math.abs(resolvedOverrideUnitPrice - priceOverrideDialog.currentPrice) *
                             priceOverrideDivisor,
+                          currency,
+                          formatLocale,
                         )}
                       </span>
                     </div>

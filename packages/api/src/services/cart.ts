@@ -12,6 +12,7 @@ import type {
   CombinationResolutionResult,
   PricingKind,
   PricingMode,
+  ProductTaxSettings,
   StockKind,
   UnitAttributes,
 } from "@louez/types";
@@ -58,6 +59,7 @@ type CartLineResolution =
       price: number;
       priceNegotiable: boolean;
       promotion?: ProductPromotion | null;
+      taxSettings?: ProductTaxSettings | null;
       deposit: number;
       maxQuantity: StockQuantityLimit;
       quantity: number;
@@ -358,6 +360,7 @@ export async function resolveStorefrontCart(
       price: Number(product.price),
       priceNegotiable: product.priceNegotiable,
       promotion: product.promotion,
+      taxSettings: product.taxSettings ?? null,
       deposit: Number(product.deposit || 0),
       maxQuantity: maxQuantity === null ? null : Math.max(1, maxQuantity),
       quantity: line.quantity,

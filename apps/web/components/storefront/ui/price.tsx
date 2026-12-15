@@ -1,7 +1,10 @@
 "use client";
 
-import { cn } from "@louez/utils";
+import { useTranslations } from "next-intl";
 
+import { cn, resolvePriceDisplay } from "@louez/utils";
+
+import { useStoreTaxSettings } from "@/contexts/store-context";
 import { useFormatMoney } from "@/hooks/use-format-money";
 
 type PriceSize = "sm" | "md" | "lg" | "xl";
@@ -19,6 +22,10 @@ interface PriceProps {
   per?: string | null;
   /** Plain suffix without the slash ("Forfait", "TTC"). */
   label?: string | null;
+  /** Effective VAT rate for this product; defaults to the store rate. */
+  taxRate?: number | null;
+  /** Amount outside the VAT base (deposit, insurance, payment, damage estimate). */
+  taxExempt?: boolean;
   size?: PriceSize;
   /** `primary` is for the one total that matters on the screen. */
   tone?: PriceTone;
@@ -49,16 +56,50 @@ export const Price = ({
   compareAt,
   per,
   label,
+  taxRate,
+  taxExempt = false,
   size = "md",
   tone = "default",
   className,
 }: PriceProps) => {
   const formatMoney = useFormatMoney();
+  const t = useTranslations("common");
+  const tax = useStoreTaxSettings();
   const suffix = per ? `/ ${per}` : label;
 
-  // Assume amount is gross (brutto)
-  const vatRate = 0.23; // 23% VAT
-  const amountNet = Math.round(amount / (1 + vatRate));
+  const resolveLine = (value: number) =>
+    resolvePriceDisplay({
+      amount: value,
+      displayMode: tax?.displayMode ?? "inclusive",
+      taxRate: taxRate !== undefined ? taxRate : tax?.defaultRate,
+    });
+
+  // Taxes are active only when the store enables them, the amount is taxable,
+  // and the resolved rate is not null.
+  const resolution = tax?.enabled && !taxExempt ? resolveLine(amount) : null;
+  const hasTaxSplit = resolution !== null && resolution.rate !== null;
+
+  const taxDisplay = (() => {
+    if (!resolution || !hasTaxSplit) return null;
+
+    const primary = resolution.storedMode === "gross" ? resolution.gross : resolution.net;
+    const secondary = resolution.storedMode === "gross" ? resolution.net : resolution.gross;
+    const primaryLabel = resolution.storedMode === "gross" ? t("gross") : t("net");
+    const secondaryLabel = resolution.storedMode === "gross" ? t("net") : t("gross");
+    const compareValue =
+      compareAt != null && compareAt > amount
+        ? (() => {
+            const compareResolution = resolveLine(compareAt);
+            return resolution.storedMode === "gross"
+              ? compareResolution.gross
+              : compareResolution.net;
+          })()
+        : null;
+
+    return { primary, secondary, primaryLabel, secondaryLabel, compareValue };
+  })();
+
+  const singleCompareAt = compareAt != null && compareAt > amount ? compareAt : null;
 
   return (
     <span
@@ -69,25 +110,55 @@ export const Price = ({
       )}
       data-slot="price"
     >
-      <span className="inline-flex flex-wrap items-baseline gap-x-1">
-        {compareAt != null && compareAt > amount ? (
-          <s className={cn("font-normal text-muted-foreground", SUFFIX_CLASS_NAMES[size])}>
-            {formatMoney(Math.round(compareAt / (1 + vatRate)))}
-          </s>
-        ) : null}
-        <data
-          value={amountNet}
-          className={cn("font-semibold tracking-tight", AMOUNT_CLASS_NAMES[size])}
-        >
-          {formatMoney(amountNet)}
-        </data>
-        <span className={cn("font-normal text-muted-foreground", SUFFIX_CLASS_NAMES[size])}>
-          netto {suffix ? suffix : ""}
+      {taxDisplay ? (
+        <>
+          <span className="inline-flex flex-wrap items-baseline gap-x-1">
+            {taxDisplay.compareValue != null ? (
+              <s className={cn("font-normal text-muted-foreground", SUFFIX_CLASS_NAMES[size])}>
+                {formatMoney(taxDisplay.compareValue)}
+              </s>
+            ) : null}
+            <data
+              value={taxDisplay.primary}
+              className={cn("font-semibold tracking-tight", AMOUNT_CLASS_NAMES[size])}
+            >
+              {formatMoney(taxDisplay.primary)}
+            </data>
+            <span className={cn("font-normal text-muted-foreground", SUFFIX_CLASS_NAMES[size])}>
+              {taxDisplay.primaryLabel}
+              {suffix ? ` ${suffix}` : ""}
+            </span>
+          </span>
+          <span
+            className={cn(
+              "font-normal text-muted-foreground",
+              "text-[0.75em] opacity-80 mt-0.5",
+            )}
+          >
+            {formatMoney(taxDisplay.secondary)} {taxDisplay.secondaryLabel}
+            {suffix ? ` ${suffix}` : ""}
+          </span>
+        </>
+      ) : (
+        <span className="inline-flex flex-wrap items-baseline gap-x-1">
+          {singleCompareAt != null ? (
+            <s className={cn("font-normal text-muted-foreground", SUFFIX_CLASS_NAMES[size])}>
+              {formatMoney(singleCompareAt)}
+            </s>
+          ) : null}
+          <data
+            value={amount}
+            className={cn("font-semibold tracking-tight", AMOUNT_CLASS_NAMES[size])}
+          >
+            {formatMoney(amount)}
+          </data>
+          {suffix ? (
+            <span className={cn("font-normal text-muted-foreground", SUFFIX_CLASS_NAMES[size])}>
+              {suffix}
+            </span>
+          ) : null}
         </span>
-      </span>
-      <span className={cn("font-normal text-muted-foreground", "text-[0.75em] opacity-80 mt-0.5")}>
-        {formatMoney(amount)} brutto {suffix ? suffix : ""}
-      </span>
+      )}
     </span>
   );
 };
