@@ -107,7 +107,7 @@ export const ReservationItemsCard = ({
               ) : null}
             </dt>
             <dd>
-              <Price amount={deposit} size="sm" />
+              <Price amount={deposit} taxExempt size="sm" />
             </dd>
           </div>
         ) : null}
@@ -115,7 +115,7 @@ export const ReservationItemsCard = ({
           <div className="flex justify-between gap-4 text-destructive">
             <dt>{t("damageFees")}</dt>
             <dd>
-              <Price amount={damageFees} size="sm" className="text-destructive" />
+              <Price amount={damageFees} taxExempt size="sm" className="text-destructive" />
             </dd>
           </div>
         ) : null}
@@ -129,7 +129,7 @@ export const ReservationItemsCard = ({
           <div className="flex justify-between gap-4 text-success">
             <dt>{t("amountPaid")}</dt>
             <dd>
-              <Price amount={amountPaid} size="sm" className="text-success" />
+              <Price amount={amountPaid} taxExempt size="sm" className="text-success" />
             </dd>
           </div>
         ) : null}
@@ -137,7 +137,7 @@ export const ReservationItemsCard = ({
           <div className="flex justify-between gap-4 text-warning">
             <dt>{t("remainingDue")}</dt>
             <dd>
-              <Price amount={total - amountPaid} size="sm" className="text-warning" />
+              <Price amount={total - amountPaid} taxExempt size="sm" className="text-warning" />
             </dd>
           </div>
         ) : null}

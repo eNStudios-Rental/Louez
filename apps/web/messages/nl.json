@@ -152,7 +152,9 @@
       "selectCustomer": "Selecteer een klant",
       "createCustomer": "Klant aanmaken",
       "createNamed": "“{query}” aanmaken"
-    }
+    },
+    "net": "excl. btw",
+    "gross": "incl. btw"
   },
   "auth": {
     "login": "Inloggen",
@@ -1915,7 +1917,9 @@
           "scheduled": "Gepland",
           "expired": "Afgelopen",
           "none": "Niet ingesteld"
-        }
+        },
+        "vatPreviewGross": "Incl. btw: {gross} · excl. btw: {net} (btw {rate}%)",
+        "vatPreviewNet": "Excl. btw: {net} · incl. btw: {gross} (btw {rate}%)"
       },
       "deleteConfirm": {
         "title": "Dit product verwijderen?",
@@ -8402,7 +8406,9 @@
       "unitPrice": "Eenheidsprijs",
       "total": "Totaal",
       "unitIdentifiers": "Identificatoren: {identifiers}",
-      "insured": "Gedekt door breuk-/diefstaldekking"
+      "insured": "Gedekt door breuk-/diefstaldekking",
+      "unitNet": "excl. btw",
+      "unitGross": "incl. btw"
     },
     "totals": {
       "subtotalHT": "Subtotaal (excl. BTW)",
@@ -8411,7 +8417,8 @@
       "totalTTC": "Totaal (incl. BTW)",
       "discount": "Korting",
       "totalAfterDiscount": "Totaal na korting",
-      "deposit": "Borg"
+      "deposit": "Borg",
+      "subtotal": "Subtotaal"
     },
     "paymentTypes": {
       "rental": "Verhuur",

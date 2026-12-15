@@ -18,6 +18,8 @@ import type { BookingPrice } from "./use-booking-price";
 interface PriceSummaryProps {
   price: BookingPrice;
   priceNegotiable: boolean;
+  /** Effective VAT rate of the product; extras carry their own rate. */
+  taxRate?: number | null;
   /** The product's seasons, so the price split matches the calendar colours. */
   seasons?: SeasonalPricingConfig[];
   /** Rented duration ("3 jours") or "Forfait", shown next to the subtotal. */
@@ -32,6 +34,7 @@ interface PriceSummaryProps {
 export const PriceSummary = ({
   price,
   priceNegotiable,
+  taxRate,
   seasons,
   durationLabel,
 }: PriceSummaryProps) => {
@@ -63,6 +66,7 @@ export const PriceSummary = ({
                 <Price
                   amount={price.subtotal}
                   compareAt={price.discountPercent !== null ? price.originalSubtotal : null}
+                  taxRate={taxRate}
                   size="sm"
                 />
               </dd>
@@ -75,7 +79,12 @@ export const PriceSummary = ({
                       <span className="truncate">{share.name ?? ts("baseSeason")}</span>
                     </dt>
                     <dd>
-                      <Price amount={share.subtotal} size="sm" className="text-muted-foreground" />
+                      <Price
+                        amount={share.subtotal}
+                        taxRate={taxRate}
+                        size="sm"
+                        className="text-muted-foreground"
+                      />
                     </dd>
                   </div>
                 ))
@@ -87,6 +96,7 @@ export const PriceSummary = ({
                   −
                   <Price
                     amount={price.originalSubtotal - price.subtotal}
+                    taxRate={taxRate}
                     size="sm"
                     className="text-success"
                   />
@@ -102,7 +112,7 @@ export const PriceSummary = ({
               {extra.quantity > 1 ? ` ×${extra.quantity}` : null}
             </dt>
             <dd>
-              <Price amount={extra.amount} size="sm" />
+              <Price amount={extra.amount} taxRate={extra.taxRate} size="sm" />
             </dd>
           </div>
         ))}
@@ -110,7 +120,7 @@ export const PriceSummary = ({
           <div className="flex items-baseline justify-between gap-4 border-t pt-2">
             <dt className="text-base font-medium">{t("total")}</dt>
             <dd>
-              <Price amount={price.total} size="lg" tone="primary" />
+              <Price amount={price.total} taxRate={taxRate} size="lg" tone="primary" />
             </dd>
           </div>
         ) : null}
@@ -131,6 +141,7 @@ export const PriceSummary = ({
             <dd>
               <Price
                 amount={price.deposit}
+                taxExempt
                 size="sm"
                 className="text-muted-foreground"
               />

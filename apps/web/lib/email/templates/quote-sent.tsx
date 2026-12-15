@@ -45,6 +45,10 @@ interface QuoteSentEmailProps {
   customContent?: EmailCustomContent;
   locale?: EmailLocale;
   currency?: string;
+  taxEnabled?: boolean;
+  taxRate?: number | null;
+  subtotalExclTax?: number | null;
+  taxAmount?: number | null;
 }
 
 export function QuoteSentEmail({
@@ -68,6 +72,10 @@ export function QuoteSentEmail({
   customContent,
   locale = "fr",
   currency = "PLN",
+  taxEnabled = false,
+  taxRate,
+  subtotalExclTax,
+  taxAmount,
 }: QuoteSentEmailProps) {
   const t = getEmailTranslations(locale);
   const messages = t.quoteSent;
@@ -91,6 +99,26 @@ export function QuoteSentEmail({
     },
     { name: customerFirstName, number: reservationNumber },
   );
+
+  const showTaxRows = taxEnabled && taxAmount != null && taxAmount > 0 && subtotalExclTax != null;
+  const totals = [
+    ...(showTaxRows
+      ? [
+          { label: tc.subtotalExclTax, amount: subtotalExclTax },
+          { label: tc.taxAmount.replace("{rate}", String(taxRate ?? 0)), amount: taxAmount },
+          // The tax engine computes its base after the discount and including delivery,
+          // so the gross subtotal is their sum and the discount row would double count.
+          {
+            label: tc.subtotalInclTax,
+            amount: Math.round((subtotalExclTax + taxAmount) * 100) / 100,
+          },
+        ]
+      : [
+          { label: tc.subtotal, amount: subtotal },
+          ...(discountAmount > 0 ? [{ label: tc.discount, amount: -discountAmount }] : []),
+        ]),
+    { label: tc.totalToPay, amount: total, bold: true },
+  ];
 
   return (
     <BaseLayout
@@ -138,15 +166,7 @@ export function QuoteSentEmail({
 
       <EmailText bold>{messages.yourQuote}</EmailText>
 
-      <ItemsTable
-        items={items}
-        totals={[
-          { label: tc.subtotal, amount: subtotal },
-          ...(discountAmount > 0 ? [{ label: tc.discount, amount: -discountAmount }] : []),
-          { label: tc.totalToPay, amount: total, bold: true },
-        ]}
-        formatCurrency={formatCurrency}
-      />
+      <ItemsTable items={items} totals={totals} formatCurrency={formatCurrency} />
 
       <CtaButton href={reservationUrl} label={messages.viewQuote} primaryColor={primaryColor} />
 

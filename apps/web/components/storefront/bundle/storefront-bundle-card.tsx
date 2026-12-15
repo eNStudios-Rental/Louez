@@ -7,6 +7,8 @@ import { isFixedPriceProduct, pricingModeToMinutes } from "@louez/utils";
 
 import { ProductImage } from "@/components/product/product-image";
 import { Price } from "@/components/storefront/ui/price";
+import { useStoreTaxSettings } from "@/contexts/store-context";
+import { getProductTaxRate } from "@/hooks/use-product-tax-rate";
 import { usePeriodLabel } from "@/hooks/use-period-label";
 import type { StorefrontProductBundle } from "@/lib/storefront/bundles.queries";
 import { parseStorefrontDecimal } from "@/lib/utils/util.storefront-product-pricing";
@@ -18,6 +20,7 @@ interface StorefrontBundleCardProps {
 
 export const StorefrontBundleCard = ({ bundle, onSelectBundle }: StorefrontBundleCardProps) => {
   const formatPeriodLabel = usePeriodLabel();
+  const storeTaxSettings = useStoreTaxSettings();
   const totalUnits = bundle.items.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
@@ -83,7 +86,12 @@ export const StorefrontBundleCard = ({ bundle, onSelectBundle }: StorefrontBundl
                 </div>
                 {unitPrice > 0 ? (
                   <div className="shrink-0">
-                    <Price amount={unitPrice * item.quantity} size="sm" per={per} />
+                    <Price
+                      amount={unitPrice * item.quantity}
+                      taxRate={getProductTaxRate(storeTaxSettings, item.product.taxSettings)}
+                      size="sm"
+                      per={per}
+                    />
                   </div>
                 ) : null}
               </li>

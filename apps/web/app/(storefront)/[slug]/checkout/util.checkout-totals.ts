@@ -1,3 +1,6 @@
+import type { TaxSettings } from "@louez/types";
+import { calculateTaxBreakdown, taxSettingsToConfig } from "@louez/utils";
+
 import type { ReservationMode } from "./checkout.types";
 
 /** Stripe refuses charges under this amount; mirrors the server rule. */
@@ -14,12 +17,24 @@ export interface CheckoutTotalsInput {
   /** Online deposit percentage (1-100); 100 = full payment. */
   depositPercentage: number;
   reservationMode: ReservationMode;
+  taxSettings?: TaxSettings;
+  /**
+   * Per-line rental amounts and effective VAT rates. When present, the tax
+   * breakdown follows the server's per-line rule; when absent, the whole
+   * subtotal uses the store rate.
+   */
+  lines?: Array<{ amount: number; taxRate: number | null }>;
 }
 
 export interface CheckoutTotals {
   subtotalWithInsurance: number;
-  /** What the reservation costs: subtotal − promo + delivery + insurance. */
+  /** What the reservation costs, VAT included: the amount actually charged. */
   total: number;
+  taxEnabled: boolean;
+  /** Total excluding VAT (delivery taxed at the store rate, insurance exempt). */
+  subtotalExclTax: number;
+  /** VAT amount included in `total`; 0 when taxes are disabled. */
+  taxAmount: number;
   isPartialPayment: boolean;
   /** Charged at checkout in payment mode (full total or the deposit). */
   amountDueNow: number;
@@ -72,17 +87,49 @@ export const calculateCheckoutTotals = ({
   insuranceAmount,
   depositPercentage,
   reservationMode,
+  taxSettings,
+  lines,
 }: CheckoutTotalsInput): CheckoutTotals => {
   const subtotalWithInsurance = roundToCents(subtotal + insuranceAmount);
-  const total = roundToCents(
-    Math.max(0, subtotal - discountAmount) + deliveryFee + insuranceAmount,
-  );
+  const taxConfig = taxSettingsToConfig(taxSettings);
+  const taxableLines =
+    lines !== undefined
+      ? lines.map((line, index) => ({
+          id: `item:${index}`,
+          amount: line.amount,
+          taxRate: line.taxRate,
+        }))
+      : [
+          {
+            id: "items",
+            amount: subtotal,
+            taxRate: taxConfig?.enabled ? taxConfig.rate : null,
+          },
+        ];
+  const taxCalculation = calculateTaxBreakdown({
+    lines: [
+      ...taxableLines,
+      ...(insuranceAmount > 0
+        ? [{ id: "insurance", amount: insuranceAmount, taxRate: null }]
+        : []),
+    ],
+    deliveryFee,
+    discountAmount: Math.min(Math.max(0, discountAmount), Math.max(0, subtotal)),
+    taxConfig,
+  });
+  const total = roundToCents(taxCalculation.totalInclTax);
+  const taxEnabled = taxConfig?.enabled ?? false;
+  const subtotalExclTax = roundToCents(taxCalculation.subtotalExclTax);
+  const taxAmount = taxEnabled ? roundToCents(taxCalculation.taxAmount) : 0;
   const isPartialPayment = reservationMode === "payment" && depositPercentage < 100;
 
   if (!isPartialPayment) {
     return {
       subtotalWithInsurance,
       total,
+      taxEnabled,
+      subtotalExclTax,
+      taxAmount,
       isPartialPayment: false,
       amountDueNow: reservationMode === "payment" ? total : 0,
       remainingAmount: reservationMode === "payment" ? 0 : total,
@@ -95,6 +142,9 @@ export const calculateCheckoutTotals = ({
   return {
     subtotalWithInsurance,
     total,
+    taxEnabled,
+    subtotalExclTax,
+    taxAmount,
     isPartialPayment: true,
     amountDueNow,
     remainingAmount: roundToCents(total - amountDueNow),

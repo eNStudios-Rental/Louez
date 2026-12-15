@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
-import type { PricingKind, StoreSettings, StoreTheme } from "@louez/types";
+import type { PricingKind, ProductTaxSettings, StoreSettings, StoreTheme } from "@louez/types";
 import type { ReactElement } from "react";
-import { isFixedPriceProduct, minutesToPriceDuration, toAbsoluteUrl } from "@louez/utils";
+import {
+  isFixedPriceProduct,
+  minutesToPriceDuration,
+  resolveProductPriceDisplay,
+  toAbsoluteUrl,
+} from "@louez/utils";
 import { type Locale, defaultLocale, locales } from "@/i18n/config";
 import { isStandaloneMode } from "@/lib/deployment";
 import { env } from "@/env";
@@ -91,6 +96,8 @@ export interface ProductSeoData {
    * does not see. See `getStorefrontPricingSummary`.
    */
   price: string;
+  /** Product-level VAT override; omitted products inherit the store rate. */
+  taxSettings?: ProductTaxSettings | null;
   deposit?: string | null;
   images?: string[] | null;
   quantity: number;
@@ -292,7 +299,7 @@ export function generateProductMetadata(
   const { path = "", locale } = options;
 
   const currency = store.settings?.currency || "PLN";
-  const priceFormatted = formatPrice(parseFloat(product.price), currency, locale);
+  const priceFormatted = formatPrice(getPriceInclTax(store, product), currency, locale);
 
   const isPl = locale === "pl" || env.NEXT_PUBLIC_FORMAT_LOCALE?.startsWith("pl");
   const defaultTitle = isPl
@@ -445,7 +452,7 @@ export function generateLocalBusinessSchema(
 export function generateProductSchema(store: StoreSeoData, product: ProductSeoData): object {
   const currency = store.settings?.currency || "PLN";
   const canonicalUrl = getCanonicalUrl(store.slug, getProductPath(product));
-  const price = parseFloat(product.price);
+  const price = getPriceInclTax(store, product);
   const referenceQuantity = getPriceReferenceQuantity(product);
 
   // Google drops offers whose price has silently expired. A rental rate is a
@@ -595,7 +602,7 @@ export function generateItemListSchema(
         }),
         offers: {
           "@type": "Offer",
-          price: parseFloat(product.price),
+          price: getPriceInclTax(store, product),
           priceCurrency: store.settings?.currency || "PLN",
           availability:
             product.quantity > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
@@ -614,6 +621,18 @@ export { stripHtml, truncateText };
 /**
  * Format price with currency
  */
+/**
+ * Structured data and metadata publish the gross (tax-inclusive) amount even
+ * when the store displays net prices; an exclusive store's stored rate is net.
+ */
+function getPriceInclTax(store: StoreSeoData, product: ProductSeoData): number {
+  return resolveProductPriceDisplay({
+    amount: parseFloat(product.price),
+    taxSettings: store.settings?.tax ?? undefined,
+    productTaxSettings: product.taxSettings ?? null,
+  }).gross;
+}
+
 function formatPrice(price: number, currency: string, locale?: string): string {
   return new Intl.NumberFormat(getConfiguredFormatLocale(locale).intl, {
     style: "currency",

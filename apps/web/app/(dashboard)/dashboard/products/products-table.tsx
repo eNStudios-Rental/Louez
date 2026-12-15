@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { MoreHorizontal, Pencil, Copy, Archive, Trash2, Eye, EyeOff, Package } from "lucide-react";
 
 import { Button } from "@louez/ui";
-import type { StockKind } from "@louez/types";
+import type { StockKind, TaxSettings } from "@louez/types";
 import { Badge } from "@louez/ui";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@louez/ui";
 import {
@@ -51,6 +51,7 @@ interface Product {
 interface ProductsTableProps {
   products: Product[];
   currency?: string;
+  storeTaxSettings?: TaxSettings;
   readOnly?: boolean;
   onOpenProduct?: (id: string) => void;
   getProductHref?: (id: string) => string;
@@ -65,6 +66,7 @@ const STATUS_VARIANTS = {
 export const ProductsTable = ({
   products,
   currency = "PLN",
+  storeTaxSettings,
   readOnly = false,
   onOpenProduct,
   getProductHref,
@@ -73,6 +75,8 @@ export const ProductsTable = ({
   const tForm = useTranslations("dashboard.products.form");
   const tCommon = useTranslations("common");
   const currencySymbol = getCurrencySymbol(currency);
+  const priceUnit =
+    storeTaxSettings?.displayMode === "exclusive" ? tCommon("net") : tCommon("gross");
   const tableRef = useRef<HTMLTableElement>(null);
   const [hasHorizontalOverflow, setHasHorizontalOverflow] = useState(false);
   const [showActionsFade, setShowActionsFade] = useState(false);
@@ -147,7 +151,10 @@ export const ProductsTable = ({
               <TableHead className="w-[80px]">{t("images")}</TableHead>
               <TableHead>{t("name")}</TableHead>
               <TableHead>{t("category")}</TableHead>
-              <TableHead className="text-right">{t("price")}</TableHead>
+              <TableHead className="text-right">
+                {t("price")}{" "}
+                <span className="text-muted-foreground text-xs font-normal">({priceUnit})</span>
+              </TableHead>
               <TableHead className="text-center">{t("quantity")}</TableHead>
               <TableHead>{tCommon("status")}</TableHead>
               <TableHead

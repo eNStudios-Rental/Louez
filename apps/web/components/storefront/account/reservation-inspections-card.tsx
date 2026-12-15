@@ -64,6 +64,7 @@ export const ReservationInspectionsCard = ({ inspections }: ReservationInspectio
                   {t("estimatedCost")}{" "}
                   <Price
                     amount={inspection.estimatedDamageCost}
+                    taxExempt
                     size="sm"
                     className="font-normal"
                   />

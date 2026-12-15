@@ -479,6 +479,11 @@ export async function sendRequestAcceptedEmail({
     discountAmount: number;
     totalAmount: number;
     depositAmount?: number;
+    // Tax info
+    taxEnabled?: boolean;
+    taxRate?: number | null;
+    subtotalExclTax?: number | null;
+    taxAmount?: number | null;
   };
   items: { name: string; quantity: number; totalPrice: number }[];
   reservationUrl: string;
@@ -522,6 +527,10 @@ export async function sendRequestAcceptedEmail({
       customContent,
       locale,
       currency: store.settings?.currency || "PLN",
+      taxEnabled: reservation.taxEnabled,
+      taxRate: reservation.taxRate,
+      subtotalExclTax: reservation.subtotalExclTax,
+      taxAmount: reservation.taxAmount,
     }),
   );
 
@@ -2096,6 +2105,11 @@ export async function sendQuoteSentEmail({
     subtotalAmount: number;
     discountAmount: number;
     totalAmount: number;
+    // Tax info
+    taxEnabled?: boolean;
+    taxRate?: number | null;
+    subtotalExclTax?: number | null;
+    taxAmount?: number | null;
   };
   items: { name: string; quantity: number; totalPrice: number }[];
   reservationUrl: string;
@@ -2126,6 +2140,10 @@ export async function sendQuoteSentEmail({
       reservationUrl,
       locale,
       currency: store.settings?.currency || "PLN",
+      taxEnabled: reservation.taxEnabled,
+      taxRate: reservation.taxRate,
+      subtotalExclTax: reservation.subtotalExclTax,
+      taxAmount: reservation.taxAmount,
     }),
   );
 

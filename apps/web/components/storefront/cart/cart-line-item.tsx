@@ -15,6 +15,7 @@ import { Price } from "@/components/storefront/ui/price";
 import { StorefrontLink } from "@/components/storefront/ui/storefront-link";
 import { type CartItem } from "@/contexts/cart-context";
 import { useFormatMoney } from "@/hooks/use-format-money";
+import { useProductTaxRate } from "@/hooks/use-product-tax-rate";
 import { calculateCartItemPrice } from "@/lib/utils/cart-pricing";
 import { getRequiredAccessoryLineMinimumQuantity } from "@/lib/utils/cart-required-accessories";
 
@@ -58,6 +59,7 @@ export const CartLineItem = ({
 }: CartLineItemProps) => {
   const t = useTranslations("storefront.cart");
   const formatMoney = useFormatMoney();
+  const taxRate = useProductTaxRate(item.taxSettings);
 
   const priceResult = calculateCartItemPrice(item, globalStartDate, globalEndDate);
   const { subtotal, seasonalSegments } = priceResult;
@@ -114,7 +116,7 @@ export const CartLineItem = ({
               {t("priceNegotiable")}
             </span>
           ) : (
-            <Price amount={subtotal} size="sm" className="shrink-0" />
+            <Price amount={subtotal} taxRate={taxRate} size="sm" className="shrink-0" />
           )}
         </div>
 

@@ -8,6 +8,7 @@ import { Building2, ExternalLink, MapPin, Pencil, Store, Truck, Shield, User } f
 
 import { Button } from "@louez/ui";
 import { Card, CardContent, CardHeader, CardTitle } from "@louez/ui";
+import type { TaxSettings } from "@louez/types";
 import {
   cn,
   formatCurrency,
@@ -85,6 +86,7 @@ interface ReservationDetailClientProps {
   smsConfigured: boolean;
   stripeConfigured: boolean;
   inspectionSettings: InspectionSettingsLike;
+  taxSettings?: TaxSettings | null;
   showStoreLocations: boolean;
   departureInspection: InspectionData | null;
   returnInspection: InspectionData | null;
@@ -128,6 +130,7 @@ export function ReservationDetailClient({
   smsConfigured: _smsConfigured,
   stripeConfigured,
   inspectionSettings,
+  taxSettings,
   showStoreLocations,
   departureInspection,
   returnInspection,
@@ -403,6 +406,7 @@ export function ReservationDetailClient({
             currency={currency}
             rental={rental}
             insuredProductIds={insuredProductIds}
+            taxSettings={taxSettings}
             canWrite={!readOnly}
             renderUnitAssignment={(item) =>
               !readOnly && item.product?.trackUnits ? (

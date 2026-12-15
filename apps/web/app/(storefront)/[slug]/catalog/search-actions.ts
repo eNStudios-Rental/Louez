@@ -3,6 +3,8 @@
 import { and, eq, like, or, sql } from "drizzle-orm";
 import { z } from "zod";
 
+import type { ProductTaxSettings } from "@louez/types";
+
 import { db, products } from "@louez/db";
 
 import { getStoreBySlug } from "@/lib/storefront/get-store-by-slug";
@@ -21,6 +23,7 @@ export interface ProductSuggestion {
   image: string | null;
   price: string;
   priceNegotiable: boolean;
+  taxSettings: ProductTaxSettings | null;
 }
 
 /** Escape LIKE wildcards so user input is treated literally. */
@@ -58,6 +61,7 @@ export const searchStorefrontProducts = async (
       images: products.images,
       price: products.price,
       priceNegotiable: products.priceNegotiable,
+      taxSettings: products.taxSettings,
     })
     .from(products)
     .where(and(...conditions))
@@ -71,5 +75,6 @@ export const searchStorefrontProducts = async (
     image: row.images?.[0] ?? null,
     price: row.price,
     priceNegotiable: row.priceNegotiable,
+    taxSettings: row.taxSettings ?? null,
   }));
 };

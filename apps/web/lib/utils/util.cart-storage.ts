@@ -24,6 +24,13 @@ const storedCartLineSchema = z.object({
   productSlug: z.string().nullable().optional(),
   productName: z.string().optional(),
   productImage: z.string().nullable().optional(),
+  taxSettings: z
+    .object({
+      inheritFromStore: z.boolean(),
+      customRate: z.number().optional(),
+    })
+    .nullable()
+    .optional(),
   quantity: z.number().int().min(1),
   maxQuantity: z.number().nullable().optional(),
   pricingKind: z.enum(["duration", "fixed"]).optional(),
@@ -107,6 +114,7 @@ export const toCartLineIntent = (line: StoredCartLine): CartLineIntent => ({
   productSlug: line.productSlug ?? null,
   productName: line.productName ?? "",
   productImage: line.productImage ?? null,
+  ...(line.taxSettings !== undefined ? { taxSettings: line.taxSettings } : {}),
   price: 0,
   deposit: 0,
   quantity: line.quantity,
@@ -126,6 +134,7 @@ export const toStoredCartLine = (line: CartLineIntent): StoredCartLine => ({
   productSlug: line.productSlug ?? null,
   productName: line.productName,
   productImage: line.productImage,
+  ...(line.taxSettings !== undefined ? { taxSettings: line.taxSettings } : {}),
   quantity: line.quantity,
   maxQuantity: line.maxQuantity,
   pricingKind: line.pricingKind,

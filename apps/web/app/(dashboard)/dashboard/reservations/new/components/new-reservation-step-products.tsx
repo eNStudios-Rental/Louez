@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import type { PricingMode } from "@louez/types";
+import type { PricingMode, TaxSettings } from "@louez/types";
 import {
   Alert,
   AlertDescription,
@@ -61,7 +61,7 @@ import type {
   SelectedProduct,
   ManualReservationUnitAvailability,
 } from "../types";
-import { calculateGrossFromNet, NetGrossPrice } from "../utils/net-gross-price";
+import { NetGrossPrice, resolveNetGrossDisplay } from "../utils/net-gross-price";
 import { buildProductCombinations, getLineQuantityConstraints } from "../utils/variant-lines";
 
 interface NewReservationStepProductsProps {
@@ -121,6 +121,8 @@ interface NewReservationStepProductsProps {
     selectedItem?: SelectedProduct,
   ) => ProductPricingDetails;
   getCustomItemTotal: (item: CustomItem) => number;
+  taxSettings?: TaxSettings | null;
+  currency: string;
 }
 
 export function NewReservationStepProducts({
@@ -167,6 +169,8 @@ export function NewReservationStepProducts({
   calculateDurationForMode,
   getProductPricingDetails,
   getCustomItemTotal,
+  taxSettings,
+  currency,
 }: NewReservationStepProductsProps) {
   const t = useTranslations("dashboard.reservations.manualForm");
   const tCommon = useTranslations("common");
@@ -299,6 +303,29 @@ export function NewReservationStepProducts({
     return getPricingUnitLabel(mode);
   };
 
+  const storedPriceLabel = taxSettings?.enabled
+    ? taxSettings.displayMode === "exclusive"
+      ? tCommon("net")
+      : tCommon("gross")
+    : null;
+
+  const formatStoredAmount = (amount: number) => {
+    const formatted = formatCurrency(amount, currency);
+    return storedPriceLabel ? `${formatted} ${storedPriceLabel}` : formatted;
+  };
+
+  const getProductPriceSummary = (product: Product, amount: number) => {
+    const resolved = resolveNetGrossDisplay({
+      amount,
+      taxSettings,
+      productTaxSettings: product.taxSettings,
+    });
+    if (resolved.rate === null) {
+      return formatCurrency(amount, currency);
+    }
+    return `${formatCurrency(resolved.net, currency)} ${tCommon("net")} (${formatCurrency(resolved.gross, currency)} ${tCommon("gross")})`;
+  };
+
   const formatRatePlanBreakdown = (
     plan: Array<{ rate: { period: number; price: number }; quantity: number }>,
     lineSubtotal?: number,
@@ -307,7 +334,7 @@ export function NewReservationStepProducts({
       const entry = plan[0];
       const periodLabel = formatPeriodLabel(entry.rate.period);
       // Show the applied tier period and the actual charged amount
-      return `${periodLabel} · ${formatCurrency(lineSubtotal ?? entry.rate.price)}`;
+      return `${periodLabel} · ${formatCurrency(lineSubtotal ?? entry.rate.price, currency)}`;
     }
     return plan
       .sort((a, b) => b.rate.period - a.rate.period)
@@ -315,7 +342,7 @@ export function NewReservationStepProducts({
         const periodLabel = formatPeriodLabel(entry.rate.period);
         const price = entry.rate.price * entry.quantity;
         const qtyPrefix = entry.quantity > 1 ? `${entry.quantity}× ` : "";
-        return `${qtyPrefix}${periodLabel} · ${formatCurrency(price)}`;
+        return `${qtyPrefix}${periodLabel} · ${formatCurrency(price, currency)}`;
       })
       .join(" + ");
   };
@@ -622,6 +649,9 @@ export function NewReservationStepProducts({
                                 ) : (
                                   <NetGrossPrice
                                     amount={summaryPricing.lineSubtotal}
+                                    currency={currency}
+                                    taxSettings={taxSettings}
+                                    productTaxSettings={product.taxSettings}
                                     align="left"
                                     netClassName="text-primary"
                                   />
@@ -629,7 +659,7 @@ export function NewReservationStepProducts({
                                 {summaryPricing.lineSavings > 0 && (
                                   <>
                                     <span className="text-muted-foreground text-xs line-through">
-                                      {formatCurrency(summaryPricing.lineOriginalSubtotal)} netto
+                                      {formatStoredAmount(summaryPricing.lineOriginalSubtotal)}
                                     </span>
                                     {discountDisplay != null && discountDisplay > 0 && (
                                       <Badge variant="success" className="text-xs">
@@ -649,7 +679,7 @@ export function NewReservationStepProducts({
                                     )
                                   : product.priceNegotiable && !productLines[0]?.priceOverride
                                     ? t("priceNegotiable")
-                                    : `${formatCurrency(basePrice)} netto (${formatCurrency(calculateGrossFromNet(basePrice))} brutto)/${getProductPeriodLabel(product, productPricingMode)}`}
+                                    : `${getProductPriceSummary(product, basePrice)}/${getProductPeriodLabel(product, productPricingMode)}`}
                               </p>
                             </>
                           ) : (
@@ -661,6 +691,9 @@ export function NewReservationStepProducts({
                               ) : (
                                 <NetGrossPrice
                                   amount={basePrice}
+                                  currency={currency}
+                                  taxSettings={taxSettings}
+                                  productTaxSettings={product.taxSettings}
                                   suffix={`/${getProductPeriodLabel(product, productPricingMode)}`}
                                   align="left"
                                 />
@@ -910,15 +943,17 @@ export function NewReservationStepProducts({
                                   ) : pricing.hasPriceOverride ? (
                                     <div className="flex flex-wrap items-start gap-x-2 gap-y-1 sm:justify-end">
                                       <span className="text-muted-foreground text-xs line-through">
-                                        {formatCurrency(
+                                        {formatStoredAmount(
                                           pricing.calculatedPrice *
                                             line.quantity *
                                             pricing.productDuration,
-                                        )}{" "}
-                                        netto
+                                        )}
                                       </span>
                                       <NetGrossPrice
                                         amount={pricing.lineSubtotal}
+                                        currency={currency}
+                                        taxSettings={taxSettings}
+                                        productTaxSettings={product.taxSettings}
                                         netClassName={
                                           pricing.effectivePrice < pricing.calculatedPrice
                                             ? "text-green-600"
@@ -929,15 +964,23 @@ export function NewReservationStepProducts({
                                   ) : pricing.hasDiscount ? (
                                     <div className="flex flex-wrap items-start gap-x-2 gap-y-1 sm:justify-end">
                                       <span className="text-muted-foreground text-xs line-through">
-                                        {formatCurrency(pricing.lineOriginalSubtotal)} netto
+                                        {formatStoredAmount(pricing.lineOriginalSubtotal)}
                                       </span>
                                       <NetGrossPrice
                                         amount={pricing.lineSubtotal}
+                                        currency={currency}
+                                        taxSettings={taxSettings}
+                                        productTaxSettings={product.taxSettings}
                                         netClassName="text-green-600"
                                       />
                                     </div>
                                   ) : (
-                                    <NetGrossPrice amount={pricing.lineSubtotal} />
+                                    <NetGrossPrice
+                                      amount={pricing.lineSubtotal}
+                                      currency={currency}
+                                      taxSettings={taxSettings}
+                                      productTaxSettings={product.taxSettings}
+                                    />
                                   )}
                                 </div>
                               </div>
@@ -1025,6 +1068,8 @@ export function NewReservationStepProducts({
                         <div className="mt-0.5">
                           <NetGrossPrice
                             amount={item.unitPrice}
+                            currency={currency}
+                            taxSettings={taxSettings}
                             suffix={`/${
                               item.pricingMode === "hour"
                                 ? t("perHour")
@@ -1084,7 +1129,11 @@ export function NewReservationStepProducts({
                               ? "sem"
                               : "j"}
                         </span>
-                        <NetGrossPrice amount={getCustomItemTotal(item)} />
+                        <NetGrossPrice
+                          amount={getCustomItemTotal(item)}
+                          currency={currency}
+                          taxSettings={taxSettings}
+                        />
                       </div>
                     )}
                   </div>
@@ -1139,7 +1188,7 @@ export function NewReservationStepProducts({
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">{t("originalPrice")}</span>
                     <span className="text-muted-foreground line-through">
-                      {formatCurrency(originalSubtotal)} netto
+                      {formatStoredAmount(originalSubtotal)}
                     </span>
                   </div>
                 )}
@@ -1147,13 +1196,21 @@ export function NewReservationStepProducts({
                   <span className="text-muted-foreground">{t("subtotal")}</span>
                   <NetGrossPrice
                     amount={subtotal}
+                    currency={currency}
+                    taxSettings={taxSettings}
                     netClassName={totalSavings > 0 ? "text-green-600" : undefined}
                   />
                 </div>
                 {totalSavings > 0 && (
                   <div className="flex items-start justify-between text-sm">
                     <span className="text-green-600">{t("totalSavings")}</span>
-                    <NetGrossPrice amount={totalSavings} prefix="-" netClassName="text-green-600" />
+                    <NetGrossPrice
+                      amount={totalSavings}
+                      prefix="-"
+                      currency={currency}
+                      taxSettings={taxSettings}
+                      netClassName="text-green-600"
+                    />
                   </div>
                 )}
                 {isTulipInsuranceEnabledForReservation &&
@@ -1163,18 +1220,27 @@ export function NewReservationStepProducts({
                       {isTulipInsuranceQuoteLoading ? (
                         <span className="font-medium">{t("tulipInsurance.calculating")}</span>
                       ) : (
-                        <NetGrossPrice amount={visibleTulipInsuranceAmount} />
+                        <NetGrossPrice
+                          amount={visibleTulipInsuranceAmount}
+                          currency={currency}
+                          taxSettings={taxSettings}
+                        />
                       )}
                     </div>
                   )}
                 <div className="flex justify-between text-sm">
                   <span className="text-muted-foreground">{t("deposit")}</span>
-                  <span>{formatCurrency(deposit)}</span>
+                  <span>{formatCurrency(deposit, currency)}</span>
                 </div>
                 <Separator className="my-2" />
                 <div className="flex items-start justify-between font-medium">
                   <span>{t("total")}</span>
-                  <NetGrossPrice amount={totalWithInsurance} size="lg" />
+                  <NetGrossPrice
+                    amount={totalWithInsurance}
+                    currency={currency}
+                    taxSettings={taxSettings}
+                    size="lg"
+                  />
                 </div>
               </div>
 
@@ -1215,7 +1281,7 @@ export function NewReservationStepProducts({
                       ) : visibleTulipInsuranceAmount > 0 ? (
                         <p className="text-muted-foreground text-xs font-medium">
                           {t("tulipInsurance.estimatedAmount", {
-                            amount: formatCurrency(visibleTulipInsuranceAmount),
+                            amount: formatCurrency(visibleTulipInsuranceAmount, currency),
                           })}
                         </p>
                       ) : null}

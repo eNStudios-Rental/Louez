@@ -16,6 +16,8 @@ interface StickyBookingBarProps {
   per?: string | null;
   /** Plain suffix ("Forfait"). */
   label?: string | null;
+  /** Effective VAT rate of the displayed product; omitted inherits the store rate. */
+  taxRate?: number | null;
   ctaLabel: string;
   onClick: () => void;
   disabled?: boolean;
@@ -34,6 +36,7 @@ export const StickyBookingBar = ({
   priceText,
   per,
   label,
+  taxRate,
   ctaLabel,
   onClick,
   disabled = false,
@@ -57,7 +60,14 @@ export const StickyBookingBar = ({
           {priceText ? (
             <span className="text-lg font-semibold text-primary">{priceText}</span>
           ) : (
-            <Price amount={amount} per={per} label={label} size="lg" tone="primary" />
+            <Price
+              amount={amount}
+              per={per}
+              label={label}
+              taxRate={taxRate}
+              size="lg"
+              tone="primary"
+            />
           )}
           {blockedReason ? (
             <span className="truncate text-xs text-muted-foreground">{blockedReason}</span>

@@ -152,7 +152,9 @@
       "selectCustomer": "Sélectionner un client",
       "createCustomer": "Créer un client",
       "createNamed": "Créer « {query} »"
-    }
+    },
+    "net": "HT",
+    "gross": "TTC"
   },
   "auth": {
     "login": "Se connecter",
@@ -1955,7 +1957,9 @@
           "scheduled": "Programmée",
           "expired": "Terminée",
           "none": "Non configurée"
-        }
+        },
+        "vatPreviewGross": "Brut : {gross} · HT : {net} (TVA {rate} %)",
+        "vatPreviewNet": "HT : {net} · brut : {gross} (TVA {rate} %)"
       },
       "deleteConfirm": {
         "title": "Supprimer ce produit ?",
@@ -8417,7 +8421,9 @@
       "unitPrice": "Prix unit.",
       "total": "Total",
       "unitIdentifiers": "Identifiants : {identifiers}",
-      "insured": "Couvert par la garantie casse/vol"
+      "insured": "Couvert par la garantie casse/vol",
+      "unitNet": "HT",
+      "unitGross": "TTC"
     },
     "totals": {
       "subtotalHT": "Sous-total HT",
@@ -8426,7 +8432,8 @@
       "totalTTC": "Total TTC",
       "discount": "Remise",
       "totalAfterDiscount": "Total TTC après remise",
-      "deposit": "Caution"
+      "deposit": "Caution",
+      "subtotal": "Sous-total"
     },
     "paymentTypes": {
       "rental": "Location",

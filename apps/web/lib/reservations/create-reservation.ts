@@ -648,7 +648,11 @@ const buildReservationValues = (
     taxRate: totals.taxRate?.toFixed(2) ?? null,
     customerNotes: request.customerNotes || null,
     source: request.source,
-    billingSnapshot: buildReservationBillingSnapshot(request.customer, prepared.companyIdentity),
+    billingSnapshot: buildReservationBillingSnapshot(
+      request.customer,
+      prepared.companyIdentity,
+      store.settings?.tax,
+    ),
     outboundMethod: outboundLeg?.method || "store",
     returnMethod: returnLeg?.method || "store",
     deliveryOption: delivery.hasAnyDelivery ? "delivery" : "pickup",

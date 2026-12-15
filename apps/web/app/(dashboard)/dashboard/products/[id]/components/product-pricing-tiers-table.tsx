@@ -6,7 +6,7 @@ import { ChevronDown, ChevronUp } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { applyProductPromotion, formatCurrency } from "@louez/utils";
-import type { ProductPromotion } from "@louez/types";
+import type { ProductPromotion, TaxSettings } from "@louez/types";
 import { useFormatLocale } from "@/hooks/use-format-locale";
 
 import { formatPeriodDuration } from "./util.product-pricing";
@@ -25,6 +25,7 @@ interface ProductPricingTiersTableProps {
   currency: string;
   promotion?: ProductPromotion | null;
   timezone?: string;
+  storeTaxSettings?: TaxSettings;
 }
 
 export const ProductPricingTiersTable = ({
@@ -32,11 +33,14 @@ export const ProductPricingTiersTable = ({
   currency,
   promotion,
   timezone,
+  storeTaxSettings,
 }: ProductPricingTiersTableProps) => {
   const t = useTranslations("dashboard.products.detail.info");
   const tCommon = useTranslations("common");
   const { intl: formatLocale } = useFormatLocale();
   const tForm = useTranslations("dashboard.products.form");
+  const priceUnit =
+    storeTaxSettings?.displayMode === "exclusive" ? tCommon("net") : tCommon("gross");
   const [isExpanded, setIsExpanded] = useState(false);
 
   if (tiers.length === 0) return null;
@@ -74,6 +78,11 @@ export const ProductPricingTiersTable = ({
                     )}
                     <span>
                       {price ? formatCurrency(price.subtotal, currency, formatLocale) : "—"}
+                      {price && (
+                        <span className="text-muted-foreground ml-1 text-xs font-normal">
+                          {priceUnit}
+                        </span>
+                      )}
                     </span>
                   </span>
                 </td>

@@ -22,6 +22,7 @@ export const RentalActivitySection = ({
   currency = "PLN",
 }: RentalActivitySectionProps) => {
   const t = useTranslations("dashboard.statistics");
+  const tCommon = useTranslations("common");
   return (
     <div data-demo-target="analytics-occupancy" className="space-y-5">
       <div className="space-y-2">
@@ -42,7 +43,9 @@ export const RentalActivitySection = ({
 
       <div className="flex items-center justify-between gap-3 border-t pt-5">
         <div className="min-w-0">
-          <p className="text-sm font-medium">{t("upcomingRevenue")}</p>
+          <p className="text-sm font-medium">
+            {t("upcomingRevenue")} ({tCommon("gross")})
+          </p>
           <p className="text-muted-foreground text-xs">
             {t("upcomingRevenueCount", { count: upcoming.reservationCount })}
           </p>

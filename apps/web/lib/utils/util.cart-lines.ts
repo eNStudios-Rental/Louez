@@ -1,5 +1,5 @@
 import type { ProductPromotion } from "@louez/types";
-import type { PricingKind, StockKind } from "@louez/types";
+import type { PricingKind, ProductTaxSettings, StockKind } from "@louez/types";
 import type { SeasonalPricingConfig, StockQuantityLimit } from "@louez/utils";
 import type { StorefrontCartResolveInput, StorefrontCartResolveOutput } from "@louez/validations";
 
@@ -47,6 +47,7 @@ export interface CartLineIntent {
   productImage: string | null;
   price: number;
   promotion?: ProductPromotion | null;
+  taxSettings?: ProductTaxSettings | null;
   deposit: number;
   priceNegotiable?: boolean;
   quantity: number;
@@ -201,6 +202,7 @@ const attachRequiredAccessoryLines = (
         productImage: accessory.productImage,
         price: accessory.price,
         promotion: accessory.promotion,
+        ...(accessory.taxSettings !== undefined ? { taxSettings: accessory.taxSettings } : {}),
         deposit: accessory.deposit,
         maxQuantity: accessory.maxQuantity,
         requiredQuantity: accessory.requiredQuantity,
@@ -223,6 +225,7 @@ const attachRequiredAccessoryLines = (
       productImage: accessory.productImage,
       price: accessory.price,
       promotion: accessory.promotion,
+      ...(accessory.taxSettings !== undefined ? { taxSettings: accessory.taxSettings } : {}),
       deposit: accessory.deposit,
       quantity: getRequiredAccessoryLineMinimumQuantity(accessory, parentQuantity),
       maxQuantity: accessory.maxQuantity,
@@ -455,6 +458,8 @@ const applyResolvedLine = (
     price: resolved.price,
     priceNegotiable: resolved.priceNegotiable,
     promotion: resolved.promotion,
+    taxSettings:
+      resolved.taxSettings !== undefined ? resolved.taxSettings : line.taxSettings,
     deposit: resolved.deposit,
     maxQuantity: resolved.maxQuantity,
     pricingKind: resolved.pricingKind,

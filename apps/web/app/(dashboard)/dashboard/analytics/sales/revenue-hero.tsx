@@ -20,6 +20,7 @@ export const RevenueHero = ({
   currency = "PLN",
 }: RevenueHeroProps) => {
   const t = useTranslations("dashboard.statistics");
+  const tCommon = useTranslations("common");
   const periodDateFormat = new Intl.DateTimeFormat(formatLocale, {
     dateStyle: "medium",
     timeStyle: "short",
@@ -32,6 +33,7 @@ export const RevenueHero = ({
         <span className="text-2xl leading-tight font-bold tracking-tight tabular-nums sm:text-3xl">
           {formatCurrency(stats.periodRevenue, currency, formatLocale)}
         </span>
+        <span className="text-muted-foreground text-xs">{tCommon("gross")}</span>
         <DashboardTrendBadge trend={stats.revenueGrowth} />
         {stats.revenueGrowth !== null && (
           <span className="text-muted-foreground text-xs">{t("vsLastPeriod")}</span>

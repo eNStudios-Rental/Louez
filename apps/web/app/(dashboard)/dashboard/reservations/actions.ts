@@ -67,6 +67,7 @@ import type {
   PricingBreakdown,
   PricingKind,
   PricingMode,
+  ProductTaxSettings,
   TulipPublicMode,
   UnitAttributes,
 } from "@louez/types";
@@ -152,7 +153,15 @@ import {
   reservationAnalyticsActions,
 } from "@/lib/product-analytics/analytics-events";
 import { getReservationStatusAnalyticsAction } from "@/lib/product-analytics/reservation-analytics";
+import { attachReservationTaxSnapshot } from "@/lib/reservations/billing-snapshot";
 import { resolveReservationLocationSnapshot } from "@/lib/reservations/location-snapshots";
+import {
+  computeReservationTotals,
+  getReservationItemTaxFields,
+  INSURANCE_TAX_LINE_ID,
+  type PricedCartLine,
+  type ReservationItemTaxFields,
+} from "@/lib/reservations/price-cart";
 import { createReservationInstantAccessUrl } from "@/lib/reservations/instant-access";
 import { getRentalPaid } from "@/lib/reservations/util.payment-status";
 import {
@@ -197,6 +206,15 @@ function getActionErrorKey(error: unknown, fallback: string): string {
   }
 
   return fallback;
+}
+
+function toItemTaxValues(tax: ReservationItemTaxFields) {
+  return {
+    taxRate: tax.taxRate?.toFixed(2) ?? null,
+    taxAmount: tax.taxAmount?.toFixed(2) ?? null,
+    priceExclTax: tax.priceExclTax?.toFixed(2) ?? null,
+    totalExclTax: tax.totalExclTax?.toFixed(2) ?? null,
+  };
 }
 
 async function getStoreForUser() {
@@ -1670,7 +1688,64 @@ export async function createManualReservation(data: CreateReservationData) {
   ) {
     depositAmount = data.depositOverride;
   }
-  const totalAmount = subtotalAmount - manualDiscountAmount + deliveryFeeAmount;
+
+  const taxLines: PricedCartLine[] = [
+    ...productDetails.map((detail): PricedCartLine => ({
+      productId: detail.product.id,
+      priceNegotiable: detail.pricePending,
+      quantity: detail.quantity,
+      pricingKind: detail.product.pricingKind,
+      duration:
+        detail.product.pricingKind === "fixed"
+          ? 1
+          : data.endDate
+            ? calculateDuration(
+                data.startDate,
+                data.endDate,
+                toPricingMode(detail.product.pricingMode),
+              )
+            : 0,
+      unitPrice: parseFloat(detail.unitPrice),
+      depositPerUnit: parseFloat(detail.depositPerUnit),
+      subtotal: parseFloat(detail.totalPrice),
+      originalSubtotal: parseFloat(detail.totalPrice),
+      savings: 0,
+      totalDeposit: parseFloat(detail.depositPerUnit) * detail.quantity,
+      productName: detail.product.name,
+      taxSettings: detail.product.taxSettings ?? null,
+    })),
+    ...customItemDetails.map(
+      (item): PricedCartLine => ({
+        productId: "",
+        priceNegotiable: false,
+        quantity: item.quantity,
+        pricingKind: "duration",
+        duration: data.endDate
+          ? calculateDuration(data.startDate, data.endDate, item.pricingBreakdown.pricingMode)
+          : 0,
+        unitPrice: parseFloat(item.unitPrice),
+        depositPerUnit: parseFloat(item.depositPerUnit),
+        subtotal: parseFloat(item.totalPrice),
+        originalSubtotal: parseFloat(item.totalPrice),
+        savings: 0,
+        totalDeposit: parseFloat(item.depositPerUnit) * item.quantity,
+        productName: item.name,
+        taxSettings: null,
+      }),
+    ),
+  ];
+  const itemLinesSubtotal = taxLines.reduce((sum, line) => sum + line.subtotal, 0);
+  const appliedDiscountAmount = Math.min(manualDiscountAmount, itemLinesSubtotal);
+  const totals = computeReservationTotals({
+    lines: taxLines,
+    insuranceAmount: tulipInsuranceAmount,
+    discountAmount: appliedDiscountAmount,
+    deliveryFee: deliveryFeeAmount,
+    totalDeposit: depositAmount,
+    taxSettings: store.settings?.tax,
+    hasCustomerDiscount: true,
+  });
+  const totalAmount = totals.total;
 
   // Create reservation
   const reservationId = nanoid();
@@ -2047,17 +2122,23 @@ export async function createManualReservation(data: CreateReservationData) {
       endDate: data.endDate,
       productionStartDate: data.productionStartDate ?? null,
       productionEndDate: data.productionEndDate ?? null,
-      subtotalAmount: subtotalAmount.toFixed(2),
+      subtotalAmount: totals.subtotal.toFixed(2),
       depositAmount: depositAmount.toFixed(2),
       totalAmount: totalAmount.toFixed(2),
-      discountAmount: manualDiscountAmount.toFixed(2),
+      discountAmount: totals.discount.toFixed(2),
+      subtotalExclTax: totals.subtotalExclTax?.toFixed(2) ?? null,
+      taxAmount: totals.taxAmount?.toFixed(2) ?? null,
+      taxRate: totals.taxRate?.toFixed(2) ?? null,
       internalTitle: data.internalTitle?.trim() || null,
       bookedByName: data.bookedByName.trim(),
       internalNotes: data.internalNotes || null,
       source: "manual",
       // Staff books on the customer's behalf: the profile's default identity
       // is the one this reservation is billed under.
-      billingSnapshot: billingFromCustomer(customer),
+      billingSnapshot: attachReservationTaxSnapshot(
+        billingFromCustomer(customer),
+        store.settings?.tax,
+      ),
       tulipInsuranceOptIn: appliedTulipInsuranceOptIn,
       tulipInsuranceAmount: tulipInsuranceAmount > 0 ? tulipInsuranceAmount.toFixed(2) : null,
       // Delivery fields — leg-based model
@@ -2090,8 +2171,9 @@ export async function createManualReservation(data: CreateReservationData) {
     });
 
     // Create reservation items for catalog products
-    for (const detail of productDetails) {
+    for (const [index, detail] of productDetails.entries()) {
       const reservationItemId = nanoid();
+      const itemTax = getReservationItemTaxFields(totals, taxLines[index], index);
       await tx.insert(reservationItems).values({
         id: reservationItemId,
         reservationId,
@@ -2105,6 +2187,7 @@ export async function createManualReservation(data: CreateReservationData) {
         pricingBreakdown: detail.pricingBreakdown,
         combinationKey: detail.combinationKey,
         selectedAttributes: detail.selectedAttributes,
+        ...toItemTaxValues(itemTax),
         productSnapshot: {
           name: detail.product.name,
           description: detail.product.description,
@@ -2140,7 +2223,13 @@ export async function createManualReservation(data: CreateReservationData) {
     }
 
     // Create reservation items for custom items
-    for (const customItem of customItemDetails) {
+    for (const [customIndex, customItem] of customItemDetails.entries()) {
+      const taxLineIndex = productDetails.length + customIndex;
+      const itemTax = getReservationItemTaxFields(
+        totals,
+        taxLines[taxLineIndex],
+        taxLineIndex,
+      );
       await tx.insert(reservationItems).values({
         reservationId,
         productId: null,
@@ -2150,6 +2239,7 @@ export async function createManualReservation(data: CreateReservationData) {
         depositPerUnit: customItem.depositPerUnit,
         totalPrice: customItem.totalPrice,
         pricingBreakdown: customItem.pricingBreakdown,
+        ...toItemTaxValues(itemTax),
         productSnapshot: {
           name: customItem.name,
           description: customItem.description,
@@ -2159,6 +2249,9 @@ export async function createManualReservation(data: CreateReservationData) {
     }
 
     if (tulipInsuranceAmount > 0) {
+      const insuranceTax = totals.taxEnabled
+        ? totals.taxByLineId.get(INSURANCE_TAX_LINE_ID)
+        : undefined;
       await tx.insert(reservationItems).values({
         reservationId,
         productId: null,
@@ -2167,6 +2260,10 @@ export async function createManualReservation(data: CreateReservationData) {
         unitPrice: tulipInsuranceAmount.toFixed(2),
         depositPerUnit: "0.00",
         totalPrice: tulipInsuranceAmount.toFixed(2),
+        taxRate: insuranceTax?.taxRate?.toFixed(2) ?? null,
+        taxAmount: insuranceTax?.taxAmount.toFixed(2) ?? null,
+        priceExclTax: insuranceTax?.amountExclTax.toFixed(2) ?? null,
+        totalExclTax: insuranceTax?.amountExclTax.toFixed(2) ?? null,
         productSnapshot: {
           name: "Garantie casse/vol",
           description: "Garantie casse/vol",
@@ -2252,8 +2349,8 @@ export async function createManualReservation(data: CreateReservationData) {
       tulip_insurance_opt_in: appliedTulipInsuranceOptIn,
       sent_as_quote: Boolean(data.sendAsQuote),
       send_confirmation_email: shouldSendEmail,
-      subtotal_amount_cents: toAnalyticsAmountCents(subtotalAmount),
-      discount_amount_cents: toAnalyticsAmountCents(manualDiscountAmount),
+      subtotal_amount_cents: toAnalyticsAmountCents(totals.subtotal),
+      discount_amount_cents: toAnalyticsAmountCents(totals.discount),
       delivery_fee_cents: toAnalyticsAmountCents(deliveryFeeAmount),
       deposit_amount_cents: toAnalyticsAmountCents(depositAmount),
       total_amount_cents: toAnalyticsAmountCents(totalAmount),
@@ -2369,9 +2466,13 @@ export async function createManualReservation(data: CreateReservationData) {
           startDate: data.startDate,
           endDate: data.endDate ?? data.startDate,
           totalAmount,
-          subtotalAmount,
-          discountAmount: manualDiscountAmount,
+          subtotalAmount: totals.subtotal,
+          discountAmount: totals.discount,
           depositAmount,
+          taxEnabled: totals.taxEnabled,
+          taxRate: totals.taxRate,
+          subtotalExclTax: totals.subtotalExclTax,
+          taxAmount: totals.taxAmount,
         },
         items: emailItems,
         reservationUrl: quoteAccessUrl,
@@ -2390,10 +2491,14 @@ export async function createManualReservation(data: CreateReservationData) {
           number: reservationNumber,
           startDate: data.startDate,
           endDate: data.endDate ?? data.startDate,
-          subtotalAmount,
-          discountAmount: manualDiscountAmount,
+          subtotalAmount: totals.subtotal,
+          discountAmount: totals.discount,
           depositAmount,
           totalAmount,
+          taxEnabled: totals.taxEnabled,
+          taxRate: totals.taxRate,
+          subtotalExclTax: totals.subtotalExclTax,
+          taxAmount: totals.taxAmount,
         },
         items: emailItems,
         reservationUrl,
@@ -3025,6 +3130,8 @@ export async function updateReservation(
       }),
   );
   const itemWrites: ReservationItemWrite[] = [];
+  const itemTaxEntries: Array<{ itemId: string; line: PricedCartLine }> = [];
+  let insuranceItemId: string | null = null;
   let removedReservationItemIds: string[] = [];
   const insuranceItemWrites: ReservationItemWrite[] = [];
   let extraInsuranceItemIdsToDelete: string[] = [];
@@ -3062,11 +3169,13 @@ export async function updateReservation(
       let duration = newEndDate ? calculateDuration(newStartDate, newEndDate, itemPricingMode) : 0;
       let totalPrice = item.unitPrice * duration * item.quantity;
       let manualPricingKind: PricingKind = "duration";
+      let itemTaxSettings: ProductTaxSettings | null = null;
+      let itemPricingKind: PricingKind = manualPricingKind;
 
       if (item.isManualPrice && item.productId) {
         const manualPriceProduct = await db.query.products.findFirst({
           where: and(eq(products.id, item.productId), eq(products.storeId, store.id)),
-          columns: { pricingKind: true },
+          columns: { pricingKind: true, taxSettings: true },
         });
         // The product may have been deleted since the reservation was created;
         // the stored breakdown keeps the kind so the manual price stays editable.
@@ -3077,6 +3186,8 @@ export async function updateReservation(
           manualPriceProduct?.pricingKind ?? toPricingKind(existingBreakdown?.pricingKind);
         duration = manualPricingKind === "fixed" ? 1 : duration;
         totalPrice = item.unitPrice * duration * item.quantity;
+        itemPricingKind = manualPricingKind;
+        itemTaxSettings = manualPriceProduct?.taxSettings ?? null;
       }
 
       // If not manual price and has a productId, calculate with tiers
@@ -3089,6 +3200,8 @@ export async function updateReservation(
         if (product) {
           const effectivePricingMode = toPricingMode(product.pricingMode);
           itemPricingMode = effectivePricingMode;
+          itemPricingKind = product.pricingKind;
+          itemTaxSettings = product.taxSettings ?? null;
           if (!newEndDate) {
             pricePending = true;
             duration = 0;
@@ -3208,6 +3321,7 @@ export async function updateReservation(
           quantity: item.quantity,
         });
       }
+      const newItemId = item.id ?? nanoid();
       const itemValues = {
         productId: item.productId || null,
         isCustomItem: !item.productId,
@@ -3218,6 +3332,24 @@ export async function updateReservation(
         pricingBreakdown,
         pricePending,
       } satisfies ReservationItemUpdateValues;
+      itemTaxEntries.push({
+        itemId: newItemId,
+        line: {
+          productId: item.productId ?? "",
+          priceNegotiable: pricePending,
+          quantity: item.quantity,
+          pricingKind: itemPricingKind,
+          duration,
+          unitPrice: finalUnitPrice,
+          depositPerUnit: item.depositPerUnit,
+          subtotal: totalPrice,
+          originalSubtotal: totalPrice,
+          savings: 0,
+          totalDeposit: itemDeposit,
+          productName: item.productSnapshot.name,
+          taxSettings: itemTaxSettings,
+        },
+      });
       const productSnapshot = {
         name: item.productSnapshot.name,
         description: item.productSnapshot.description || null,
@@ -3243,7 +3375,7 @@ export async function updateReservation(
         itemWrites.push({
           type: "insert",
           values: {
-            id: nanoid(),
+            id: newItemId,
             reservationId,
             ...itemValues,
             productSnapshot,
@@ -3259,6 +3391,9 @@ export async function updateReservation(
 
       let totalPrice: number;
       let finalUnitPrice = parseFloat(item.unitPrice);
+      let itemTaxSettings: ProductTaxSettings | null = null;
+      let itemPricingKind: PricingKind = "duration";
+      let itemDurationForTax = 0;
 
       if (!isManualPrice && item.productId) {
         // Recalculate with tiers
@@ -3267,8 +3402,17 @@ export async function updateReservation(
           with: { pricingTiers: true },
         });
 
+        if (product) {
+          itemTaxSettings = product.taxSettings ?? null;
+          itemPricingKind = product.pricingKind;
+        }
+
         if (product && newEndDate) {
           const effectivePricingMode = toPricingMode(product.pricingMode);
+          itemDurationForTax =
+            product.pricingKind === "fixed"
+              ? 1
+              : calculateDuration(newStartDate, newEndDate, effectivePricingMode);
           const itemDurationMinutes = calculateDurationMinutes(newStartDate, newEndDate);
           const tiers: PricingTier[] = (product.pricingTiers || []).map((tier) => ({
             id: tier.id,
@@ -3356,6 +3500,8 @@ export async function updateReservation(
               : newEndDate
                 ? calculateDuration(newStartDate, newEndDate, fallbackPricingMode)
                 : 0;
+          itemPricingKind = fallbackPricingKind;
+          itemDurationForTax = itemDuration;
           totalPrice = finalUnitPrice * itemDuration * item.quantity;
           const itemValues = {
             productId: item.productId,
@@ -3382,9 +3528,10 @@ export async function updateReservation(
         if (item.productId) {
           const manualPriceProduct = await db.query.products.findFirst({
             where: and(eq(products.id, item.productId), eq(products.storeId, store.id)),
-            columns: { pricingKind: true },
+            columns: { pricingKind: true, taxSettings: true },
           });
           manualPricingKind = manualPriceProduct?.pricingKind ?? manualPricingKind;
+          itemTaxSettings = manualPriceProduct?.taxSettings ?? null;
         }
         const itemDuration =
           manualPricingKind === "fixed"
@@ -3392,6 +3539,8 @@ export async function updateReservation(
             : newEndDate
               ? calculateDuration(newStartDate, newEndDate, fallbackPricingMode)
               : 0;
+        itemPricingKind = manualPricingKind;
+        itemDurationForTax = itemDuration;
         totalPrice = finalUnitPrice * itemDuration * item.quantity;
         const nextPricingBreakdown = item.pricingBreakdown
           ? {
@@ -3428,6 +3577,24 @@ export async function updateReservation(
           quantity: item.quantity,
         });
       }
+      itemTaxEntries.push({
+        itemId: item.id,
+        line: {
+          productId: item.productId ?? "",
+          priceNegotiable: item.pricePending,
+          quantity: item.quantity,
+          pricingKind: itemPricingKind,
+          duration: itemDurationForTax,
+          unitPrice: finalUnitPrice,
+          depositPerUnit: parseFloat(item.depositPerUnit),
+          subtotal: totalPrice,
+          originalSubtotal: totalPrice,
+          savings: 0,
+          totalDeposit: parseFloat(item.depositPerUnit) * item.quantity,
+          productName: item.productSnapshot?.name ?? "",
+          taxSettings: itemTaxSettings,
+        },
+      });
     }
   }
 
@@ -3496,10 +3663,12 @@ export async function updateReservation(
 
   if (data.items && data.items.length > 0) {
     if (nextTulipInsuranceAmount && nextTulipInsuranceAmount > 0) {
+      const newInsuranceItemId = nanoid();
+      insuranceItemId = newInsuranceItemId;
       insuranceItemWrites.push({
         type: "insert",
         values: {
-          id: nanoid(),
+          id: newInsuranceItemId,
           reservationId,
           productId: null,
           isCustomItem: true,
@@ -3520,6 +3689,7 @@ export async function updateReservation(
     const [existingInsuranceItemId, ...extraInsuranceItemIds] = legacyInsuranceItemIds;
 
     if (existingInsuranceItemId) {
+      insuranceItemId = existingInsuranceItemId;
       insuranceItemWrites.push({
         type: "update",
         id: existingInsuranceItemId,
@@ -3534,10 +3704,12 @@ export async function updateReservation(
         },
       });
     } else {
+      const newInsuranceItemId = nanoid();
+      insuranceItemId = newInsuranceItemId;
       insuranceItemWrites.push({
         type: "insert",
         values: {
-          id: nanoid(),
+          id: newInsuranceItemId,
           reservationId,
           productId: null,
           isCustomItem: true,
@@ -3702,10 +3874,41 @@ export async function updateReservation(
     deliveryUpdateFields.deliveryOption = hasAddressLeg ? "delivery" : "pickup";
   }
 
-  // Calculate total: subtotal + delivery fee - discount
+  // Calculate total: subtotal + delivery fee - discount, with tax breakdown
   const existingDiscount = parseFloat(reservation.discountAmount || "0");
-  const newTotalAmount = newSubtotalAmount + deliveryFee - existingDiscount;
+  const taxLines = itemTaxEntries.map((entry) => entry.line);
+  const itemLinesSubtotal = taxLines.reduce((sum, line) => sum + line.subtotal, 0);
+  const appliedDiscountAmount = Math.min(Math.max(existingDiscount, 0), itemLinesSubtotal);
+  const totals = computeReservationTotals({
+    lines: taxLines,
+    insuranceAmount:
+      nextTulipInsuranceAmount && nextTulipInsuranceAmount > 0 ? nextTulipInsuranceAmount : 0,
+    discountAmount: appliedDiscountAmount,
+    deliveryFee,
+    totalDeposit: newDepositAmount,
+    taxSettings: store.settings?.tax,
+    hasCustomerDiscount: true,
+  });
+  const newTotalAmount = totals.total;
   const difference = newTotalAmount - previousState.totalAmount;
+  const itemTaxWrites = itemTaxEntries.map((entry, index) => ({
+    id: entry.itemId,
+    values: toItemTaxValues(getReservationItemTaxFields(totals, entry.line, index)),
+  }));
+  if (insuranceItemId) {
+    const insuranceTax = totals.taxEnabled
+      ? totals.taxByLineId.get(INSURANCE_TAX_LINE_ID)
+      : undefined;
+    itemTaxWrites.push({
+      id: insuranceItemId,
+      values: {
+        taxRate: insuranceTax?.taxRate?.toFixed(2) ?? null,
+        taxAmount: insuranceTax?.taxAmount.toFixed(2) ?? null,
+        priceExclTax: insuranceTax?.amountExclTax.toFixed(2) ?? null,
+        totalExclTax: insuranceTax?.amountExclTax.toFixed(2) ?? null,
+      },
+    });
+  }
   const dateChanged =
     newStartDate.getTime() !== reservation.startDate.getTime() ||
     (newEndDate?.getTime() ?? null) !== (reservation.endDate?.getTime() ?? null);
@@ -3976,6 +4179,13 @@ export async function updateReservation(
           }
         }
 
+        for (const taxWrite of itemTaxWrites) {
+          await tx
+            .update(reservationItems)
+            .set(taxWrite.values)
+            .where(eq(reservationItems.id, taxWrite.id));
+        }
+
         if (itemIdsToDelete.length > 0) {
           await tx
             .update(reservationItems)
@@ -4053,9 +4263,12 @@ export async function updateReservation(
               : {}),
             startDate: newStartDate,
             endDate: newEndDate,
-            subtotalAmount: newSubtotalAmount.toFixed(2),
+            subtotalAmount: totals.subtotal.toFixed(2),
             depositAmount: newDepositAmount.toFixed(2),
             totalAmount: newTotalAmount.toFixed(2),
+            subtotalExclTax: totals.subtotalExclTax?.toFixed(2) ?? null,
+            taxAmount: totals.taxAmount?.toFixed(2) ?? null,
+            taxRate: totals.taxRate?.toFixed(2) ?? null,
             tulipInsuranceOptIn: nextTulipInsuranceOptIn,
             tulipInsuranceAmount:
               nextTulipInsuranceAmount && nextTulipInsuranceAmount > 0

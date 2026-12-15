@@ -152,7 +152,9 @@
       "selectCustomer": "Seleziona un cliente",
       "createCustomer": "Crea un cliente",
       "createNamed": "Crea «{query}»"
-    }
+    },
+    "net": "netto",
+    "gross": "lordo"
   },
   "auth": {
     "login": "Accedi",
@@ -1915,7 +1917,9 @@
           "scheduled": "Programmata",
           "expired": "Terminata",
           "none": "Non configurata"
-        }
+        },
+        "vatPreviewGross": "Lordo: {gross} · netto: {net} (IVA {rate}%)",
+        "vatPreviewNet": "Netto: {net} · lordo: {gross} (IVA {rate}%)"
       },
       "deleteConfirm": {
         "title": "Eliminare questo prodotto?",
@@ -8402,7 +8406,9 @@
       "unitPrice": "Prezzo Unit.",
       "total": "Totale",
       "unitIdentifiers": "Identificatori: {identifiers}",
-      "insured": "Coperto dalla copertura danni/furto"
+      "insured": "Coperto dalla copertura danni/furto",
+      "unitNet": "netto",
+      "unitGross": "lordo"
     },
     "totals": {
       "subtotalHT": "Subtotale (IVA esclusa)",
@@ -8411,7 +8417,8 @@
       "totalTTC": "Totale (IVA inclusa)",
       "discount": "Sconto",
       "totalAfterDiscount": "Totale dopo lo sconto",
-      "deposit": "Deposito"
+      "deposit": "Deposito",
+      "subtotal": "Subtotale"
     },
     "paymentTypes": {
       "rental": "Noleggio",

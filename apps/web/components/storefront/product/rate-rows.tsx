@@ -1,7 +1,9 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Badge } from "@louez/ui";
-import { cn } from "@louez/utils";
+import { cn, resolvePriceDisplay } from "@louez/utils";
 
 import { Price } from "@/components/storefront/ui/price";
 
@@ -10,12 +12,14 @@ import type { StorefrontRateRow } from "@/lib/utils/util.storefront-pricing";
 import { useFormatMoney } from "@/hooks/use-format-money";
 import { usePeriodLabel } from "@/hooks/use-period-label";
 
-import { useDiscountVisibility } from "@/contexts/store-context";
+import { useDiscountVisibility, useStoreTaxSettings } from "@/contexts/store-context";
 
 interface RateRowsProps {
   rows: StorefrontRateRow[];
   className?: string;
   comparisonPeriodMinutes?: number;
+  /** Effective VAT rate of the product; omitted inherits the store rate. */
+  taxRate?: number | null;
 }
 
 /**
@@ -23,10 +27,19 @@ interface RateRowsProps {
  * advertises the discount, price and unit price. Shared by the product page
  * rates card and anything else that lists tiers.
  */
-export const RateRows = ({ rows, className, comparisonPeriodMinutes }: RateRowsProps) => {
+export const RateRows = ({
+  rows,
+  className,
+  comparisonPeriodMinutes,
+  taxRate,
+}: RateRowsProps) => {
   const formatMoney = useFormatMoney();
   const formatPeriodLabel = usePeriodLabel();
   const isDiscountVisible = useDiscountVisibility();
+  const tCommon = useTranslations("common");
+  const taxSettings = useStoreTaxSettings();
+  const effectiveTaxRate =
+    taxRate !== undefined ? taxRate : taxSettings?.enabled ? taxSettings.defaultRate : null;
 
   return (
     <ul className={cn("flex flex-col divide-y divide-border/60", className)} data-slot="rate-rows">
@@ -35,6 +48,19 @@ export const RateRows = ({ rows, className, comparisonPeriodMinutes }: RateRowsP
           comparisonPeriodMinutes ?? rows[0]?.periodMinutes ?? row.periodMinutes;
         const duration = row.periodMinutes / comparisonPeriod;
         const showsUnitPrice = duration > 1;
+        const unitResolution = resolvePriceDisplay({
+          amount: row.price / duration,
+          displayMode: taxSettings?.displayMode ?? "inclusive",
+          taxRate: effectiveTaxRate,
+        });
+        const unitAmount =
+          unitResolution.storedMode === "gross" ? unitResolution.gross : unitResolution.net;
+        const unitTaxLabel =
+          unitResolution.rate === null
+            ? null
+            : unitResolution.storedMode === "gross"
+              ? tCommon("gross")
+              : tCommon("net");
 
         return (
           <li key={row.id} className="flex items-center justify-between gap-4 py-3 text-sm">
@@ -50,11 +76,13 @@ export const RateRows = ({ rows, className, comparisonPeriodMinutes }: RateRowsP
               <Price
                 amount={row.price}
                 compareAt={isDiscountVisible(row.reductionPercent) ? row.compareAt : null}
+                taxRate={taxRate}
                 size="sm"
               />
               {showsUnitPrice ? (
                 <span className="text-[0.65rem] text-muted-foreground">
-                  {formatMoney(Math.round(row.price / duration / 1.23))} netto /{" "}
+                  {formatMoney(unitAmount)}
+                  {unitTaxLabel ? ` ${unitTaxLabel}` : ""} /{" "}
                   {formatPeriodLabel(comparisonPeriod)}
                 </span>
               ) : null}

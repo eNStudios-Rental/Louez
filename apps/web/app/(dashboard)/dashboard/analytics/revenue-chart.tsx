@@ -33,6 +33,7 @@ interface RevenueChartProps {
 
 export const RevenueChart = ({ data, currency = "PLN", initialDimension }: RevenueChartProps) => {
   const t = useTranslations("dashboard.statistics");
+  const tCommon = useTranslations("common");
   const locale = useLocale();
   const axisFormat = new Intl.NumberFormat(locale, {
     style: "currency",
@@ -81,7 +82,7 @@ export const RevenueChart = ({ data, currency = "PLN", initialDimension }: Reven
                   <div className="bg-background rounded-lg border p-3 shadow-md">
                     <p className="font-medium">{label}</p>
                     <p className="text-muted-foreground text-sm">
-                      {t("revenueAbbrev")}:{" "}
+                      {t("revenueAbbrev")} ({tCommon("gross")}):{" "}
                       {formatCurrency(payload[0].value as number, currency, locale)}
                     </p>
                     <p className="text-muted-foreground text-sm">

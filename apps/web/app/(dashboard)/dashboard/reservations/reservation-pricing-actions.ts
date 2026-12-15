@@ -53,6 +53,8 @@ export async function settleNegotiableReservationItemPrice(input: {
         quantity: reservationItems.quantity,
         totalPrice: reservationItems.totalPrice,
         taxRate: reservationItems.taxRate,
+        taxAmount: reservationItems.taxAmount,
+        totalExclTax: reservationItems.totalExclTax,
         pricePending: reservationItems.pricePending,
       })
       .from(reservationItems)
@@ -67,24 +69,36 @@ export async function settleNegotiableReservationItemPrice(input: {
 
     const agreedUnitPrice = Number(money(parsed.data.unitPrice));
     const totalPrice = Number(money(agreedUnitPrice * item.quantity));
-    const delta = totalPrice - Number(item.totalPrice);
+    const oldTotalPrice = Number(item.totalPrice);
+    const delta = totalPrice - oldTotalPrice;
     const taxRate = item.taxRate === null ? null : Number(item.taxRate);
     const displayMode = store.settings?.tax?.displayMode ?? "inclusive";
     const taxEnabled = taxRate !== null && Number.isFinite(taxRate);
-    const totalExclTax =
-      taxEnabled && displayMode === "inclusive"
+    const totalExclTax = taxEnabled
+      ? displayMode === "inclusive"
         ? extractExclusiveFromInclusive(totalPrice, taxRate)
-        : totalPrice;
-    const unitPriceExclTax =
-      taxEnabled && displayMode === "inclusive"
+        : totalPrice
+      : totalPrice;
+    const unitPriceExclTax = taxEnabled
+      ? displayMode === "inclusive"
         ? extractExclusiveFromInclusive(agreedUnitPrice, taxRate)
-        : agreedUnitPrice;
+        : agreedUnitPrice
+      : agreedUnitPrice;
     const lineTax = taxEnabled
       ? displayMode === "inclusive"
         ? Number(money(totalPrice - totalExclTax))
         : Number(money((totalPrice * taxRate) / 100))
       : null;
-    const taxDelta = lineTax ?? 0;
+    const oldItemTaxAmount = item.taxAmount === null ? 0 : Number(item.taxAmount);
+    const taxDelta = (lineTax ?? 0) - oldItemTaxAmount;
+    const oldItemExclTax =
+      item.totalExclTax !== null
+        ? Number(item.totalExclTax)
+        : taxEnabled
+          ? displayMode === "inclusive"
+            ? extractExclusiveFromInclusive(oldTotalPrice, taxRate)
+            : oldTotalPrice
+          : oldTotalPrice;
 
     await tx
       .update(reservationItems)
@@ -105,16 +119,16 @@ export async function settleNegotiableReservationItemPrice(input: {
         totalAmount: money(
           Number(reservation.totalAmount) +
             delta +
-            (taxEnabled && displayMode === "exclusive" ? taxDelta : 0),
+            (displayMode === "exclusive" ? taxDelta : 0),
         ),
-        ...(reservation.subtotalExclTax !== null && taxEnabled
+        ...(reservation.subtotalExclTax !== null
           ? {
               subtotalExclTax: money(
-                Number(reservation.subtotalExclTax) + totalExclTax - Number(item.totalPrice),
+                Number(reservation.subtotalExclTax) + totalExclTax - oldItemExclTax,
               ),
             }
           : {}),
-        ...(reservation.taxAmount !== null && taxEnabled
+        ...(reservation.taxAmount !== null
           ? { taxAmount: money(Number(reservation.taxAmount) + taxDelta) }
           : {}),
         updatedAt: new Date(),

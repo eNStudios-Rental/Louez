@@ -1,5 +1,10 @@
 import type { ProductPromotion } from "@louez/types";
-import type { PricingKind, PricingMode, StockKind } from "@louez/types";
+import type {
+  PricingKind,
+  PricingMode,
+  ProductTaxSettings,
+  StockKind,
+} from "@louez/types";
 import { combineStockQuantityLimits, type StockQuantityLimit } from "@louez/utils";
 
 /**
@@ -13,6 +18,7 @@ export interface AccessoryLink {
   name: string;
   price: string;
   promotion?: ProductPromotion | null;
+  taxSettings?: ProductTaxSettings | null;
   deposit: string;
   images: string[] | null;
   /** Units of this accessory currently bookable (already effective stock). */
@@ -44,6 +50,7 @@ export interface RequiredAccessoryCartInput {
   productImage: string | null;
   price: number;
   promotion?: ProductPromotion | null;
+  taxSettings?: ProductTaxSettings | null;
   deposit: number;
   maxQuantity: StockQuantityLimit;
   /** Units required per unit of the parent line. */
@@ -317,6 +324,7 @@ export function buildRequiredAccessoryCartInputs(
       productImage: accessory.images?.[0] || null,
       price: toNumber(accessory.price) ?? 0,
       ...(accessory.promotion !== undefined ? { promotion: accessory.promotion } : {}),
+      ...(accessory.taxSettings !== undefined ? { taxSettings: accessory.taxSettings } : {}),
       deposit: toNumber(accessory.deposit) ?? 0,
       maxQuantity: accessory.quantity === null ? null : Math.max(1, accessory.quantity),
       requiredQuantity: getRequiredAccessoryUnitQuantity(accessory),

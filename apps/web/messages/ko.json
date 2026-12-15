@@ -152,7 +152,9 @@
       "selectCustomer": "고객을 선택하세요",
       "createCustomer": "고객 생성",
       "createNamed": "“{query}” 생성"
-    }
+    },
+    "net": "세금 별도",
+    "gross": "세금 포함"
   },
   "auth": {
     "login": "로그인",
@@ -1973,7 +1975,9 @@
         "priceNegotiableNotice": "가격이 필요하지 않습니다. 고객은 가격이 협의 가능하다고 보게 됩니다.",
         "priceNegotiableValue": "가격 협의 가능",
         "searchingProducts": "제품 검색 중...",
-        "suggestionsTitle": "제품 추천"
+        "suggestionsTitle": "제품 추천",
+        "vatPreviewGross": "세금 포함: {gross} · 세금 별도: {net} (VAT {rate}%)",
+        "vatPreviewNet": "세금 별도: {net} · 세금 포함: {gross} (VAT {rate}%)"
       },
       "deleteConfirm": {
         "title": "이 제품을 삭제하시겠습니까?",
@@ -8450,7 +8454,9 @@
       "unitPrice": "단가",
       "total": "합계",
       "unitIdentifiers": "식별자: {identifiers}",
-      "insured": "파손/도난 보장이 적용됩니다."
+      "insured": "파손/도난 보장이 적용됩니다.",
+      "unitNet": "세금 별도",
+      "unitGross": "세금 포함"
     },
     "totals": {
       "subtotalHT": "소계(VAT 별도)",
@@ -8459,7 +8465,8 @@
       "totalTTC": "합계(부가세 포함)",
       "discount": "할인",
       "totalAfterDiscount": "할인 후 합계",
-      "deposit": "보증금"
+      "deposit": "보증금",
+      "subtotal": "소계"
     },
     "paymentTypes": {
       "rental": "렌탈",

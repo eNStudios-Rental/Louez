@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { ArrowUpDown, SearchX } from "lucide-react";
 
 import { Button } from "@louez/ui";
+import type { TaxSettings } from "@louez/types";
 import { ProductBundleManagerDrawer } from "@/components/bundles/product-bundle-manager-drawer";
 import { CategoryManagerDrawer } from "@/components/categories/category-manager-drawer";
 import { ProductsPageHeading } from "./products-page-heading";
@@ -34,6 +35,7 @@ interface ProductsPageContentProps {
   limits: LimitStatus;
   planSlug: string;
   currency?: string;
+  storeTaxSettings?: TaxSettings;
 }
 
 export function ProductsPageContent({
@@ -42,6 +44,7 @@ export function ProductsPageContent({
   limits,
   planSlug,
   currency,
+  storeTaxSettings,
 }: ProductsPageContentProps) {
   const t = useTranslations("dashboard.products");
   const queryClient = useQueryClient();
@@ -182,7 +185,11 @@ export function ProductsPageContent({
             </Button>
           </div>
         ) : (
-          <ProductsTable products={visibleProducts} currency={currency} />
+          <ProductsTable
+            products={visibleProducts}
+            currency={currency}
+            storeTaxSettings={storeTaxSettings}
+          />
         )}
       </div>
 
@@ -191,7 +198,11 @@ export function ProductsPageContent({
         <div className="relative">
           {/* Blurred table */}
           <div className="blur-sm pointer-events-none select-none opacity-60">
-            <ProductsTable products={blurredProducts} currency={currency} />
+            <ProductsTable
+              products={blurredProducts}
+              currency={currency}
+              storeTaxSettings={storeTaxSettings}
+            />
           </div>
 
           {/* Overlay */}

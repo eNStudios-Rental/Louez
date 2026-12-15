@@ -11,7 +11,7 @@ import {
   DrawerTitle,
 } from "@louez/ui";
 import { StorefrontLink } from "@/components/storefront/ui/storefront-link";
-import type { CartSummary } from "@/contexts/cart-context";
+import type { CartItem, CartSummary } from "@/contexts/cart-context";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { CartTotals } from "./cart-totals";
 
@@ -20,6 +20,7 @@ export interface CartDrawerViewProps {
   setOpen: (open: boolean) => void;
   close: () => void;
   summary: CartSummary;
+  items?: CartItem[];
   isEmpty: boolean;
   blockedReasonKey: "checkoutBlocked" | "checking" | "resolveError" | null;
   checkoutHref?: string;
@@ -35,6 +36,7 @@ export const CartDrawerView = ({
   setOpen,
   close,
   summary,
+  items,
   isEmpty,
   blockedReasonKey,
   checkoutHref,
@@ -81,7 +83,7 @@ export const CartDrawerView = ({
 
         {isEmpty ? null : (
           <DrawerFooter variant="bare" className="flex-col gap-3 sm:flex-col">
-            <CartTotals summary={summary} />
+            <CartTotals summary={summary} items={items} />
             {blockedReasonKey ? (
               <div className="flex flex-col gap-1">
                 <Button

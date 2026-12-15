@@ -16,6 +16,7 @@ import {
   DrawerTitle,
   Separator,
 } from "@louez/ui";
+import type { TaxSettings } from "@louez/types";
 import { formatCurrency } from "@louez/utils";
 
 import { useFormatLocale } from "@/hooks/use-format-locale";
@@ -60,6 +61,8 @@ interface NewReservationConfirmDrawerProps {
   willSendConfirmationEmail: boolean;
   periodWarnings: PeriodWarning[];
   availabilityWarnings: AvailabilityWarning[];
+  taxSettings?: TaxSettings | null;
+  currency: string;
 }
 
 /**
@@ -94,6 +97,8 @@ export function NewReservationConfirmDrawer({
   willSendConfirmationEmail,
   periodWarnings,
   availabilityWarnings,
+  taxSettings,
+  currency,
 }: NewReservationConfirmDrawerProps) {
   const t = useTranslations("dashboard.reservations.manualForm");
   const tCommon = useTranslations("common");
@@ -253,7 +258,13 @@ export function NewReservationConfirmDrawer({
                       <p className="text-xs text-orange-600">{t("priceOverride.modified")}</p>
                     )}
                   </div>
-                  <NetGrossPrice amount={line.total} locale={formatLocale} className="shrink-0" />
+                  <NetGrossPrice
+                    amount={line.total}
+                    currency={currency}
+                    taxSettings={taxSettings}
+                    locale={formatLocale}
+                    className="shrink-0"
+                  />
                 </li>
               ))}
             </ul>
@@ -277,6 +288,8 @@ export function NewReservationConfirmDrawer({
                   {(leg?.fee ?? 0) > 0 && (
                     <NetGrossPrice
                       amount={leg?.fee ?? 0}
+                      currency={currency}
+                      taxSettings={taxSettings}
                       locale={formatLocale}
                       className="shrink-0"
                     />
@@ -292,18 +305,33 @@ export function NewReservationConfirmDrawer({
           <div className="space-y-2 text-sm">
             <div className="flex items-start justify-between gap-3">
               <span className="text-muted-foreground">{t("subtotal")}</span>
-              <NetGrossPrice amount={subtotal} locale={formatLocale} />
+              <NetGrossPrice
+                amount={subtotal}
+                currency={currency}
+                taxSettings={taxSettings}
+                locale={formatLocale}
+              />
             </div>
             {tulipInsuranceAmount > 0 && (
               <div className="flex items-start justify-between gap-3">
                 <span className="text-muted-foreground">{t("tulipInsurance.title")}</span>
-                <NetGrossPrice amount={tulipInsuranceAmount} locale={formatLocale} />
+                <NetGrossPrice
+                  amount={tulipInsuranceAmount}
+                  currency={currency}
+                  taxSettings={taxSettings}
+                  locale={formatLocale}
+                />
               </div>
             )}
             {deliveryFee > 0 && (
               <div className="flex items-start justify-between gap-3">
                 <span className="text-muted-foreground">{t("totalDeliveryFee")}</span>
-                <NetGrossPrice amount={deliveryFee} locale={formatLocale} />
+                <NetGrossPrice
+                  amount={deliveryFee}
+                  currency={currency}
+                  taxSettings={taxSettings}
+                  locale={formatLocale}
+                />
               </div>
             )}
             {discountAmount > 0 && (
@@ -312,6 +340,8 @@ export function NewReservationConfirmDrawer({
                 <NetGrossPrice
                   amount={discountAmount}
                   prefix="-"
+                  currency={currency}
+                  taxSettings={taxSettings}
                   locale={formatLocale}
                   netClassName="text-green-600"
                 />
@@ -322,11 +352,19 @@ export function NewReservationConfirmDrawer({
 
             <div className="flex items-start justify-between gap-3">
               <span className="text-lg font-semibold">{t("total")}</span>
-              <NetGrossPrice amount={total} size="lg" locale={formatLocale} />
+              <NetGrossPrice
+                amount={total}
+                currency={currency}
+                taxSettings={taxSettings}
+                size="lg"
+                locale={formatLocale}
+              />
             </div>
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-muted-foreground">{t("deposit")}</span>
-              <span className="tabular-nums">{formatCurrency(deposit)}</span>
+              <span className="tabular-nums">
+                {formatCurrency(deposit, currency, formatLocale)}
+              </span>
             </div>
           </div>
 

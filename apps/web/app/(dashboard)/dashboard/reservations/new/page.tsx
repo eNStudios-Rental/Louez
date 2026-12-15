@@ -271,6 +271,8 @@ export default async function NewReservationPage({ searchParams }: NewReservatio
         storeLatitude={store.latitude ? parseFloat(store.latitude) : null}
         storeLongitude={store.longitude ? parseFloat(store.longitude) : null}
         storeAddress={store.address}
+        taxSettings={store.settings?.tax}
+        currency={store.settings?.currency ?? "PLN"}
         storeLocations={[
           {
             id: null,

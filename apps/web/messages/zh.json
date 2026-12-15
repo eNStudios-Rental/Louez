@@ -152,7 +152,9 @@
       "selectCustomer": "选择客户",
       "createCustomer": "创建客户",
       "createNamed": "创建“{query}”"
-    }
+    },
+    "net": "不含税",
+    "gross": "含税"
   },
   "auth": {
     "login": "登录",
@@ -1973,7 +1975,9 @@
         "priceNegotiableNotice": "无需设置价格。客户将看到价格可协商。",
         "priceNegotiableValue": "价格可协商",
         "searchingProducts": "正在搜索产品...",
-        "suggestionsTitle": "产品建议"
+        "suggestionsTitle": "产品建议",
+        "vatPreviewGross": "含税：{gross} · 不含税：{net}（VAT {rate}%）",
+        "vatPreviewNet": "不含税：{net} · 含税：{gross}（VAT {rate}%）"
       },
       "deleteConfirm": {
         "title": "删除该产品？",
@@ -8450,7 +8454,9 @@
       "unitPrice": "单价",
       "total": "总计",
       "unitIdentifiers": "标识符：{identifiers}",
-      "insured": "包含破损/盗窃保险"
+      "insured": "包含破损/盗窃保险",
+      "unitNet": "不含税",
+      "unitGross": "含税"
     },
     "totals": {
       "subtotalHT": "小计（不含增值税）",
@@ -8459,7 +8465,8 @@
       "totalTTC": "总计（含增值税）",
       "discount": "折扣",
       "totalAfterDiscount": "折扣后总计",
-      "deposit": "押金"
+      "deposit": "押金",
+      "subtotal": "小计"
     },
     "paymentTypes": {
       "rental": "出租",

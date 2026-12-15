@@ -228,6 +228,7 @@ export async function generateContract({
         email: store.email,
         siret: null, // SIRET can be added to store settings in future
         tvaNumber: store.settings?.tax?.taxNumber || null,
+        settings: { tax: { displayMode: store.settings?.tax?.displayMode } },
         primaryColor: store.theme?.primaryColor || "#0066FF",
         billingAddress: store.settings?.billingAddress || null,
       },

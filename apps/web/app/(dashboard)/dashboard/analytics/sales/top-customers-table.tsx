@@ -42,6 +42,7 @@ export const TopCustomersTable = ({
   currency = "PLN",
 }: TopCustomersTableProps) => {
   const t = useTranslations("dashboard.statistics");
+  const tCommon = useTranslations("common");
 
   if (customers.length === 0) {
     return <DashboardEmptyState icon={ParticipantsSolidIcon} description={t("noRevenueData")} />;
@@ -58,7 +59,9 @@ export const TopCustomersTable = ({
             <TableHead className="hidden text-center md:table-cell">
               {t("topCustomers.payments")}
             </TableHead>
-            <TableHead className="text-right">{t("topCustomers.revenue")}</TableHead>
+            <TableHead className="text-right">
+              {t("topCustomers.revenue")} ({tCommon("gross")})
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

@@ -152,7 +152,9 @@
       "selectCustomer": "Pilih pelanggan",
       "createCustomer": "Buat pelanggan",
       "createNamed": "Buat “{query}”"
-    }
+    },
+    "net": "tanpa pajak",
+    "gross": "termasuk pajak"
   },
   "auth": {
     "login": "Masuk",
@@ -1973,7 +1975,9 @@
         "priceNegotiableNotice": "Harga tidak diperlukan. Pelanggan akan melihat bahwa harga dapat dinegosiasikan.",
         "priceNegotiableValue": "Harga dapat dinegosiasikan",
         "searchingProducts": "Mencari produk...",
-        "suggestionsTitle": "Saran produk"
+        "suggestionsTitle": "Saran produk",
+        "vatPreviewGross": "Termasuk pajak: {gross} · tanpa pajak: {net} (VAT {rate}%)",
+        "vatPreviewNet": "Tanpa pajak: {net} · termasuk pajak: {gross} (VAT {rate}%)"
       },
       "deleteConfirm": {
         "title": "Hapus produk ini?",
@@ -8450,7 +8454,9 @@
       "unitPrice": "Harga Satuan",
       "total": "Jumlah",
       "unitIdentifiers": "Pengidentifikasi: {identifiers}",
-      "insured": "Dilindungi oleh jaminan kerusakan/pencurian"
+      "insured": "Dilindungi oleh jaminan kerusakan/pencurian",
+      "unitNet": "tanpa pajak",
+      "unitGross": "termasuk pajak"
     },
     "totals": {
       "subtotalHT": "Subtotal (belum termasuk PPN)",
@@ -8459,7 +8465,8 @@
       "totalTTC": "Total (termasuk PPN)",
       "discount": "Diskon",
       "totalAfterDiscount": "Total setelah diskon",
-      "deposit": "Uang jaminan"
+      "deposit": "Uang jaminan",
+      "subtotal": "Subtotal"
     },
     "paymentTypes": {
       "rental": "Sewa",

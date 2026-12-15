@@ -84,7 +84,7 @@ export const PaymentRequestPage = ({
           {paymentRequest.description ? (
             <span className="text-xs text-muted-foreground">{paymentRequest.description}</span>
           ) : null}
-          <Price amount={paymentRequest.amount} size="xl" tone="primary" />
+          <Price amount={paymentRequest.amount} taxExempt size="xl" tone="primary" />
         </div>
 
         <p className="text-pretty text-sm text-muted-foreground">

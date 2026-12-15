@@ -129,10 +129,14 @@ export function ReservationConfirmationEmail({
       ? [
           { label: tc.subtotalExclTax, amount: subtotalExclTax },
           { label: tc.taxAmount.replace("{rate}", String(taxRate ?? 0)), amount: taxAmount },
-          { label: tc.subtotalInclTax, amount: subtotal },
+          // The tax engine computes its base after the discount and including delivery,
+          // so the gross subtotal is their sum and the discount row would double count.
+          { label: tc.subtotalInclTax, amount: Math.round((subtotalExclTax + taxAmount) * 100) / 100 },
         ]
-      : [{ label: tc.subtotal, amount: subtotal }]),
-    ...(discountAmount > 0 ? [{ label: tc.discount, amount: -discountAmount }] : []),
+      : [
+          { label: tc.subtotal, amount: subtotal },
+          ...(discountAmount > 0 ? [{ label: tc.discount, amount: -discountAmount }] : []),
+        ]),
     ...(deposit > 0 ? [{ label: tc.deposit, amount: deposit }] : []),
     { label: tc.totalToPay, amount: total, bold: true },
   ];

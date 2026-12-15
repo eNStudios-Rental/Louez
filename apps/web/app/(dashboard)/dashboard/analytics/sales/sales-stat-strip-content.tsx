@@ -28,6 +28,7 @@ export const SalesStatStripContent = ({
   currency = "PLN",
 }: SalesStatStripContentProps) => {
   const t = useTranslations("dashboard.statistics");
+  const tCommon = useTranslations("common");
   const avgHours = duration.avgMinutes === null ? null : duration.avgMinutes / 60;
 
   return (
@@ -50,7 +51,7 @@ export const SalesStatStripContent = ({
         subtitle={t("onReservations", { count: duration.reservationCount })}
       />
       <StatStripItem
-        label={t("totalRevenue")}
+        label={`${t("totalRevenue")} (${tCommon("gross")})`}
         value={formatCurrency(totalRevenue, currency, formatLocale)}
         subtitle={t("sinceBeginning")}
       />

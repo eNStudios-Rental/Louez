@@ -43,6 +43,7 @@ export const PaymentMethodsBreakdown = ({
   className,
 }: PaymentMethodsBreakdownProps) => {
   const t = useTranslations("dashboard.statistics");
+  const tCommon = useTranslations("common");
   const total = data.reduce((sum, entry) => sum + entry.amount, 0);
 
   if (total === 0) {
@@ -112,6 +113,7 @@ export const PaymentMethodsBreakdown = ({
               <span className="font-medium tabular-nums">
                 {formatCurrency(method.amount, currency)}
               </span>
+              <span className="text-muted-foreground text-xs">{tCommon("gross")}</span>
               <span className="text-muted-foreground hidden tabular-nums @min-[16rem]:inline">
                 ({method.percentage}%)
               </span>

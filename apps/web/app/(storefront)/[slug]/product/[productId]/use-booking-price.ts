@@ -19,7 +19,8 @@ import {
   parseStorefrontDecimal,
 } from "@/lib/utils/util.storefront-product-pricing";
 
-import { useDiscountVisibility, useStoreTimezone } from "@/contexts/store-context";
+import { useDiscountVisibility, useStoreTaxSettings, useStoreTimezone } from "@/contexts/store-context";
+import { getProductTaxRate } from "@/hooks/use-product-tax-rate";
 
 /** An accessory line the cart will carry alongside the product. */
 export interface BookingExtra {
@@ -34,6 +35,8 @@ export interface BookingExtraPrice {
   quantity: number;
   /** Line amount for all `quantity` units. */
   amount: number;
+  /** Effective VAT rate of the accessory. */
+  taxRate: number | null;
 }
 
 export interface BookingPrice {
@@ -76,6 +79,7 @@ export const useBookingPrice = ({
   const isDiscountVisible = useDiscountVisibility();
   const timezone = useStoreTimezone();
   const now = usePricingNow();
+  const storeTaxSettings = useStoreTaxSettings();
 
   return useMemo<BookingPrice>(() => {
     const isFixed = isFixedPriceProduct(product);
@@ -124,6 +128,7 @@ export const useBookingPrice = ({
         endDate: period?.end,
         quantity: extraQuantity,
       }).subtotal,
+      taxRate: getProductTaxRate(storeTaxSettings, accessory.taxSettings),
     }));
     const extrasTotal = extraPrices.reduce((sum, extra) => sum + extra.amount, 0);
 
@@ -149,5 +154,5 @@ export const useBookingPrice = ({
       total: result.subtotal + extrasTotal,
       deposit,
     };
-  }, [extras, isDiscountVisible, period, product, quantity, timezone, now]);
+  }, [extras, isDiscountVisible, period, product, quantity, storeTaxSettings, timezone, now]);
 };

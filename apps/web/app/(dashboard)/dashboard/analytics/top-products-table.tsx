@@ -54,6 +54,7 @@ export const TopProductsTable = ({
   currency = "PLN",
 }: TopProductsTableProps) => {
   const t = useTranslations("dashboard.statistics");
+  const tCommon = useTranslations("common");
 
   if (products.length === 0 && totalRevenue === 0) {
     return <DashboardEmptyState icon={ProductSolidIcon} description={t("noRentalData")} />;
@@ -79,7 +80,9 @@ export const TopProductsTable = ({
             <TableHead className="hidden text-center md:table-cell">
               {t("topProducts.totalQuantity")}
             </TableHead>
-            <TableHead className="text-right">{t("topProducts.revenue")}</TableHead>
+            <TableHead className="text-right">
+              {t("topProducts.revenue")} ({tCommon("gross")})
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

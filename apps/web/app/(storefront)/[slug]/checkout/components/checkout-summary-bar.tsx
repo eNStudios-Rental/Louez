@@ -8,8 +8,8 @@ import { useTranslations } from "next-intl";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@louez/ui";
 import { cn } from "@louez/utils";
 
-import { Price } from "@/components/storefront/ui/price";
 import { useFormatLocale } from "@/hooks/use-format-locale";
+import { useFormatMoney } from "@/hooks/use-format-money";
 
 import { CheckoutOrderSummary } from "./checkout-order-summary";
 
@@ -25,6 +25,7 @@ type CheckoutSummaryBarProps = Omit<
  */
 export const CheckoutSummaryBar = (props: CheckoutSummaryBarProps) => {
   const t = useTranslations("storefront.checkout");
+  const formatMoney = useFormatMoney();
   const { intl: formatLocale } = useFormatLocale();
   const [open, setOpen] = useState(false);
   const { totals, globalStartDate, globalEndDate } = props;
@@ -46,7 +47,8 @@ export const CheckoutSummaryBar = (props: CheckoutSummaryBarProps) => {
       <CollapsibleTrigger className="flex min-h-14 w-full items-center gap-3 px-4 text-left">
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-sm font-medium">
-            {t("summary")} · <Price amount={totals.total} size="sm" />
+            {t("summary")} ·{" "}
+            <span className="font-semibold tabular-nums">{formatMoney(totals.total)}</span>
           </span>
           {dates && <span className="truncate text-xs text-muted-foreground">{dates}</span>}
         </div>

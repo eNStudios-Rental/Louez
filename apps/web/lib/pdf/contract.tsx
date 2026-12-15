@@ -62,8 +62,11 @@ export interface ContractTranslations {
     total: string;
     unitIdentifiers?: string;
     insured?: string;
+    unitNet: string;
+    unitGross: string;
   };
   totals: {
+    subtotal: string;
     subtotalHT: string;
     tax: string;
     deliveryFee: string;
@@ -149,6 +152,11 @@ interface Store {
   tvaNumber?: string | null;
   primaryColor?: string;
   billingAddress?: BillingAddress | null;
+  settings?: {
+    tax?: {
+      displayMode?: "inclusive" | "exclusive";
+    } | null;
+  } | null;
 }
 
 interface Customer {
@@ -280,6 +288,16 @@ export function ContractDocument({
 
   // Create a currency formatter for this document
   const formatCurrency = (amount: number | string) => formatCurrencyValue(amount, locale, currency);
+
+  const taxAmountValue = reservation.taxAmount ? Number(reservation.taxAmount) : 0;
+  const hasTaxRows = Number.isFinite(taxAmountValue) && taxAmountValue > 0;
+  const grossSubtotalInTaxMode = hasTaxRows
+    ? Math.round((Number(reservation.subtotalExclTax ?? reservation.subtotalAmount) + taxAmountValue) * 100) / 100
+    : 0;
+  const storedUnitLabel =
+    (store.settings?.tax?.displayMode ?? "inclusive") === "exclusive"
+      ? t.table.unitNet
+      : t.table.unitGross;
 
   // Date formatting helpers using store timezone
   const formatFullDate = (date: Date) => formatStoreDate(date, timezone, "FULL_DATE", locale);
@@ -467,9 +485,11 @@ export function ContractDocument({
               </Text>
               <Text style={[styles.tableHeaderCell, styles.tableCellQty]}>{t.table.qty}</Text>
               <Text style={[styles.tableHeaderCell, styles.tableCellPrice]}>
-                {t.table.unitPrice}
+                {t.table.unitPrice} ({storedUnitLabel})
               </Text>
-              <Text style={[styles.tableHeaderCell, styles.tableCellTotal]}>{t.table.total}</Text>
+              <Text style={[styles.tableHeaderCell, styles.tableCellTotal]}>
+                {t.table.total} ({storedUnitLabel})
+              </Text>
             </View>
             {reservation.items.map((item, index) => (
               <View
@@ -534,40 +554,56 @@ export function ContractDocument({
           <View style={styles.totalsContainer}>
             <View style={styles.totalsBox}>
               <View style={styles.totalRow}>
-                <Text style={styles.totalLabel}>{t.totals.subtotalHT}</Text>
+                <Text style={styles.totalLabel}>
+                  {hasTaxRows ? t.totals.subtotalHT : t.totals.subtotal}
+                </Text>
                 <Text style={styles.totalValue}>
-                  {formatCurrency(reservation.subtotalExclTax || reservation.subtotalAmount)}
+                  {formatCurrency(
+                    hasTaxRows
+                      ? (reservation.subtotalExclTax ?? reservation.subtotalAmount)
+                      : reservation.subtotalAmount,
+                  )}
                 </Text>
               </View>
               {/* Tax line - only show if tax amount is present and > 0 */}
-              {reservation.taxAmount && parseFloat(reservation.taxAmount) > 0 && (
+              {hasTaxRows && (
                 <View style={styles.totalRow}>
                   <Text style={styles.totalLabel}>
                     {t.totals.tax.replace("{rate}", reservation.taxRate || "0")}
                   </Text>
-                  <Text style={styles.totalValue}>{formatCurrency(reservation.taxAmount)}</Text>
+                  <Text style={styles.totalValue}>{formatCurrency(taxAmountValue)}</Text>
                 </View>
               )}
-              {/* Gross subtotal before the summary discount, delivery excluded. */}
-              <View style={styles.totalRow}>
-                <Text style={styles.totalLabel}>{t.totals.totalTTC}</Text>
-                <Text style={styles.totalValue}>{formatCurrency(reservation.subtotalAmount)}</Text>
-              </View>
-              {/* Delivery fee line */}
-              {reservation.deliveryFee && parseFloat(reservation.deliveryFee) > 0 && (
+              {/* In tax mode the engine's base already includes delivery and the summary
+                  discount, so the gross subtotal is their sum and the rows below are omitted. */}
+              {hasTaxRows ? (
                 <View style={styles.totalRow}>
-                  <Text style={styles.totalLabel}>{t.totals.deliveryFee}</Text>
-                  <Text style={styles.totalValue}>{formatCurrency(reservation.deliveryFee)}</Text>
-                </View>
-              )}
-              {/* Summary discount only: per-line discounts are already in the item prices. */}
-              {reservation.discountAmount && parseFloat(reservation.discountAmount) > 0 && (
-                <View style={styles.totalRow}>
-                  <Text style={styles.totalLabel}>{t.totals.discount}</Text>
+                  <Text style={styles.totalLabel}>{t.totals.totalTTC}</Text>
                   <Text style={styles.totalValue}>
-                    -{formatCurrency(reservation.discountAmount)}
+                    {formatCurrency(grossSubtotalInTaxMode)}
                   </Text>
                 </View>
+              ) : (
+                <>
+                  {/* Delivery fee line */}
+                  {reservation.deliveryFee && parseFloat(reservation.deliveryFee) > 0 && (
+                    <View style={styles.totalRow}>
+                      <Text style={styles.totalLabel}>{t.totals.deliveryFee}</Text>
+                      <Text style={styles.totalValue}>{
+                        formatCurrency(reservation.deliveryFee)
+                      }</Text>
+                    </View>
+                  )}
+                  {/* Summary discount only: per-line discounts are already in the item prices. */}
+                  {reservation.discountAmount && parseFloat(reservation.discountAmount) > 0 && (
+                    <View style={styles.totalRow}>
+                      <Text style={styles.totalLabel}>{t.totals.discount}</Text>
+                      <Text style={styles.totalValue}>
+                        -{formatCurrency(reservation.discountAmount)}
+                      </Text>
+                    </View>
+                  )}
+                </>
               )}
               <View style={[styles.totalRow, styles.totalRowMain]}>
                 <Text style={styles.totalLabelMain}>{t.totals.totalAfterDiscount}</Text>

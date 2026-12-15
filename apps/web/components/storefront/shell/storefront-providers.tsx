@@ -51,6 +51,7 @@ export const StorefrontProviders = ({
       maxDiscountPercent={store.theme?.maxDiscountPercent}
       basePath={basePath}
       periodRules={getStorePeriodRules(settings)}
+      tax={settings.tax}
     >
       <CatalogNavigationProvider>{content}</CatalogNavigationProvider>
     </StoreProvider>

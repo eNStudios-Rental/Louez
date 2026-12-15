@@ -152,7 +152,9 @@
       "selectCustomer": "Kunde auswählen",
       "createCustomer": "Kunde anlegen",
       "createNamed": "„{query}“ anlegen"
-    }
+    },
+    "net": "netto",
+    "gross": "brutto"
   },
   "auth": {
     "login": "Anmelden",
@@ -1954,7 +1956,9 @@
           "scheduled": "Geplant",
           "expired": "Abgelaufen",
           "none": "Nicht eingerichtet"
-        }
+        },
+        "vatPreviewGross": "Brutto: {gross} · Netto: {net} (MwSt. {rate} %)",
+        "vatPreviewNet": "Netto: {net} · Brutto: {gross} (MwSt. {rate} %)"
       },
       "deleteConfirm": {
         "title": "Dieses Produkt löschen?",
@@ -8402,7 +8406,9 @@
       "unitPrice": "Stückpreis",
       "total": "Gesamt",
       "unitIdentifiers": "Kennzeichen: {identifiers}",
-      "insured": "Durch Bruch-/Diebstahlschutz abgedeckt"
+      "insured": "Durch Bruch-/Diebstahlschutz abgedeckt",
+      "unitNet": "netto",
+      "unitGross": "brutto"
     },
     "totals": {
       "subtotalHT": "Zwischensumme (netto)",
@@ -8411,7 +8417,8 @@
       "totalTTC": "Gesamt (brutto)",
       "discount": "Rabatt",
       "totalAfterDiscount": "Gesamt nach Rabatt",
-      "deposit": "Kaution"
+      "deposit": "Kaution",
+      "subtotal": "Zwischensumme"
     },
     "paymentTypes": {
       "rental": "Miete",

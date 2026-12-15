@@ -17,7 +17,13 @@ import {
 
 import { RateRows } from "./rate-rows";
 
-export const SeasonalRateRow = ({ rate }: { rate: StorefrontSeasonalRate }) => {
+export const SeasonalRateRow = ({
+  rate,
+  taxRate,
+}: {
+  rate: StorefrontSeasonalRate;
+  taxRate?: number | null;
+}) => {
   const t = useTranslations("storefront.seasonalPricing");
   const { intl: locale } = useFormatLocale();
   const formatPeriod = usePeriodLabel();
@@ -42,6 +48,7 @@ export const SeasonalRateRow = ({ rate }: { rate: StorefrontSeasonalRate }) => {
         amount={base.price}
         compareAt={isDiscountVisible(base.reductionPercent) ? base.compareAt : null}
         per={formatPeriod(base.periodMinutes)}
+        taxRate={taxRate}
         size="md"
         className="shrink-0"
       />
@@ -66,6 +73,7 @@ export const SeasonalRateRow = ({ rate }: { rate: StorefrontSeasonalRate }) => {
         <RateRows
           rows={rate.rows.filter((row) => row.id !== base.id)}
           comparisonPeriodMinutes={base.periodMinutes}
+          taxRate={taxRate}
           className="pb-3"
         />
       </CollapsibleContent>

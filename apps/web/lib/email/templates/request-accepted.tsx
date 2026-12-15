@@ -51,6 +51,10 @@ interface RequestAcceptedEmailProps {
   customContent?: EmailCustomContent;
   locale?: EmailLocale;
   currency?: string;
+  taxEnabled?: boolean;
+  taxRate?: number | null;
+  subtotalExclTax?: number | null;
+  taxAmount?: number | null;
 }
 
 export function RequestAcceptedEmail({
@@ -78,6 +82,10 @@ export function RequestAcceptedEmail({
   customContent,
   locale = "fr",
   currency = "PLN",
+  taxEnabled = false,
+  taxRate,
+  subtotalExclTax,
+  taxAmount,
 }: RequestAcceptedEmailProps) {
   const t = getEmailTranslations(locale);
   const messages = t.requestAccepted;
@@ -102,9 +110,23 @@ export function RequestAcceptedEmail({
     { name: customerFirstName, number: reservationNumber },
   );
 
+  const showTaxRows = taxEnabled && taxAmount != null && taxAmount > 0 && subtotalExclTax != null;
   const totals = [
-    ...(subtotal != null ? [{ label: tc.subtotal, amount: subtotal }] : []),
-    ...(discountAmount > 0 ? [{ label: tc.discount, amount: -discountAmount }] : []),
+    ...(showTaxRows
+      ? [
+          { label: tc.subtotalExclTax, amount: subtotalExclTax },
+          { label: tc.taxAmount.replace("{rate}", String(taxRate ?? 0)), amount: taxAmount },
+          // The tax engine computes its base after the discount and including delivery,
+          // so the gross subtotal is their sum and the discount row would double count.
+          {
+            label: tc.subtotalInclTax,
+            amount: Math.round((subtotalExclTax + taxAmount) * 100) / 100,
+          },
+        ]
+      : [
+          ...(subtotal != null ? [{ label: tc.subtotal, amount: subtotal }] : []),
+          ...(discountAmount > 0 ? [{ label: tc.discount, amount: -discountAmount }] : []),
+        ]),
     ...(deposit > 0 ? [{ label: tc.deposit, amount: deposit }] : []),
     { label: tc.totalToPay, amount: total, bold: true },
   ];

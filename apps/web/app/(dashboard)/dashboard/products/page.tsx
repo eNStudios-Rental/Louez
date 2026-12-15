@@ -47,6 +47,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
       limits={limits.products}
       planSlug={plan.slug}
       currency={store.settings?.currency}
+      storeTaxSettings={store.settings?.tax}
     />
   );
 }

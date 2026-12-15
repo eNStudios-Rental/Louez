@@ -152,7 +152,9 @@
       "selectCustomer": "Selecionar um cliente",
       "createCustomer": "Criar um cliente",
       "createNamed": "Criar «{query}»"
-    }
+    },
+    "net": "sem IVA",
+    "gross": "com IVA"
   },
   "auth": {
     "login": "Entrar",
@@ -1915,7 +1917,9 @@
           "scheduled": "Agendada",
           "expired": "Terminada",
           "none": "Não configurada"
-        }
+        },
+        "vatPreviewGross": "Com IVA: {gross} · sem IVA: {net} (IVA {rate}%)",
+        "vatPreviewNet": "Sem IVA: {net} · com IVA: {gross} (IVA {rate}%)"
       },
       "deleteConfirm": {
         "title": "Excluir este produto?",
@@ -8402,7 +8406,9 @@
       "unitPrice": "Preco Unit.",
       "total": "Total",
       "unitIdentifiers": "Identificadores: {identifiers}",
-      "insured": "Coberto pela cobertura contra quebra/roubo"
+      "insured": "Coberto pela cobertura contra quebra/roubo",
+      "unitNet": "sem IVA",
+      "unitGross": "com IVA"
     },
     "totals": {
       "subtotalHT": "Subtotal (sem IVA)",
@@ -8411,7 +8417,8 @@
       "totalTTC": "Total (com IVA)",
       "discount": "Desconto",
       "totalAfterDiscount": "Total após desconto",
-      "deposit": "Caucao"
+      "deposit": "Caucao",
+      "subtotal": "Subtotal"
     },
     "paymentTypes": {
       "rental": "Aluguel",

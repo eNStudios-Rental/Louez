@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Button, DialogFooter, DialogPanel } from "@louez/ui";
 import { ProductImage } from "@/components/product/product-image";
 import { Price } from "@/components/storefront/ui/price";
+import { useProductTaxRate } from "@/hooks/use-product-tax-rate";
 import type { StorefrontCatalogProduct } from "@/lib/storefront/storefront.types";
 import { BookingAttributeSelects } from "./booking-attribute-selects";
 import { QuantityStepper } from "./quantity-stepper";
@@ -41,6 +42,7 @@ export const QuickAddVariantView = ({
   onConfirm,
 }: QuickAddVariantViewProps) => {
   const t = useTranslations("storefront");
+  const taxRate = useProductTaxRate(product.taxSettings);
   return (
     <>
       <DialogPanel className="flex flex-col gap-5">
@@ -58,6 +60,7 @@ export const QuickAddVariantView = ({
               compareAt={pricing.compareAt}
               per={pricing.per}
               label={pricing.label}
+              taxRate={taxRate}
               size="sm"
             />
           </div>

@@ -202,11 +202,16 @@ export default async function ProductPage({ params }: ProductPageProps) {
             product={product}
             currency={currency}
             timezone={store.settings?.timezone}
+            storeTaxSettings={store.settings?.tax}
           />
         </div>
 
         <div className="min-w-0 space-y-4 sm:space-y-6">
-          <ProductQuickFacts product={product} currency={currency} />
+          <ProductQuickFacts
+            product={product}
+            currency={currency}
+            storeTaxSettings={store.settings?.tax}
+          />
 
           {product.trackUnits && (
             <ProductActivityFeed

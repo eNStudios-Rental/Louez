@@ -54,6 +54,15 @@ export {
   formatTaxLabel,
 } from "./tax";
 
+// Net/gross display resolution
+export {
+  type PriceTaxDisplayMode,
+  type PriceTaxMode,
+  type PriceDisplayResolution,
+  resolvePriceDisplay,
+  resolveProductPriceDisplay,
+} from "./display";
+
 // Seasonal pricing
 export {
   findSeasonalPricingForDate,

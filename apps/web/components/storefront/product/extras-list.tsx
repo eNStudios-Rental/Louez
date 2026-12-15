@@ -8,6 +8,8 @@ import { cn, isFixedPriceProduct, pricingModeToMinutes } from "@louez/utils";
 
 import { ProductImage } from "@/components/product/product-image";
 import { Price } from "@/components/storefront/ui/price";
+import { useStoreTaxSettings } from "@/contexts/store-context";
+import { getProductTaxRate } from "@/hooks/use-product-tax-rate";
 
 import type { AccessoryLink } from "@/lib/storefront/storefront.types";
 import {
@@ -49,6 +51,7 @@ export const ExtrasList = ({
   const t = useTranslations("storefront.product");
   const tAccessories = useTranslations("storefront.accessories");
   const formatPeriodLabel = usePeriodLabel();
+  const storeTaxSettings = useStoreTaxSettings();
   const required = selectRequiredAccessories(accessories);
   const optional = selectOptionalAccessories(accessories).filter(
     (accessory) =>
@@ -125,7 +128,12 @@ export const ExtrasList = ({
                     {isShort ? (
                       <Badge variant="failed">{t("booking.shortage")}</Badge>
                     ) : unitPrice > 0 ? (
-                      <Price amount={unitPrice} size="sm" {...priceSuffix(accessory)} />
+                      <Price
+                        amount={unitPrice}
+                        taxRate={getProductTaxRate(storeTaxSettings, accessory.taxSettings)}
+                        size="sm"
+                        {...priceSuffix(accessory)}
+                      />
                     ) : (
                       <Badge variant="tertiary">{t("booking.included")}</Badge>
                     )}
@@ -161,6 +169,7 @@ export const ExtrasList = ({
                   <span className="wrap-break-word leading-snug">{accessory.name}</span>
                   <Price
                     amount={parseStorefrontDecimal(accessory.price) ?? 0}
+                    taxRate={getProductTaxRate(storeTaxSettings, accessory.taxSettings)}
                     size="sm"
                     {...priceSuffix(accessory)}
                   />
