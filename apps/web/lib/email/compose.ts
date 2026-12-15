@@ -97,7 +97,7 @@ export function composeReminderPickupEmail({
 interface ComposeReminderReturnParams {
   store: ComposeStore;
   customer: ComposeCustomer;
-  reservation: { number: string; endDate: Date };
+  reservation: { number: string; endDate: Date | null };
   additionalMessage?: string | null;
   locale?: EmailLocale;
   logoUrl: string | null;
@@ -113,13 +113,15 @@ export function composeReminderReturnEmail({
 }: ComposeReminderReturnParams): ComposedEmail {
   const translate = getEmailTranslator(locale);
   const customContent = store.emailSettings?.returnReminderContent;
-  const formattedEndDate = formatEmailDateInStoreTimezone(
-    reservation.endDate,
-    locale,
-    getDateFormatPatterns(locale).short,
-    store.settings?.timezone,
-    store.settings?.country,
-  );
+  const formattedEndDate = reservation.endDate
+    ? formatEmailDateInStoreTimezone(
+        reservation.endDate,
+        locale,
+        getDateFormatPatterns(locale).short,
+        store.settings?.timezone,
+        store.settings?.country,
+      )
+    : translate("common.noEndDate");
   const subject =
     customContent?.subject ||
     `${translate("reminderReturn.subject", { date: formattedEndDate })} - ${store.name}`;
@@ -150,7 +152,7 @@ interface ComposeInstantAccessParams {
   reservation: {
     number: string;
     startDate: Date;
-    endDate: Date;
+    endDate: Date | null;
     totalAmount: number;
   };
   items: { name: string; quantity: number; totalPrice: number }[];

@@ -8446,7 +8446,8 @@
       "end": "结束",
       "at": "在",
       "delivery": "发货",
-      "pickup": "门店自提"
+      "pickup": "门店自提",
+      "noEndDate": "无结束日期"
     },
     "table": {
       "designation": "描述",

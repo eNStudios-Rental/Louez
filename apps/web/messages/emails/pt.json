@@ -9,6 +9,7 @@
     "period": "Periodo",
     "periodFrom": "De {startDate}",
     "periodTo": "Ate {endDate}",
+    "noEndDate": "Sem data de término",
     "address": "Endereco",
     "pickupAddress": "Endereco de retirada",
     "returnAddress": "Endereco de devolucao",

@@ -9,6 +9,7 @@
     "period": "Zeitraum",
     "periodFrom": "Von {startDate}",
     "periodTo": "Bis {endDate}",
+    "noEndDate": "Kein Enddatum",
     "address": "Adresse",
     "pickupAddress": "Abholadresse",
     "returnAddress": "Rückgabeadresse",

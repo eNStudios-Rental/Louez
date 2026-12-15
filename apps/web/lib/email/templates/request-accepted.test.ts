@@ -32,6 +32,26 @@ test("keeps Dutch for a Belgian reservation acceptance email", async () => {
   assert.doesNotMatch(html, /Demande acceptée|Bonjour|Votre réservation/);
 });
 
+test("shows the no end date label for open-ended reservations", async () => {
+  const html = await render(
+    RequestAcceptedEmail({
+      storeName: "Test Organisation",
+      storeCountry: "FR",
+      storeTimezone: "Europe/Paris",
+      customerFirstName: "Test",
+      reservationNumber: "TEST-002",
+      startDate: new Date("2026-09-08T12:00:00Z"),
+      endDate: null,
+      items: [{ name: "Test product", quantity: 1, totalPrice: 41.77 }],
+      total: 41.77,
+      reservationUrl: "https://example.com/reservation",
+      contractUrl: "https://example.com/contract",
+      locale: "fr",
+    }),
+  );
+  assert.match(html, /Pas de date de fin/);
+});
+
 test("preserves the country fallback for older reservations without a valid language", () => {
   assert.equal(resolveReservationEmailLocale(null, "BE"), "fr");
   assert.equal(resolveReservationEmailLocale("invalid", "NL"), "nl");

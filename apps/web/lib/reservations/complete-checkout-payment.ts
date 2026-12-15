@@ -204,7 +204,7 @@ const toNotificationReservation = (reservation: ReservationRow) => ({
   id: reservation.id,
   number: reservation.number,
   startDate: reservation.startDate,
-  endDate: reservation.endDate ?? reservation.startDate,
+  endDate: reservation.endDate,
   totalAmount: Number(reservation.totalAmount),
 });
 

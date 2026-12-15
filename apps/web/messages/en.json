@@ -8446,7 +8446,8 @@
       "end": "End",
       "at": "at",
       "delivery": "Delivery",
-      "pickup": "Store pickup"
+      "pickup": "Store pickup",
+      "noEndDate": "No end date"
     },
     "table": {
       "designation": "Description",

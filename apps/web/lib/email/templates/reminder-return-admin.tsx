@@ -32,7 +32,7 @@ interface ReminderReturnAdminEmailProps {
   customerEmail: string;
   customerPhone?: string | null;
   reservationNumber: string;
-  endDate: Date;
+  endDate: Date | null;
   total: number;
   dashboardUrl: string;
   currency?: string;
@@ -63,7 +63,7 @@ export function ReminderReturnAdminEmail({
   const messages = t.reminderReturnAdmin;
   const datePatterns = getDateFormatPatterns(locale);
   const formatCurrency = getCurrencyFormatter(locale, currency);
-  const timezoneLabel = getStoreTimezoneLabel(endDate, storeTimezone, storeCountry);
+  const timezoneLabel = getStoreTimezoneLabel(endDate ?? new Date(), storeTimezone, storeCountry);
   const timezoneLine =
     typeof t.common.timezone === "string"
       ? t.common.timezone.replace("{timezone}", timezoneLabel)
@@ -86,13 +86,17 @@ export function ReminderReturnAdminEmail({
 
       <InfoCard
         label={stripLabelColon(messages.scheduledReturn)}
-        value={formatEmailDateInStoreTimezone(
-          endDate,
-          locale,
-          datePatterns.full,
-          storeTimezone,
-          storeCountry,
-        )}
+        value={
+          endDate
+            ? formatEmailDateInStoreTimezone(
+                endDate,
+                locale,
+                datePatterns.full,
+                storeTimezone,
+                storeCountry,
+              )
+            : t.common.noEndDate
+        }
         footnote={timezoneLine}
       />
 

@@ -25,7 +25,7 @@ interface DiscordNotificationContext {
     id: string;
     number: string;
     startDate: Date;
-    endDate: Date;
+    endDate: Date | null;
     totalAmount: number;
     currency?: string;
   };
@@ -41,7 +41,8 @@ interface DiscordNotificationContext {
   };
 }
 
-function formatDate(date: Date): string {
+function formatDate(date: Date | null): string {
+  if (!date) return "—";
   return format(date, "dd MMM yyyy", { locale: getConfiguredFormatLocale().dateFns });
 }
 

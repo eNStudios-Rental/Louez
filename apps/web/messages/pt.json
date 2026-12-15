@@ -8398,7 +8398,8 @@
       "end": "Fim",
       "at": "as",
       "delivery": "Entrega",
-      "pickup": "Retirada na loja"
+      "pickup": "Retirada na loja",
+      "noEndDate": "Sem data de término"
     },
     "table": {
       "designation": "Descricao",

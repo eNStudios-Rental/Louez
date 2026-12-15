@@ -9,6 +9,7 @@
     "period": "기간",
     "periodFrom": "{startDate}에서",
     "periodTo": "{endDate}로",
+    "noEndDate": "종료일 없음",
     "timezone": "시간대: {timezone}",
     "address": "주소",
     "pickupAddress": "픽업 주소",

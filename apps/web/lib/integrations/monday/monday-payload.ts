@@ -35,6 +35,8 @@ export type ReservationMondayPayloadInput = {
   startDate: Date;
   /** Null for open-ended reservations (no return date yet). */
   endDate: Date | null;
+  /** Actual return timestamp; fallback end date for completed open-ended reservations. */
+  returnedAt?: Date | null;
   totalAmount: string;
   customerNotes: string | null;
   internalNotes: string | null;
@@ -371,6 +373,7 @@ export function buildMondayReservationPayload(
 
   const cols = config.columnConfig;
   const columnValues: Record<string, unknown> = {};
+  const effectiveEndDate = reservation.endDate ?? reservation.returnedAt ?? null;
 
   if (cols.statusColumnId) {
     columnValues[cols.statusColumnId] = { label: statusLabel };
@@ -378,8 +381,8 @@ export function buildMondayReservationPayload(
 
   if (cols.timelineColumnId) {
     const startLocal = formatDateInTimezone(reservation.startDate, timeZone);
-    const endLocal = reservation.endDate
-      ? formatDateInTimezone(reservation.endDate, timeZone)
+    const endLocal = effectiveEndDate
+      ? formatDateInTimezone(effectiveEndDate, timeZone)
       : startLocal;
     const fromDate = startLocal.datePart;
     const toDate = endLocal.datePart >= fromDate ? endLocal.datePart : fromDate;
@@ -394,8 +397,8 @@ export function buildMondayReservationPayload(
   }
 
   if (cols.endDateColumnId) {
-    columnValues[cols.endDateColumnId] = reservation.endDate
-      ? formatUtcDateColumnValue(reservation.endDate)
+    columnValues[cols.endDateColumnId] = effectiveEndDate
+      ? formatUtcDateColumnValue(effectiveEndDate)
       : "";
   }
 
@@ -430,8 +433,8 @@ export function buildMondayReservationPayload(
 
   if (cols.notesColumnId) {
     const startLocal = formatDateInTimezone(reservation.startDate, timeZone);
-    const endLocal = reservation.endDate
-      ? formatDateInTimezone(reservation.endDate, timeZone)
+    const endLocal = effectiveEndDate
+      ? formatDateInTimezone(effectiveEndDate, timeZone)
       : null;
     const logisticsLines = buildReservationLogisticsDescriptionLines({
       reservation,
@@ -439,7 +442,7 @@ export function buildMondayReservationPayload(
     });
     const termText = endLocal
       ? `Termin: ${startLocal.datePart} ${startLocal.timePart.slice(0, 5)} -> ${endLocal.datePart} ${endLocal.timePart.slice(0, 5)}`
-      : `Termin: ${startLocal.datePart} ${startLocal.timePart.slice(0, 5)} -> ?`;
+      : `Termin: ${startLocal.datePart} ${startLocal.timePart.slice(0, 5)} -> ? (Brak daty zakończenia)`;
     const noteParts = [
       termText,
       ...logisticsLines,

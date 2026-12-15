@@ -1,4 +1,4 @@
-import { and, eq, gte, inArray, lt, lte, or } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, lt, lte, or } from "drizzle-orm";
 import { nanoid } from "nanoid";
 
 import {
@@ -52,7 +52,10 @@ export async function enqueueCalendarBackfill(params: {
       and(
         eq(reservations.storeId, params.storeId),
         or(
-          and(lte(reservations.startDate, now), gte(reservations.endDate, now)),
+          and(
+            lte(reservations.startDate, now),
+            or(isNull(reservations.endDate), gte(reservations.endDate, now)),
+          ),
           and(gte(reservations.startDate, now), lte(reservations.startDate, futureUntil)),
           and(gte(reservations.startDate, pastSince), lte(reservations.startDate, now)),
         ),

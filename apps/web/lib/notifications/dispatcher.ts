@@ -64,7 +64,7 @@ export interface NotificationContext {
     id: string;
     number: string;
     startDate: Date;
-    endDate: Date;
+    endDate: Date | null;
     totalAmount: number;
   };
   customer?: {
@@ -922,7 +922,7 @@ export interface AdminReminderContext {
     id: string;
     number: string;
     startDate: Date;
-    endDate: Date;
+    endDate: Date | null;
     totalAmount: number;
   };
   customer: {

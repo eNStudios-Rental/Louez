@@ -8446,7 +8446,8 @@
       "end": "終了",
       "at": "で",
       "delivery": "配送",
-      "pickup": "店頭受け取り"
+      "pickup": "店頭受け取り",
+      "noEndDate": "終了日なし"
     },
     "table": {
       "designation": "説明",

@@ -15,7 +15,7 @@ interface ThankYouReviewEmailProps {
   customerFirstName: string;
   reservationNumber: string;
   startDate: Date;
-  endDate: Date;
+  endDate: Date | null;
   reviewUrl: string;
   locale?: EmailLocale;
 }
@@ -82,13 +82,15 @@ export function ThankYouReviewEmail({
               ),
             )}
             {" - "}
-            {formatEmailDateInStoreTimezone(
-              endDate,
-              locale,
-              datePatterns.short,
-              storeTimezone,
-              storeCountry,
-            )}
+            {endDate
+              ? formatEmailDateInStoreTimezone(
+                  endDate,
+                  locale,
+                  datePatterns.short,
+                  storeTimezone,
+                  storeCountry,
+                )
+              : tc.noEndDate}
           </>
         }
         footnote={timezoneLine}

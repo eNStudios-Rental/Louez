@@ -9,6 +9,7 @@
     "period": "Période",
     "periodFrom": "Du {startDate}",
     "periodTo": "Au {endDate}",
+    "noEndDate": "Pas de date de fin",
     "timezone": "Fuseau horaire : {timezone}",
     "address": "Adresse",
     "pickupAddress": "Adresse de retrait",

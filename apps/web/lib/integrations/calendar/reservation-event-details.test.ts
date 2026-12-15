@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test, { describe } from "node:test";
 
 import {
+  buildReservationCalendarDescription,
   buildReservationCalendarEventDetails,
   getCalendarCustomerName,
   getCalendarReservationStatusLabel,
@@ -188,5 +189,38 @@ describe("reservation-event-details", () => {
     });
 
     assert.equal(details.location, undefined);
+  });
+
+  test("handles open-ended reservations with a 30-minute block and explicit no-end-date labels", () => {
+    const openEndedReservation = {
+      internalTitle: null,
+      number: "R-106",
+      startDate,
+      endDate: null,
+      totalAmount: "80.00",
+      customerNotes: null,
+      customer,
+    };
+
+    const details = buildReservationCalendarEventDetails({
+      reservation: openEndedReservation,
+      productNames: ["Camera"],
+      roomNames: [],
+      statusLabel: "Potwierdzona",
+      reservationUrl: "https://example.com/dashboard/reservations/R-106",
+    });
+
+    assert.equal(details.startDate, startDate);
+    assert.equal(details.endDate.getTime(), startDate.getTime() + 30 * 60 * 1000);
+    assert.match(details.description, /Brak daty zakończenia/);
+
+    const icsDescription = buildReservationCalendarDescription({
+      reservation: openEndedReservation,
+      store: { name: "Studio", address: null },
+      productNames: "Camera",
+      reservationUrl: "https://example.com/dashboard/reservations/R-106",
+    });
+
+    assert.match(icsDescription, /Pas de date de fin/);
   });
 });

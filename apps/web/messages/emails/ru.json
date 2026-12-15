@@ -9,6 +9,7 @@
     "period": "Период",
     "periodFrom": "От {startDate}",
     "periodTo": "К {endDate}",
+    "noEndDate": "Без даты окончания",
     "timezone": "Часовой пояс: {timezone}",
     "address": "Адрес",
     "pickupAddress": "Адрес получения",

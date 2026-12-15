@@ -81,12 +81,8 @@ export function ReservationCancelledEmail({
         value={
           <>
             {tc.periodFrom.replace("{startDate}", formatDate(startDate))}
-            {endDate && (
-              <>
-                <br />
-                {tc.periodTo.replace("{endDate}", formatDate(endDate))}
-              </>
-            )}
+            <br />
+            {endDate ? tc.periodTo.replace("{endDate}", formatDate(endDate)) : tc.noEndDate}
           </>
         }
         footnote={timezoneLine}

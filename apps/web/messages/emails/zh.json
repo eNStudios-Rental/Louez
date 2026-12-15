@@ -9,6 +9,7 @@
     "period": "时期",
     "periodFrom": "来自 {startDate}",
     "periodTo": "至 {endDate}",
+    "noEndDate": "无结束日期",
     "timezone": "时区：{timezone}",
     "address": "地址",
     "pickupAddress": "取货地址",

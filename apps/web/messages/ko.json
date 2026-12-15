@@ -8446,7 +8446,8 @@
       "end": "종료",
       "at": "~에",
       "delivery": "배송",
-      "pickup": "매장픽업"
+      "pickup": "매장픽업",
+      "noEndDate": "종료일 없음"
     },
     "table": {
       "designation": "설명",

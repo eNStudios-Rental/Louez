@@ -218,7 +218,7 @@ export function registerReservationTools(server: McpServer, ctx: McpSessionConte
 
       const existing = await db.query.reservations.findFirst({
         where: and(eq(reservations.storeId, ctx.storeId), eq(reservations.id, reservationId)),
-        columns: { id: true, number: true, status: true },
+        columns: { id: true, number: true, status: true, endDate: true },
       });
 
       if (!existing) return toolError("Reservation not found.");
@@ -231,9 +231,16 @@ export function registerReservationTools(server: McpServer, ctx: McpSessionConte
         );
       }
 
+      const now = new Date();
       const updateData: Record<string, unknown> = { status: newStatus };
-      if (newStatus === "ongoing") updateData.pickedUpAt = new Date();
-      if (newStatus === "completed") updateData.returnedAt = new Date();
+      if (newStatus === "ongoing") updateData.pickedUpAt = now;
+      if (newStatus === "completed") {
+        updateData.returnedAt = now;
+        // Open-ended reservations only learn their return date when finished.
+        if (!existing.endDate) {
+          updateData.endDate = now;
+        }
+      }
 
       let transitionFrom = existing.status;
       try {

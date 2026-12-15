@@ -26,7 +26,7 @@ interface NewRequestLandlordEmailProps {
   customerEmail: string;
   reservationNumber: string;
   startDate: Date;
-  endDate: Date;
+  endDate: Date | null;
   total: number;
   customerNotes?: string | null;
   dashboardUrl: string;
@@ -56,6 +56,7 @@ export function NewRequestLandlordEmail({
 }: NewRequestLandlordEmailProps) {
   const t = getEmailTranslations(locale);
   const messages = t.newRequestLandlord;
+  const tc = t.common;
   const datePatterns = getDateFormatPatterns(locale);
   const formatCurrency = getCurrencyFormatter(locale, currency);
   const trimmedNotes = customerNotes?.trim();
@@ -88,7 +89,7 @@ export function NewRequestLandlordEmail({
         <DetailRow label={stripLabelColon(messages.email)} value={customerEmail} />
         <DetailRow
           label={stripLabelColon(messages.period)}
-          value={`${formatDate(startDate)} – ${formatDate(endDate)}`}
+          value={`${formatDate(startDate)} – ${endDate ? formatDate(endDate) : tc.noEndDate}`}
         />
         <DetailRow label={stripLabelColon(messages.amount)} value={formatCurrency(total)} />
       </Section>

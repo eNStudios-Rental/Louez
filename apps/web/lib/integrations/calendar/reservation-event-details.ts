@@ -218,6 +218,7 @@ export function buildReservationCalendarDescription({
       `Produits: ${productNames}`,
       `Total: ${reservation.totalAmount} EUR`,
       `Lien: ${reservationUrl}`,
+      reservation.endDate ? null : "Pas de date de fin",
     ]),
     roomNames && roomNames.length > 0 ? joinSection(["ROOMS", ...roomNames]) : null,
     joinSection([
@@ -259,6 +260,7 @@ function buildGoogleCalendarDescription({
       `Produkty:\n${productNames.join(",\n")}`,
       `Suma: ${reservation.totalAmount} PLN`,
       `Link: ${reservationUrl}`,
+      reservation.endDate ? null : "Termin: Brak daty zakończenia",
     ]),
     reservation.customerNotes
       ? joinSection(["UWAGI", `Uwagi klienta: ${reservation.customerNotes}`])

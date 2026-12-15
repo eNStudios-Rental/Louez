@@ -461,7 +461,7 @@ export interface BaseContext {
     >;
     sendReservationModificationEmail?: (
       reservationId: string,
-      data?: { previousPeriod?: { startDate: Date; endDate: Date } },
+      data?: { previousPeriod?: { startDate: Date; endDate: Date | null } },
     ) => Promise<{ success?: boolean; error?: string }>;
     sendAccessLink?: (
       reservationId: string,

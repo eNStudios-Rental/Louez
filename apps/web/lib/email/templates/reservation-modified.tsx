@@ -18,7 +18,7 @@ interface ReservationModifiedEmailProps {
   previousStartDate?: Date | null;
   previousEndDate?: Date | null;
   startDate: Date;
-  endDate: Date;
+  endDate: Date | null;
   reservationUrl: string;
   locale?: EmailLocale;
 }
@@ -196,22 +196,23 @@ export function ReservationModifiedEmail({
       : `Timezone: ${timezoneLabel}`;
   const hasScheduleChange =
     previousStartDate instanceof Date &&
-    previousEndDate instanceof Date &&
+    previousEndDate !== undefined &&
     (previousStartDate.getTime() !== startDate.getTime() ||
-      previousEndDate.getTime() !== endDate.getTime());
+      (previousEndDate?.getTime() ?? null) !== (endDate?.getTime() ?? null));
 
-  const formatPeriod = (periodStart: Date, periodEnd: Date) =>
-    messages.fromTo
-      .replace(
-        "{startDate}",
-        formatEmailDateInStoreTimezone(
-          periodStart,
-          locale,
-          datePatterns.full,
-          storeTimezone,
-          storeCountry,
-        ),
-      )
+  const formatPeriod = (periodStart: Date, periodEnd: Date | null) => {
+    const formattedStart = formatEmailDateInStoreTimezone(
+      periodStart,
+      locale,
+      datePatterns.full,
+      storeTimezone,
+      storeCountry,
+    );
+
+    if (!periodEnd) return `${formattedStart} – ${tc.noEndDate}`;
+
+    return messages.fromTo
+      .replace("{startDate}", formattedStart)
       .replace(
         "{endDate}",
         formatEmailDateInStoreTimezone(
@@ -222,6 +223,7 @@ export function ReservationModifiedEmail({
           storeCountry,
         ),
       );
+  };
 
   return (
     <BaseLayout
@@ -240,13 +242,13 @@ export function ReservationModifiedEmail({
 
       <EmailText>{messages.body.replace("{number}", reservationNumber)}</EmailText>
 
-      {hasScheduleChange && previousStartDate && previousEndDate ? (
+      {hasScheduleChange && previousStartDate && previousEndDate !== undefined ? (
         <>
           <EmailText>{messages.scheduleChanged}</EmailText>
           <EmailText muted small>
             {messages.previousSchedule}
             <br />
-            {formatPeriod(previousStartDate, previousEndDate)}
+            {formatPeriod(previousStartDate, previousEndDate ?? null)}
           </EmailText>
           <InfoCard
             label={messages.newSchedule}

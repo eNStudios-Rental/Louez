@@ -9,6 +9,7 @@
     "period": "期間",
     "periodFrom": "{startDate}から",
     "periodTo": "{endDate}へ",
+    "noEndDate": "終了日なし",
     "timezone": "タイムゾーン: {timezone}",
     "address": "住所",
     "pickupAddress": "受取住所",

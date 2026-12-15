@@ -9,6 +9,7 @@
     "period": "Period",
     "periodFrom": "From {startDate}",
     "periodTo": "To {endDate}",
+    "noEndDate": "No end date",
     "timezone": "Timezone: {timezone}",
     "address": "Address",
     "pickupAddress": "Pickup address",

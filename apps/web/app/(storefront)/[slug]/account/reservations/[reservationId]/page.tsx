@@ -391,7 +391,7 @@ export default async function ReservationDetailPage({
                     place: dropoffPlaceLine,
                   }),
                 ]
-              : []),
+              : [t("noEndDate")]),
           ].join("\n"),
           startDate: reservation.startDate.toISOString(),
           endDate: reservation.endDate

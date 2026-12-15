@@ -981,7 +981,7 @@ export function EditReservationForm({
         reservationId: reservation.id,
         payload: {
           previousStartDate: reservation.startDate,
-          previousEndDate: reservation.endDate ?? undefined,
+          previousEndDate: reservation.endDate,
         },
       });
       setEmailRetryWarning(null);
