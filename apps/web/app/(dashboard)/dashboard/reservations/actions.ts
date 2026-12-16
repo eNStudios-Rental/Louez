@@ -82,6 +82,7 @@ import {
   hasCompleteAttributes,
   matchesSelectedAttributes,
   resolveReservationBilling,
+  resolveReservationPricingPeriod,
 } from "@louez/utils";
 import {
   type PricingTier,
@@ -1236,6 +1237,27 @@ export async function createManualReservation(data: CreateReservationData) {
     return { error: "errors.unauthorized" };
   }
 
+  const hasProductionStartDate = data.productionStartDate != null;
+  const hasProductionEndDate = data.productionEndDate != null;
+
+  if (hasProductionStartDate !== hasProductionEndDate) {
+    return { error: "errors.invalidData" };
+  }
+
+  if (data.productionStartDate && data.productionEndDate) {
+    if (data.productionEndDate.getTime() < data.productionStartDate.getTime()) {
+      return { error: "errors.endDateBeforeStart" };
+    }
+
+    if (data.productionStartDate.getTime() < data.startDate.getTime()) {
+      return { error: "errors.invalidData" };
+    }
+
+    if (data.endDate && data.productionEndDate.getTime() > data.endDate.getTime()) {
+      return { error: "errors.invalidData" };
+    }
+  }
+
   let customerId = data.customerId;
 
   // Create new customer if needed
@@ -1276,6 +1298,13 @@ export async function createManualReservation(data: CreateReservationData) {
   // Open-ended reservation: the return date is unknown until it is finished.
   const endDate = data.endDate;
   const hasNoEndTime = endDate == null;
+  const pricingPeriod = resolveReservationPricingPeriod({
+    startDate: data.startDate,
+    endDate: data.endDate,
+    productionStartDate: data.productionStartDate,
+    productionEndDate: data.productionEndDate,
+  });
+  const pricingStartDate = pricingPeriod.startDate ?? data.startDate;
 
   const tulipMode = await getDashboardTulipInsuranceMode(store.id);
   const tulipInsuranceOptIn = resolveTulipInsuranceOptIn({
@@ -1360,8 +1389,9 @@ export async function createManualReservation(data: CreateReservationData) {
         };
       }
 
-      const duration = calculateDuration(data.startDate, reservationEndDate, effectivePricingMode);
-      const durationMinutes = calculateDurationMinutes(data.startDate, reservationEndDate);
+      const pricingEndDate = pricingPeriod.endDate ?? reservationEndDate;
+      const duration = calculateDuration(pricingStartDate, pricingEndDate, effectivePricingMode);
+      const durationMinutes = calculateDurationMinutes(pricingStartDate, pricingEndDate);
 
       // Convert pricing tiers to the expected format
       const tiers: PricingTier[] = (product.pricingTiers || []).map((tier) => ({
@@ -1398,8 +1428,8 @@ export async function createManualReservation(data: CreateReservationData) {
           rates,
         },
         seasonalPricingConfigs,
-        data.startDate,
-        reservationEndDate,
+        pricingStartDate,
+        pricingEndDate,
         item.quantity,
       );
 
@@ -1509,7 +1539,8 @@ export async function createManualReservation(data: CreateReservationData) {
       };
     }
 
-    const duration = calculateDuration(data.startDate, data.endDate, item.pricingMode);
+    const pricingEndDate = pricingPeriod.endDate ?? data.endDate;
+    const duration = calculateDuration(pricingStartDate, pricingEndDate, item.pricingMode);
     const totalPrice = item.unitPrice * duration * item.quantity;
     const totalDeposit = item.deposit * item.quantity;
 
@@ -1690,30 +1721,32 @@ export async function createManualReservation(data: CreateReservationData) {
   }
 
   const taxLines: PricedCartLine[] = [
-    ...productDetails.map((detail): PricedCartLine => ({
-      productId: detail.product.id,
-      priceNegotiable: detail.pricePending,
-      quantity: detail.quantity,
-      pricingKind: detail.product.pricingKind,
-      duration:
-        detail.product.pricingKind === "fixed"
-          ? 1
-          : data.endDate
-            ? calculateDuration(
-                data.startDate,
-                data.endDate,
-                toPricingMode(detail.product.pricingMode),
-              )
-            : 0,
-      unitPrice: parseFloat(detail.unitPrice),
-      depositPerUnit: parseFloat(detail.depositPerUnit),
-      subtotal: parseFloat(detail.totalPrice),
-      originalSubtotal: parseFloat(detail.totalPrice),
-      savings: 0,
-      totalDeposit: parseFloat(detail.depositPerUnit) * detail.quantity,
-      productName: detail.product.name,
-      taxSettings: detail.product.taxSettings ?? null,
-    })),
+    ...productDetails.map(
+      (detail): PricedCartLine => ({
+        productId: detail.product.id,
+        priceNegotiable: detail.pricePending,
+        quantity: detail.quantity,
+        pricingKind: detail.product.pricingKind,
+        duration:
+          detail.product.pricingKind === "fixed"
+            ? 1
+            : data.endDate
+              ? calculateDuration(
+                  pricingStartDate,
+                  pricingPeriod.endDate ?? data.endDate,
+                  toPricingMode(detail.product.pricingMode),
+                )
+              : 0,
+        unitPrice: parseFloat(detail.unitPrice),
+        depositPerUnit: parseFloat(detail.depositPerUnit),
+        subtotal: parseFloat(detail.totalPrice),
+        originalSubtotal: parseFloat(detail.totalPrice),
+        savings: 0,
+        totalDeposit: parseFloat(detail.depositPerUnit) * detail.quantity,
+        productName: detail.product.name,
+        taxSettings: detail.product.taxSettings ?? null,
+      }),
+    ),
     ...customItemDetails.map(
       (item): PricedCartLine => ({
         productId: "",
@@ -1721,7 +1754,11 @@ export async function createManualReservation(data: CreateReservationData) {
         quantity: item.quantity,
         pricingKind: "duration",
         duration: data.endDate
-          ? calculateDuration(data.startDate, data.endDate, item.pricingBreakdown.pricingMode)
+          ? calculateDuration(
+              pricingStartDate,
+              pricingPeriod.endDate ?? data.endDate,
+              item.pricingBreakdown.pricingMode,
+            )
           : 0,
         unitPrice: parseFloat(item.unitPrice),
         depositPerUnit: parseFloat(item.depositPerUnit),
@@ -2225,11 +2262,7 @@ export async function createManualReservation(data: CreateReservationData) {
     // Create reservation items for custom items
     for (const [customIndex, customItem] of customItemDetails.entries()) {
       const taxLineIndex = productDetails.length + customIndex;
-      const itemTax = getReservationItemTaxFields(
-        totals,
-        taxLines[taxLineIndex],
-        taxLineIndex,
-      );
+      const itemTax = getReservationItemTaxFields(totals, taxLines[taxLineIndex], taxLineIndex);
       await tx.insert(reservationItems).values({
         reservationId,
         productId: null,

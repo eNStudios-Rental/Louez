@@ -41,6 +41,7 @@ interface NewReservationConfirmDrawerProps {
   endDate: Date | undefined;
   productionStartDate?: Date | undefined;
   productionEndDate?: Date | undefined;
+  usesProductionPeriod: boolean;
   durationLabel: string;
   timezone: string | undefined;
 
@@ -83,6 +84,7 @@ export function NewReservationConfirmDrawer({
   endDate,
   productionStartDate,
   productionEndDate,
+  usesProductionPeriod,
   durationLabel,
   timezone,
   itemLines,
@@ -180,7 +182,9 @@ export function NewReservationConfirmDrawer({
             <div className="space-y-2">
               <div className="space-y-1">
                 <p className="text-muted-foreground text-[11px] font-medium tracking-wide uppercase">
-                  Okres rezerwacji (kalendarz i wycena)
+                  {usesProductionPeriod
+                    ? "Okres rezerwacji (kalendarz)"
+                    : "Okres rezerwacji (kalendarz i wycena)"}
                 </p>
                 <div className="flex items-baseline justify-between gap-3 text-sm">
                   <span className="text-muted-foreground">{t("startDate")}</span>
@@ -230,6 +234,11 @@ export function NewReservationConfirmDrawer({
                         )}
                       </span>
                     </div>
+                  )}
+                  {usesProductionPeriod && (
+                    <p className="text-muted-foreground text-[11px]">
+                      Wycena według okresu produkcji
+                    </p>
                   )}
                 </div>
               )}

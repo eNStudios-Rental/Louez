@@ -8,6 +8,7 @@ import {
   calculateSeasonalAwarePrice,
   findApplicableTier,
   isRateBasedProduct,
+  resolveReservationPricingPeriod,
 } from "@louez/utils";
 import { getDetailedDuration } from "@/lib/utils/duration";
 
@@ -18,6 +19,8 @@ import type { CustomItem, Product, ProductPricingDetails, SelectedProduct } from
 interface UseNewReservationPricingParams {
   startDate: Date | undefined;
   endDate: Date | undefined;
+  productionStartDate?: Date | null;
+  productionEndDate?: Date | null;
   selectedProducts: SelectedProduct[];
   customItems: CustomItem[];
   products: Product[];
@@ -26,6 +29,8 @@ interface UseNewReservationPricingParams {
 export function useNewReservationPricing({
   startDate,
   endDate,
+  productionStartDate,
+  productionEndDate,
   selectedProducts,
   customItems,
   products,
@@ -45,21 +50,35 @@ export function useNewReservationPricing({
     [],
   );
 
+  const pricingPeriod = useMemo(
+    () =>
+      resolveReservationPricingPeriod({
+        startDate,
+        endDate,
+        productionStartDate,
+        productionEndDate,
+      }),
+    [endDate, productionEndDate, productionStartDate, startDate],
+  );
+  const pricingStartDate = pricingPeriod.startDate;
+  const pricingEndDate = pricingPeriod.endDate;
+  const usesProductionPeriod = pricingPeriod.usesProductionPeriod;
+
   const duration = useMemo(() => {
-    if (!startDate || !endDate) {
+    if (!pricingStartDate || !pricingEndDate) {
       return 0;
     }
 
-    return calculateDurationForMode(startDate, endDate, "day");
-  }, [calculateDurationForMode, endDate, startDate]);
+    return calculateDurationForMode(pricingStartDate, pricingEndDate, "day");
+  }, [calculateDurationForMode, pricingEndDate, pricingStartDate]);
 
   const detailedDuration = useMemo(() => {
-    if (!startDate || !endDate) {
+    if (!pricingStartDate || !pricingEndDate) {
       return null;
     }
 
-    return getDetailedDuration(startDate, endDate);
-  }, [endDate, startDate]);
+    return getDetailedDuration(pricingStartDate, pricingEndDate);
+  }, [pricingEndDate, pricingStartDate]);
 
   const hasItems = selectedProducts.length > 0 || customItems.length > 0;
 
@@ -74,8 +93,8 @@ export function useNewReservationPricing({
       const productDuration =
         product.pricingKind === "fixed"
           ? 1
-          : startDate && endDate
-            ? calculateDurationForMode(startDate, endDate, productPricingMode)
+          : pricingStartDate && pricingEndDate
+            ? calculateDurationForMode(pricingStartDate, pricingEndDate, productPricingMode)
             : 0;
 
       if (product.priceNegotiable && !hasPriceOverride) {
@@ -155,7 +174,7 @@ export function useNewReservationPricing({
       const hasSeasonalPricings = (product.seasonalPricings?.length ?? 0) > 0;
 
       // Seasonal-aware pricing path
-      if (hasSeasonalPricings && startDate && endDate) {
+      if (hasSeasonalPricings && pricingStartDate && pricingEndDate) {
         const seasonalResult = calculateSeasonalAwarePrice(
           {
             timezone,
@@ -169,8 +188,8 @@ export function useNewReservationPricing({
             rates,
           },
           product.seasonalPricings!,
-          startDate,
-          endDate,
+          pricingStartDate,
+          pricingEndDate,
           quantity,
         );
 
@@ -208,8 +227,8 @@ export function useNewReservationPricing({
       }
 
       // Rate-based pricing path (basePeriodMinutes > 0)
-      if (rateBased && startDate && endDate) {
-        const durationMins = calculateDurationMinutes(startDate, endDate);
+      if (rateBased && pricingStartDate && pricingEndDate) {
+        const durationMins = calculateDurationMinutes(pricingStartDate, pricingEndDate);
 
         const rateResult = calculateRateBasedPrice(
           {
@@ -289,26 +308,26 @@ export function useNewReservationPricing({
         basePeriodMinutes: null,
       };
     },
-    [calculateDurationForMode, endDate, startDate, timezone],
+    [calculateDurationForMode, pricingEndDate, pricingStartDate, timezone],
   );
 
   const getCustomItemTotal = useCallback(
     (item: CustomItem) => {
-      if (!startDate || !endDate) {
+      if (!pricingStartDate || !pricingEndDate) {
         return 0;
       }
 
       return (
         item.unitPrice *
         item.quantity *
-        calculateDurationForMode(startDate, endDate, item.pricingMode)
+        calculateDurationForMode(pricingStartDate, pricingEndDate, item.pricingMode)
       );
     },
-    [calculateDurationForMode, endDate, startDate],
+    [calculateDurationForMode, pricingEndDate, pricingStartDate],
   );
 
   const { subtotal, originalSubtotal, deposit, totalSavings } = useMemo(() => {
-    if (!startDate || !endDate || !hasItems || duration === 0) {
+    if (!pricingStartDate || !pricingEndDate || !hasItems || duration === 0) {
       return { subtotal: 0, originalSubtotal: 0, deposit: 0, totalSavings: 0 };
     }
 
@@ -329,7 +348,11 @@ export function useNewReservationPricing({
     }
 
     for (const item of customItems) {
-      const itemDuration = calculateDurationForMode(startDate, endDate, item.pricingMode);
+      const itemDuration = calculateDurationForMode(
+        pricingStartDate,
+        pricingEndDate,
+        item.pricingMode,
+      );
       const itemTotal = item.unitPrice * itemDuration * item.quantity;
       subtotalAmount += itemTotal;
       originalAmount += itemTotal;
@@ -346,12 +369,12 @@ export function useNewReservationPricing({
     calculateDurationForMode,
     customItems,
     duration,
-    endDate,
     getProductPricingDetails,
     hasItems,
+    pricingEndDate,
+    pricingStartDate,
     products,
     selectedProducts,
-    startDate,
   ]);
 
   return {
@@ -365,5 +388,8 @@ export function useNewReservationPricing({
     totalSavings,
     getProductPricingDetails,
     getCustomItemTotal,
+    pricingStartDate,
+    pricingEndDate,
+    usesProductionPeriod,
   };
 }
