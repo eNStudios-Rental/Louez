@@ -757,9 +757,14 @@ export function NewReservationForm({
     totalSavings,
     getProductPricingDetails,
     getCustomItemTotal,
+    pricingStartDate,
+    pricingEndDate,
+    usesProductionPeriod,
   } = useNewReservationPricing({
     startDate: watchStartDate,
-    endDate: watchEndDate,
+    endDate: watchHasNoEndTime ? undefined : watchEndDate,
+    productionStartDate: watchProductionStartDate,
+    productionEndDate: watchProductionEndDate,
     selectedProducts,
     customItems,
     products,
@@ -1259,8 +1264,8 @@ export function NewReservationForm({
   };
 
   const customItemDuration =
-    watchStartDate && watchEndDate
-      ? calculateDurationForMode(watchStartDate, watchEndDate, customItemForm.pricingMode)
+    pricingStartDate && pricingEndDate
+      ? calculateDurationForMode(pricingStartDate, pricingEndDate, customItemForm.pricingMode)
       : 0;
 
   // Calculate unit price from total price
@@ -1751,18 +1756,21 @@ export function NewReservationForm({
                   <CardContent className="space-y-8">
                     {!watchHasNoEndTime && (
                       <>
-                    {/* 1. Okres rezerwacji (kalendarz i wycena) */}
+                    {/* 1. Okres rezerwacji (kalendarz i dostępność) */}
                     <div className="space-y-4">
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <h3 className="text-sm font-semibold">Okres rezerwacji</h3>
                           <span className="rounded-md bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
-                            Wyświetlany w kalendarzu i wyceniany
+                            {usesProductionPeriod
+                              ? "Wyświetlany w kalendarzu · wycena wg okresu produkcji"
+                              : "Wyświetlany w kalendarzu i wyceniany"}
                           </span>
                         </div>
                         <p className="text-xs text-muted-foreground">
-                          Główny termin rezerwacji widoczny w kalendarzu oraz brany pod uwagę przy
-                          obliczaniu ceny i dostępności.
+                          {usesProductionPeriod
+                            ? "Główny termin rezerwacji widoczny w kalendarzu i brany pod uwagę przy dostępności. Wycena jest liczona według okresu produkcji."
+                            : "Główny termin rezerwacji widoczny w kalendarzu oraz brany pod uwagę przy obliczaniu ceny i dostępności."}
                         </p>
                       </div>
 
@@ -1931,8 +1939,13 @@ export function NewReservationForm({
                             </span>
                           </div>
                           <p className="text-xs text-muted-foreground">
-                            Informacja wewnętrzna o godzinach zdjęć/produkcji. Nie jest brana pod
-                            uwagę przy wycenie ani blokadzie w kalendarzu.
+                            Informacja wewnętrzna o godzinach zdjęć/produkcji. Po podaniu początku
+                            i końca wycena (czas trwania, ceny, rabaty i podsumowanie) jest liczona
+                            według okresu produkcji. Okres produkcji musi mieścić się w okresie
+                            rezerwacji.
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            Aby zapisać okres produkcji, podaj zarówno początek, jak i koniec.
                           </p>
                         </div>
                         {(watchProductionStartDate || watchProductionEndDate) && (
@@ -2176,6 +2189,7 @@ export function NewReservationForm({
                 endDate={watchEndDate}
                 productionStartDate={watchProductionStartDate}
                 productionEndDate={watchProductionEndDate}
+                usesProductionPeriod={usesProductionPeriod}
                 duration={duration}
                 detailedDuration={detailedDuration}
                 timezone={timezone}
@@ -2273,6 +2287,7 @@ export function NewReservationForm({
         endDate={watchEndDate}
         productionStartDate={watchProductionStartDate}
         productionEndDate={watchProductionEndDate}
+        usesProductionPeriod={usesProductionPeriod}
         durationLabel={durationLabel}
         timezone={timezone}
         itemLines={recapItemLines}

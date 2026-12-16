@@ -70,6 +70,13 @@ export {
   calculateSeasonalAwarePrice,
 } from "./seasonal";
 
+// Effective reservation pricing period
+export {
+  type ReservationPricingPeriodInput,
+  type ReservationPricingPeriod,
+  resolveReservationPricingPeriod,
+} from "./period";
+
 // Formatting utilities
 export {
   formatDuration,

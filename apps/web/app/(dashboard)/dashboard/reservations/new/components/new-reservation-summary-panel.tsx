@@ -50,6 +50,7 @@ interface NewReservationSummaryPanelProps {
   endDate: Date | undefined;
   productionStartDate?: Date | undefined;
   productionEndDate?: Date | undefined;
+  usesProductionPeriod: boolean;
   duration: number;
   detailedDuration: DetailedDuration | null;
   timezone: string | undefined;
@@ -82,6 +83,7 @@ export function NewReservationSummaryPanel({
   endDate,
   productionStartDate,
   productionEndDate,
+  usesProductionPeriod,
   duration,
   detailedDuration,
   timezone,
@@ -211,7 +213,9 @@ export function NewReservationSummaryPanel({
           <div className="max-lg:hidden space-y-2.5 text-sm">
             <div className="space-y-1">
               <p className="text-muted-foreground text-xs font-medium">
-                Okres rezerwacji (kalendarz i wycena)
+                {usesProductionPeriod
+                  ? "Okres rezerwacji (kalendarz)"
+                  : "Okres rezerwacji (kalendarz i wycena)"}
               </p>
               <div className="flex justify-between gap-2">
                 <span className="text-muted-foreground">{t("startDate")}</span>
@@ -261,6 +265,11 @@ export function NewReservationSummaryPanel({
                       )}
                     </span>
                   </div>
+                )}
+                {usesProductionPeriod && (
+                  <p className="text-muted-foreground text-[11px]">
+                    Wycena według okresu produkcji
+                  </p>
                 )}
               </div>
             )}

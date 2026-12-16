@@ -22,6 +22,8 @@ export function createManualReservationSchema(t: ValidationTranslator) {
       internalNotes: z.string(),
     })
     .superRefine((data, ctx) => {
+      const { startDate, endDate, productionStartDate, productionEndDate } = data;
+
       if (data.customerId.trim().length === 0) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
@@ -30,7 +32,7 @@ export function createManualReservationSchema(t: ValidationTranslator) {
         });
       }
 
-      if (!data.startDate) {
+      if (!startDate) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           message: t("required"),
@@ -38,13 +40,13 @@ export function createManualReservationSchema(t: ValidationTranslator) {
         });
       }
 
-      if (!data.endDate && !data.hasNoEndTime) {
+      if (!endDate && !data.hasNoEndTime) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           message: t("required"),
           path: ["endDate"],
         });
-      } else if (data.startDate && data.endDate && data.endDate < data.startDate) {
+      } else if (startDate && endDate && endDate < startDate) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           message: t("endDateBeforeStart"),
@@ -52,16 +54,42 @@ export function createManualReservationSchema(t: ValidationTranslator) {
         });
       }
 
-      if (
-        data.productionStartDate &&
-        data.productionEndDate &&
-        data.productionEndDate < data.productionStartDate
-      ) {
+      if (productionStartDate && !productionEndDate) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: t("endDateBeforeStart"),
+          message: t("required"),
           path: ["productionEndDate"],
         });
+      } else if (!productionStartDate && productionEndDate) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: t("required"),
+          path: ["productionStartDate"],
+        });
+      } else if (productionStartDate && productionEndDate) {
+        if (productionEndDate < productionStartDate) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: t("endDateBeforeStart"),
+            path: ["productionEndDate"],
+          });
+        } else {
+          if (startDate && productionStartDate < startDate) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: t("dateRange"),
+              path: ["productionStartDate"],
+            });
+          }
+
+          if (!data.hasNoEndTime && endDate && productionEndDate > endDate) {
+            ctx.addIssue({
+              code: z.ZodIssueCode.custom,
+              message: t("dateRange"),
+              path: ["productionEndDate"],
+            });
+          }
+        }
       }
     });
 }

@@ -1604,7 +1604,7 @@ export const reservations = mysqlTable(
     pickedUpAt: timestamp("picked_up_at", { mode: "date" }),
     returnedAt: timestamp("returned_at", { mode: "date" }),
 
-    // Internal production period (optional, informational only — not used for pricing or calendar blocking)
+    // Internal production period (optional, both dates required when set; used for pricing when within the reservation period, never for calendar blocking)
     productionStartDate: timestamp("production_start_date", { mode: "date" }),
     productionEndDate: timestamp("production_end_date", { mode: "date" }),
 
