@@ -156,7 +156,7 @@ export async function buildManualReservationEmailFromContext(
         customer,
         reservation: {
           number: reservation.number,
-          endDate: reservation.endDate ? new Date(reservation.endDate) : new Date(reservation.startDate),
+          endDate: reservation.endDate ? new Date(reservation.endDate) : null,
         },
         additionalMessage,
         locale,
@@ -173,7 +173,7 @@ export async function buildManualReservationEmailFromContext(
         reservation: {
           number: reservation.number,
           startDate: new Date(reservation.startDate),
-          endDate: reservation.endDate ? new Date(reservation.endDate) : new Date(reservation.startDate),
+          endDate: reservation.endDate ? new Date(reservation.endDate) : null,
           totalAmount: Number.parseFloat(reservation.totalAmount),
         },
         items: reservation.items.map((item) => ({

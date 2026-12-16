@@ -4,8 +4,11 @@ import assert from "node:assert/strict";
 import test, { describe } from "node:test";
 
 import {
+  DEFAULT_MONDAY_STATUS_LABELS,
+  type ReservationMondayPayloadInput,
   buildMondayChecklistPayload,
   buildMondayMainItemTitle,
+  buildMondayReservationPayload,
   buildMondaySubitemPayload,
   classifyReservationItemKind,
   getMondayStatusLabelForLouezStatus,
@@ -169,5 +172,83 @@ describe("monday-payload", () => {
     });
 
     assert.equal(titleWithInternal, "[2026-0042] Plan zdjęciowy reklama — Jan Kowalski");
+  });
+
+  const baseReservation: ReservationMondayPayloadInput = {
+    id: "res-1",
+    storeId: "store-1",
+    number: "2026-0043",
+    internalTitle: null,
+    bookedByName: null,
+    status: "confirmed",
+    startDate: new Date("2026-11-20T09:00:00Z"),
+    endDate: null,
+    totalAmount: "1500.00",
+    customerNotes: null,
+    internalNotes: null,
+    outboundMethod: "store",
+    returnMethod: "store",
+    deliveryAddress: null,
+    deliveryCity: null,
+    deliveryPostalCode: null,
+    deliveryCountry: null,
+    returnAddress: null,
+    returnCity: null,
+    returnPostalCode: null,
+    returnCountry: null,
+    pickupLocationSnapshot: null,
+    returnLocationSnapshot: null,
+    store: { name: "Studio", address: null, settings: { timezone: "UTC" } },
+    customer: baseCustomer,
+    items: [],
+  };
+
+  const mondayConfig = {
+    columnConfig: {
+      statusColumnId: "status",
+      timelineColumnId: "timeline",
+      startDateColumnId: "start_date",
+      endDateColumnId: "end_date",
+      customerColumnId: "customer",
+      emailColumnId: "email",
+      phoneColumnId: "phone",
+      linkColumnId: "link",
+      numberColumnId: "number",
+      totalColumnId: "total",
+      notesColumnId: "notes",
+      subitemQuantityColumnId: null,
+      subitemTypeColumnId: null,
+      subitemUnitsColumnId: null,
+      subitemStatusColumnId: null,
+    },
+    statusLabels: DEFAULT_MONDAY_STATUS_LABELS,
+  };
+
+  test("builds open-ended reservation payload with a single-day timeline and explicit no-end-date note", () => {
+    const built = buildMondayReservationPayload(baseReservation, mondayConfig);
+
+    assert.deepEqual(built.columnValues.timeline, { from: "2026-11-20", to: "2026-11-20" });
+    assert.equal(built.columnValues.end_date, "");
+    assert.match(
+      (built.columnValues.notes as { text: string }).text,
+      /Termin: 2026-11-20 09:00 -> \? \(Brak daty zakończenia\)/,
+    );
+  });
+
+  test("uses returnedAt as the end date for completed open-ended reservations", () => {
+    const built = buildMondayReservationPayload(
+      {
+        ...baseReservation,
+        status: "completed",
+        returnedAt: new Date("2026-11-22T15:30:00Z"),
+      },
+      mondayConfig,
+    );
+
+    assert.deepEqual(built.columnValues.timeline, { from: "2026-11-20", to: "2026-11-22" });
+    assert.deepEqual(built.columnValues.end_date, { date: "2026-11-22", time: "15:30:00" });
+    const notes = (built.columnValues.notes as { text: string }).text;
+    assert.match(notes, /Termin: 2026-11-20 09:00 -> 2026-11-22 15:30/);
+    assert.doesNotMatch(notes, /Brak daty zakończenia/);
   });
 });

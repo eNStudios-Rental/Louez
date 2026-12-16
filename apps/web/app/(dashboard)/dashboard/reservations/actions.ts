@@ -810,7 +810,7 @@ export async function updateReservationStatus(
       id: reservationId,
       number: reservation.number,
       startDate: reservation.startDate,
-      endDate: reservation.endDate ?? reservation.startDate,
+      endDate: reservation.endDate,
       totalAmount: parseFloat(reservation.totalAmount),
       subtotalAmount: parseFloat(reservation.subtotalAmount),
       depositAmount: parseFloat(reservation.depositAmount),
@@ -890,7 +890,7 @@ export async function updateReservationStatus(
         id: reservationId,
         number: reservation.number,
         startDate: reservation.startDate,
-        endDate: reservation.endDate ?? reservation.startDate,
+        endDate: reservation.endDate,
         totalAmount: parseFloat(reservation.totalAmount),
       },
       customer: {
@@ -1075,7 +1075,7 @@ export async function cancelReservation(reservationId: string) {
       id: reservationId,
       number: reservation.number,
       startDate: reservation.startDate,
-      endDate: reservation.endDate ?? reservation.startDate,
+      endDate: reservation.endDate,
       totalAmount: parseFloat(reservation.totalAmount),
     },
     customer: {
@@ -2464,7 +2464,7 @@ export async function createManualReservation(data: CreateReservationData) {
           id: reservationId,
           number: reservationNumber,
           startDate: data.startDate,
-          endDate: data.endDate ?? data.startDate,
+          endDate: data.endDate,
           totalAmount,
           subtotalAmount: totals.subtotal,
           discountAmount: totals.discount,
@@ -2490,7 +2490,7 @@ export async function createManualReservation(data: CreateReservationData) {
           id: reservationId,
           number: reservationNumber,
           startDate: data.startDate,
-          endDate: data.endDate ?? data.startDate,
+          endDate: data.endDate,
           subtotalAmount: totals.subtotal,
           discountAmount: totals.discount,
           depositAmount,
@@ -4370,7 +4370,7 @@ export async function updateReservation(
     const emailResult = await sendReservationModificationEmail(reservationId, {
       previousPeriod: {
         startDate: reservation.startDate,
-        endDate: reservation.endDate ?? reservation.startDate,
+        endDate: reservation.endDate,
       },
     });
 
@@ -5388,7 +5388,7 @@ export async function sendReservationModificationEmail(
   data?: {
     previousPeriod?: {
       startDate: Date;
-      endDate: Date;
+      endDate: Date | null;
     };
   },
 ) {
@@ -5449,7 +5449,7 @@ export async function sendReservationModificationEmail(
         id: reservation.id,
         number: reservation.number,
         startDate: reservation.startDate,
-        endDate: reservation.endDate ?? reservation.startDate,
+        endDate: reservation.endDate,
       },
       previousPeriod: data?.previousPeriod,
       reservationUrl,

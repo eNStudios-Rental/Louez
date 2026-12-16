@@ -51,6 +51,7 @@ export interface ContractTranslations {
   period: {
     start: string;
     end: string;
+    noEndDate: string;
     at: string;
     delivery: string;
     pickup: string;
@@ -204,7 +205,7 @@ interface Payment {
 interface Reservation {
   number: string;
   startDate: Date;
-  endDate: Date;
+  endDate: Date | null;
   subtotalAmount: string;
   depositAmount: string;
   totalAmount: string;
@@ -447,12 +448,18 @@ export function ContractDocument({
             <View style={styles.periodCard}>
               <View style={styles.periodContent}>
                 <Text style={styles.periodLabel}>{t.period.end}</Text>
-                <Text style={styles.periodDate}>
-                  {capitalize(formatFullDate(reservation.endDate))}
-                </Text>
-                <Text style={styles.periodTime}>
-                  {t.period.at} {formatTime(reservation.endDate)}
-                </Text>
+                {reservation.endDate ? (
+                  <>
+                    <Text style={styles.periodDate}>
+                      {capitalize(formatFullDate(reservation.endDate))}
+                    </Text>
+                    <Text style={styles.periodTime}>
+                      {t.period.at} {formatTime(reservation.endDate)}
+                    </Text>
+                  </>
+                ) : (
+                  <Text style={styles.periodDate}>{t.period.noEndDate}</Text>
+                )}
                 {reservation.returnMethod === "address" && reservation.returnAddress ? (
                   <Text style={styles.periodDeliveryInfo}>
                     {t.period.delivery} : {reservation.returnAddress}

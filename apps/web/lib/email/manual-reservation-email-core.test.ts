@@ -98,6 +98,20 @@ test("only the historically logged templates carry a logTemplateType", async () 
   }
 });
 
+test("open-ended manual emails show the no end date label instead of the start date", async () => {
+  const openEnded = {
+    ...context,
+    reservation: { ...context.reservation, endDate: null },
+  };
+
+  for (const templateId of ["reminder_return", "access_link"]) {
+    const result = await buildManualReservationEmailFromContext(openEnded, { templateId });
+
+    assert.ok(!("error" in result), `${templateId} returned an error`);
+    assert.match(result.html, /Pas de date de fin/);
+  }
+});
+
 test("a custom email without a message is rejected", async () => {
   assert.deepEqual(await build({ templateId: "custom" }), { error: "errors.messageRequired" });
   assert.deepEqual(await build({ templateId: "custom", customMessage: "   " }), {

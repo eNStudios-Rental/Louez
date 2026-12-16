@@ -9,6 +9,7 @@
     "period": "Titik",
     "periodFrom": "Dari {startDate}",
     "periodTo": "Ke {endDate}",
+    "noEndDate": "Tanpa tanggal akhir",
     "timezone": "Zona Waktu: {timezone}",
     "address": "Alamat",
     "pickupAddress": "Alamat penjemputan",

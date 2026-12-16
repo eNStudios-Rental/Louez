@@ -8413,7 +8413,8 @@
       "end": "Fin",
       "at": "à",
       "delivery": "Livraison",
-      "pickup": "Retrait en magasin"
+      "pickup": "Retrait en magasin",
+      "noEndDate": "Pas de date de fin"
     },
     "table": {
       "designation": "Désignation",

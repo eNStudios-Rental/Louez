@@ -71,7 +71,7 @@ type ReservationWithRelations = {
   status: string;
   source: string | null;
   startDate: Date;
-  endDate: Date;
+  endDate: Date | null;
   totalAmount: string;
   depositAmount: string | null;
   depositStatus: string | null;

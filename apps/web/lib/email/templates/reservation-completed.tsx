@@ -21,7 +21,7 @@ interface ReservationCompletedEmailProps {
   customerFirstName: string;
   reservationNumber: string;
   startDate: Date;
-  endDate: Date;
+  endDate: Date | null;
   depositAmount?: number | null;
   depositReturned?: boolean;
   storefrontUrl?: string;
@@ -85,7 +85,7 @@ export function ReservationCompletedEmail({
           <>
             {tc.periodFrom.replace("{startDate}", formatDate(startDate))}
             <br />
-            {tc.periodTo.replace("{endDate}", formatDate(endDate))}
+            {endDate ? tc.periodTo.replace("{endDate}", formatDate(endDate)) : tc.noEndDate}
           </>
         }
         footnote={timezoneLine}

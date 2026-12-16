@@ -205,7 +205,7 @@ export async function sendReservationConfirmationEmail({
     id: string;
     number: string;
     startDate: Date;
-    endDate: Date;
+    endDate: Date | null;
     subtotalAmount: number;
     discountAmount?: number;
     depositAmount: number;
@@ -313,12 +313,12 @@ export async function sendReservationModifiedEmail({
     id: string;
     number: string;
     startDate: Date;
-    endDate: Date;
+    endDate: Date | null;
   };
   reservationUrl: string;
   previousPeriod?: {
     startDate: Date;
-    endDate: Date;
+    endDate: Date | null;
   } | null;
   locale?: EmailLocale;
 }) {
@@ -392,7 +392,7 @@ export async function sendRequestReceivedEmail({
     id: string;
     number: string;
     startDate: Date;
-    endDate: Date;
+    endDate: Date | null;
   };
   locale?: EmailLocale;
 }) {
@@ -474,7 +474,7 @@ export async function sendRequestAcceptedEmail({
     id: string;
     number: string;
     startDate: Date;
-    endDate: Date;
+    endDate: Date | null;
     subtotalAmount: number;
     discountAmount: number;
     totalAmount: number;
@@ -737,7 +737,7 @@ interface ReminderReturnEmailParams {
   reservation: {
     id: string;
     number: string;
-    endDate: Date;
+    endDate: Date | null;
   };
   additionalMessage?: string | null;
   locale?: EmailLocale;
@@ -910,7 +910,7 @@ export async function sendReminderReturnAdminEmail({
   reservation: {
     id: string;
     number: string;
-    endDate: Date;
+    endDate: Date | null;
     totalAmount: number;
   };
   dashboardUrl: string;
@@ -1057,7 +1057,7 @@ export async function sendNewRequestLandlordEmail({
     id: string;
     number: string;
     startDate: Date;
-    endDate: Date;
+    endDate: Date | null;
     totalAmount: number;
     customerNotes?: string | null;
   };
@@ -1421,7 +1421,7 @@ interface InstantAccessEmailParams {
     id: string;
     number: string;
     startDate: Date;
-    endDate: Date;
+    endDate: Date | null;
     subtotalAmount: number;
     discountAmount: number;
     totalAmount: number;
@@ -1541,7 +1541,7 @@ export async function sendThankYouReviewEmail({
     id: string;
     number: string;
     startDate: Date;
-    endDate: Date;
+    endDate: Date | null;
   };
   reviewUrl: string;
   locale?: EmailLocale;
@@ -1698,7 +1698,7 @@ export async function sendReservationCompletedEmail({
     id: string;
     number: string;
     startDate: Date;
-    endDate: Date;
+    endDate: Date | null;
   };
   depositAmount?: number | null;
   depositReturned?: boolean;
@@ -2101,7 +2101,7 @@ export async function sendQuoteSentEmail({
     id: string;
     number: string;
     startDate: Date;
-    endDate: Date;
+    endDate: Date | null;
     subtotalAmount: number;
     discountAmount: number;
     totalAmount: number;

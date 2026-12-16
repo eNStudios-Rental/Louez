@@ -312,8 +312,14 @@ export async function processInboundMondayWebhookEvent(
 
     if (targetStatus === "ongoing" && !lockedReservation.pickedUpAt) {
       updateFields.pickedUpAt = now;
-    } else if (targetStatus === "completed" && !lockedReservation.returnedAt) {
-      updateFields.returnedAt = now;
+    } else if (targetStatus === "completed") {
+      if (!lockedReservation.returnedAt) {
+        updateFields.returnedAt = now;
+      }
+      // Open-ended reservations only learn their return date when finished.
+      if (!lockedReservation.endDate) {
+        updateFields.endDate = now;
+      }
     }
 
     await tx

@@ -20,3 +20,18 @@ test("uses the actual return date instead of a relative day in the French remind
   assert.match(html, /Le retour du matériel est prévu le lundi 13 juillet 2026 à 17:00\./);
   assert.doesNotMatch(html, /aujourd'hui/);
 });
+
+test("shows the no end date label for an open-ended reservation", async () => {
+  const html = await render(
+    ReminderReturnEmail({
+      storeName: "VELO RIBINE",
+      storeTimezone: "Europe/Paris",
+      customerFirstName: "Tristan",
+      reservationNumber: "R2604-9070",
+      endDate: null,
+      locale: "fr",
+    }),
+  );
+
+  assert.match(html, /Pas de date de fin/);
+});

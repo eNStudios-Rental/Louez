@@ -36,7 +36,7 @@ interface QuoteSentEmailProps {
   customerFirstName: string;
   reservationNumber: string;
   startDate: Date;
-  endDate: Date;
+  endDate: Date | null;
   items: ReservationItem[];
   subtotal: number;
   discountAmount: number;
@@ -145,7 +145,7 @@ export function QuoteSentEmail({
           <>
             {tc.periodFrom.replace("{startDate}", formatDate(startDate))}
             <br />
-            {tc.periodTo.replace("{endDate}", formatDate(endDate))}
+            {endDate ? tc.periodTo.replace("{endDate}", formatDate(endDate)) : tc.noEndDate}
           </>
         }
         footnote={timezoneLine}

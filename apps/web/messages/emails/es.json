@@ -9,6 +9,7 @@
     "period": "Periodo",
     "periodFrom": "Del {startDate}",
     "periodTo": "Al {endDate}",
+    "noEndDate": "Sin fecha de fin",
     "address": "Direccion",
     "pickupAddress": "Direccion de recogida",
     "returnAddress": "Direccion de devolucion",

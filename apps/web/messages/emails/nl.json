@@ -9,6 +9,7 @@
     "period": "Periode",
     "periodFrom": "Van {startDate}",
     "periodTo": "Tot {endDate}",
+    "noEndDate": "Geen einddatum",
     "address": "Adres",
     "pickupAddress": "Ophaaladres",
     "returnAddress": "Retourgadres",

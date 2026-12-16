@@ -28,7 +28,7 @@ interface ReminderReturnEmailProps {
   storeCountry?: string | null;
   customerFirstName: string;
   reservationNumber: string;
-  endDate: Date;
+  endDate: Date | null;
   customContent?: EmailCustomContent;
   /** Free text the store owner added when sending this reminder by hand. */
   additionalMessage?: string | null;
@@ -56,14 +56,16 @@ export function ReminderReturnEmail({
   const messages = t.reminderReturn;
   const tc = t.common;
   const datePatterns = getDateFormatPatterns(locale);
-  const formattedEndDate = formatEmailDateInStoreTimezone(
-    endDate,
-    locale,
-    datePatterns.full,
-    storeTimezone,
-    storeCountry,
-  );
-  const timezoneLabel = getStoreTimezoneLabel(endDate, storeTimezone, storeCountry);
+  const formattedEndDate = endDate
+    ? formatEmailDateInStoreTimezone(
+        endDate,
+        locale,
+        datePatterns.full,
+        storeTimezone,
+        storeCountry,
+      )
+    : tc.noEndDate;
+  const timezoneLabel = getStoreTimezoneLabel(endDate ?? new Date(), storeTimezone, storeCountry);
   const timezoneLine =
     typeof tc.timezone === "string"
       ? tc.timezone.replace("{timezone}", timezoneLabel)

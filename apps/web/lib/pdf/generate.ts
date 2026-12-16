@@ -169,7 +169,7 @@ export async function generateContract({
       reservation: {
         number: reservation.number,
         startDate: reservation.startDate,
-        endDate: reservation.endDate ?? reservation.startDate,
+        endDate: reservation.endDate,
         subtotalAmount: reservation.subtotalAmount,
         depositAmount: reservation.depositAmount,
         totalAmount: reservation.totalAmount,

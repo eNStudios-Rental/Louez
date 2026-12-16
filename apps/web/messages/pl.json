@@ -8446,7 +8446,8 @@
       "end": "Koniec",
       "at": "o",
       "delivery": "Dostawa",
-      "pickup": "Odbiór w sklepie"
+      "pickup": "Odbiór w sklepie",
+      "noEndDate": "Brak daty zakończenia"
     },
     "table": {
       "designation": "Opis",

@@ -56,19 +56,19 @@ import {
 } from "../../services";
 import { toORPCError } from "../../utils/orpc-error";
 
-function toDate(value: string | Date | undefined): Date | undefined {
+function toDate(value: string | Date | null | undefined): Date | undefined {
   if (!value) return undefined;
   return value instanceof Date ? value : new Date(value);
 }
 
 function toOptionalPeriod(payload?: {
   previousStartDate?: string | Date;
-  previousEndDate?: string | Date;
+  previousEndDate?: string | Date | null;
 }) {
   const startDate = toDate(payload?.previousStartDate);
   const endDate = toDate(payload?.previousEndDate);
-  if (!startDate || !endDate) return undefined;
-  return { startDate, endDate };
+  if (!startDate) return undefined;
+  return { startDate, endDate: endDate ?? null };
 }
 
 const poll = dashboardProcedure

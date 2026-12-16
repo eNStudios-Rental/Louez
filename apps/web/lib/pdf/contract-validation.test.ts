@@ -39,7 +39,11 @@ const textOf = (node: ReactNode): string => {
   return "";
 };
 
-const renderText = async (automatic: boolean, signedAtBooking = false) => {
+const renderText = async (
+  automatic: boolean,
+  signedAtBooking = false,
+  endDate: Date | null = new Date("2026-09-11T09:00:00Z"),
+) => {
   const { ContractDocument } = await import("./contract");
   return textOf(
     ContractDocument({
@@ -56,7 +60,7 @@ const renderText = async (automatic: boolean, signedAtBooking = false) => {
       reservation: {
         number: "TEST",
         startDate: new Date("2026-09-10T09:00:00Z"),
-        endDate: new Date("2026-09-11T09:00:00Z"),
+        endDate,
         createdAt: new Date("2026-09-08T09:00:00Z"),
         signedAt: new Date("2026-09-08T09:00:00Z"),
         automaticContractValidation: automatic,
@@ -109,4 +113,9 @@ test("existing customer signatures retain their original wording", async () => {
   const text = await renderText(false);
   assert.ok(text.includes(fr.contract.signature.customerText));
   assert.ok(!text.includes(fr.contract.signature.automaticText));
+});
+
+test("open-ended reservations show the no end date label instead of the start date", async () => {
+  const text = await renderText(false, false, null);
+  assert.ok(text.includes(fr.contract.period.noEndDate));
 });

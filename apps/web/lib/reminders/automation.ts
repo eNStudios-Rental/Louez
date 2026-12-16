@@ -427,7 +427,7 @@ async function sendCustomerReminder(
       id: reservation.id,
       number: reservation.number,
       startDate: reservation.startDate,
-      endDate: reservation.endDate ?? reservation.startDate,
+      endDate: reservation.endDate,
       totalAmount: Number(reservation.totalAmount),
       subtotalAmount: Number(reservation.subtotalAmount),
       depositAmount: Number(reservation.depositAmount),
@@ -492,7 +492,7 @@ async function sendAdminReminder(
       id: reservation.id,
       number: reservation.number,
       startDate: reservation.startDate,
-      endDate: reservation.endDate ?? reservation.startDate,
+      endDate: reservation.endDate,
       totalAmount: Number(reservation.totalAmount),
     },
     customer: {

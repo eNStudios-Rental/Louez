@@ -11,7 +11,12 @@ import { smsLogs } from "@louez/db";
 import { sendSms, isSmsConfigured } from "./client";
 import { validateAndNormalizePhone } from "./phone";
 import { getSmsQuotaStatus, determineSmsSource, deductPrepaidSmsCredit } from "@/lib/plan-limits";
-import { getEmailMessages, getLocaleFromCountry, type EmailLocale } from "@/lib/email/i18n";
+import {
+  getEmailMessages,
+  getEmailTranslations,
+  getLocaleFromCountry,
+  type EmailLocale,
+} from "@/lib/email/i18n";
 import { getConfiguredFormatLocale } from "@/lib/i18n/configured-format-locale";
 
 /**
@@ -746,7 +751,7 @@ export async function sendReservationConfirmationSms({
     id: string;
     number: string;
     startDate: Date;
-    endDate: Date;
+    endDate: Date | null;
   };
 }): Promise<SmsSendResult> {
   if (!customer.phone) {
@@ -777,7 +782,9 @@ export async function sendReservationConfirmationSms({
 
   // Format dates for locale
   const startDateStr = formatSmsDate(reservation.startDate, locale);
-  const endDateStr = formatSmsDate(reservation.endDate, locale);
+  const endDateStr = reservation.endDate
+    ? formatSmsDate(reservation.endDate, locale)
+    : getEmailTranslations(locale).common.noEndDate;
 
   const message = templates.reservation_confirmation({
     storeName: store.name,
@@ -944,7 +951,7 @@ export async function sendReminderReturnSms({
   reservation: {
     id: string;
     number: string;
-    endDate: Date;
+    endDate: Date | null;
   };
 }): Promise<SmsSendResult> {
   if (!customer.phone) {
@@ -974,7 +981,9 @@ export async function sendReminderReturnSms({
   const templates = getSmsTemplate(locale);
 
   // Format date for locale (with weekday for reminders)
-  const endDateStr = formatSmsDate(reservation.endDate, locale, { weekday: "short" });
+  const endDateStr = reservation.endDate
+    ? formatSmsDate(reservation.endDate, locale, { weekday: "short" })
+    : getEmailTranslations(locale).common.noEndDate;
 
   const message = templates.reminder_return({
     storeName: store.name,

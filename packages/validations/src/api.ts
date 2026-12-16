@@ -474,7 +474,7 @@ export const dashboardReservationSendModificationEmailInputSchema = z.object({
   payload: z
     .object({
       previousStartDate: z.union([dateTimeOrDateSchema, z.date()]).optional(),
-      previousEndDate: z.union([dateTimeOrDateSchema, z.date()]).optional(),
+      previousEndDate: z.union([dateTimeOrDateSchema, z.date()]).nullish(),
     })
     .optional(),
 });

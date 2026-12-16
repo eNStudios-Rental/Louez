@@ -107,7 +107,7 @@ export interface CustomerNotificationReservation {
   id: string;
   number: string;
   startDate: Date;
-  endDate: Date;
+  endDate: Date | null;
   totalAmount: number;
   subtotalAmount: number;
   discountAmount?: number;

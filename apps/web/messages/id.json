@@ -8446,7 +8446,8 @@
       "end": "Akhir",
       "at": "di",
       "delivery": "Pengiriman",
-      "pickup": "Penjemputan di toko"
+      "pickup": "Penjemputan di toko",
+      "noEndDate": "Tanpa tanggal akhir"
     },
     "table": {
       "designation": "Deskripsi",
