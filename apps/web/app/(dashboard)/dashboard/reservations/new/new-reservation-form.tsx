@@ -710,18 +710,19 @@ export function NewReservationForm({
     [manualAvailabilityQuery.data, manualAvailabilityQuery.isError],
   );
 
-  const { periodWarnings, availabilityWarnings } = useNewReservationWarnings({
-    startDate: watchStartDate,
-    endDate: watchEndDate,
-    selectedProducts,
-    products,
-    businessHours,
-    advanceNoticeMinutes,
-    pendingBlocksAvailability,
-    turnoverBufferMinutes,
-    existingReservations,
-    serviceAvailability,
-  });
+  const { periodWarnings, availabilityWarnings, pricePendingWarnings } =
+    useNewReservationWarnings({
+      startDate: watchStartDate,
+      endDate: watchEndDate,
+      selectedProducts,
+      products,
+      businessHours,
+      advanceNoticeMinutes,
+      pendingBlocksAvailability,
+      turnoverBufferMinutes,
+      existingReservations,
+      serviceAvailability,
+    });
   const periodAvailability = useMemo(
     () =>
       getPeriodAvailability({
@@ -2302,6 +2303,7 @@ export function NewReservationForm({
         willSendConfirmationEmail={confirmDrawer.asQuote || sendConfirmationEmail}
         periodWarnings={periodWarnings}
         availabilityWarnings={availabilityWarnings}
+        pricePendingWarnings={pricePendingWarnings}
         taxSettings={taxSettings}
         currency={currency}
       />
@@ -2880,6 +2882,24 @@ export function NewReservationForm({
                     <p className="text-muted-foreground">
                       Rezerwacja może zostać utworzona wyłącznie bez wysyłania powiadomienia e-mail.
                     </p>
+                  </div>
+                </div>
+              )}
+
+              {pricePendingWarnings.length > 0 && (
+                <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                  <div className="space-y-1">
+                    <p className="font-semibold text-foreground">
+                      {tErrors("negotiablePricePending")}
+                    </p>
+                    <ul className="text-muted-foreground space-y-0.5">
+                      {pricePendingWarnings.map((warning) => (
+                        <li key={warning.lineId}>
+                          {warning.productName} — {t("priceNegotiable")}
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 </div>
               )}

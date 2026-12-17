@@ -17,6 +17,7 @@ import type {
   AvailabilityWarning,
   NewReservationFormProps,
   PeriodWarning,
+  PricePendingWarning,
   Product,
   SelectedProduct,
 } from "../types";
@@ -252,8 +253,26 @@ export function useNewReservationWarnings({
     turnoverBufferMinutes,
   ]);
 
+  const pricePendingWarnings = useMemo<PricePendingWarning[]>(() => {
+    const warnings: PricePendingWarning[] = [];
+    const seenProductIds = new Set<string>();
+
+    for (const selectedItem of selectedProducts) {
+      const product = products.find((candidate) => candidate.id === selectedItem.productId);
+      if (!product) continue;
+      if (!product.priceNegotiable || selectedItem.priceOverride) continue;
+      if (seenProductIds.has(product.id)) continue;
+
+      seenProductIds.add(product.id);
+      warnings.push({ lineId: selectedItem.lineId, productName: product.name });
+    }
+
+    return warnings;
+  }, [products, selectedProducts]);
+
   return {
     periodWarnings,
     availabilityWarnings,
+    pricePendingWarnings,
   };
 }

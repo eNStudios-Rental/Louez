@@ -22,7 +22,7 @@ import { formatCurrency } from "@louez/utils";
 import { useFormatLocale } from "@/hooks/use-format-locale";
 import { formatStoreDate } from "@/lib/utils/store-date";
 
-import type { AvailabilityWarning, Customer, PeriodWarning } from "../types";
+import type { AvailabilityWarning, Customer, PeriodWarning, PricePendingWarning } from "../types";
 import { NetGrossPrice } from "../utils/net-gross-price";
 import type { ReservationRecapDeliveryLeg, ReservationRecapItemLine } from "../utils/recap-lines";
 
@@ -62,6 +62,7 @@ interface NewReservationConfirmDrawerProps {
   willSendConfirmationEmail: boolean;
   periodWarnings: PeriodWarning[];
   availabilityWarnings: AvailabilityWarning[];
+  pricePendingWarnings: PricePendingWarning[];
   taxSettings?: TaxSettings | null;
   currency: string;
 }
@@ -99,6 +100,7 @@ export function NewReservationConfirmDrawer({
   willSendConfirmationEmail,
   periodWarnings,
   availabilityWarnings,
+  pricePendingWarnings,
   taxSettings,
   currency,
 }: NewReservationConfirmDrawerProps) {
@@ -106,7 +108,8 @@ export function NewReservationConfirmDrawer({
   const tCommon = useTranslations("common");
   const { intl: formatLocale } = useFormatLocale();
 
-  const hasWarnings = periodWarnings.length > 0 || availabilityWarnings.length > 0;
+  const hasWarnings =
+    periodWarnings.length > 0 || availabilityWarnings.length > 0 || pricePendingWarnings.length > 0;
   const hasDelivery = Boolean(outboundLeg || returnLeg);
   const legs = [
     { id: "outbound", label: t("outboundLeg"), leg: outboundLeg },
@@ -149,6 +152,11 @@ export function NewReservationConfirmDrawer({
                       requested: warning.requestedQuantity,
                       available: warning.availableQuantity,
                     })}
+                  </li>
+                ))}
+                {pricePendingWarnings.map((warning) => (
+                  <li key={warning.lineId} className="text-muted-foreground text-xs">
+                    {warning.productName} — {t("priceNegotiable")}
                   </li>
                 ))}
               </ul>

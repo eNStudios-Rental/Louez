@@ -205,6 +205,7 @@ export async function generateContract({
           quantity: item.quantity,
           unitPrice: item.unitPrice,
           totalPrice: item.totalPrice,
+          taxRate: item.taxRate,
           assignedUnitIdentifiers:
             item.assignedUnits?.map((au) => au.identifierSnapshot).filter(Boolean) || [],
           insured: item.productId !== null && insuredProductIds.has(item.productId),
