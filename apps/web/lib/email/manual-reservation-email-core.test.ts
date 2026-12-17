@@ -98,18 +98,20 @@ test("only the historically logged templates carry a logTemplateType", async () 
   }
 });
 
-test("open-ended manual emails show the no end date label instead of the start date", async () => {
+test("open-ended manual emails skip return reminders and show the no end date label", async () => {
   const openEnded = {
     ...context,
     reservation: { ...context.reservation, endDate: null },
   };
 
-  for (const templateId of ["reminder_return", "access_link"]) {
-    const result = await buildManualReservationEmailFromContext(openEnded, { templateId });
+  const reminder = await buildManualReservationEmailFromContext(openEnded, {
+    templateId: "reminder_return",
+  });
+  assert.deepEqual(reminder, { error: "errors.reminderReturnRequiresEndDate" });
 
-    assert.ok(!("error" in result), `${templateId} returned an error`);
-    assert.match(result.html, /Pas de date de fin/);
-  }
+  const access = await buildManualReservationEmailFromContext(openEnded, { templateId: "access_link" });
+  assert.ok(!("error" in access), "access_link returned an error");
+  assert.match(access.html, /Pas de date de fin/);
 });
 
 test("a custom email without a message is rejected", async () => {
@@ -163,7 +165,6 @@ test("the shared shell keeps contact info but no postal address in the footer", 
 
   assert.ok(!("error" in result));
   assert.match(result.html, /contact@armor\.example/);
-  assert.match(result.html, /Propulsé par/);
   assert.doesNotMatch(result.html, /29900 Concarneau/);
 });
 

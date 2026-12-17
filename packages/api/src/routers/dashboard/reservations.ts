@@ -867,7 +867,42 @@ const sign = dashboardProcedure
     }
   });
 
-export const dashboardReservationsRouter = {
+type DashboardReservationsRouter = {
+  poll: typeof poll;
+  list: typeof list;
+  calendarPeriod: typeof calendarPeriod;
+  planningTimeline: typeof planningTimeline;
+  getById: typeof getById;
+  getEditContext: typeof getEditContext;
+  getPaymentMethod: typeof getPaymentMethod;
+  getAvailableUnitsForItem: typeof getAvailableUnitsForItem;
+  createManualReservation: typeof createManualReservation;
+  updateReservation: typeof updateReservation;
+  previewTulipQuote: typeof previewTulipQuote;
+  previewManualTulipQuote: typeof previewManualTulipQuote;
+  updateNotes: typeof updateNotes;
+  updateBilling: typeof updateBilling;
+  updateStatus: typeof updateStatus;
+  cancel: typeof cancel;
+  recordPayment: typeof recordPayment;
+  refundManualPayment: typeof refundManualPayment;
+  deletePayment: typeof deletePayment;
+  returnDeposit: typeof returnDeposit;
+  recordDamage: typeof recordDamage;
+  createDepositHold: typeof createDepositHold;
+  captureDepositHold: typeof captureDepositHold;
+  releaseDepositHold: typeof releaseDepositHold;
+  assignUnitsToItem: typeof assignUnitsToItem;
+  sendReservationEmail: typeof sendReservationEmail;
+  getEmailRenderContext: typeof getEmailRenderContext;
+  sendModificationEmail: typeof sendModificationEmail;
+  sendAccessLink: typeof sendAccessLink;
+  sendAccessLinkBySms: typeof sendAccessLinkBySms;
+  requestPayment: typeof requestPayment;
+  sign: typeof sign;
+};
+
+export const dashboardReservationsRouter: DashboardReservationsRouter = {
   poll,
   list,
   calendarPeriod,

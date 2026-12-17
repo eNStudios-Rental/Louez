@@ -100,7 +100,7 @@ export function ReservationHeader({
   status,
   createdAt: _createdAt,
   startDate: _startDate,
-  endDate: _endDate,
+  endDate,
   customer,
   storeSlug: _storeSlug,
   rentalAmount,
@@ -417,6 +417,7 @@ export function ReservationHeader({
           customer={customer}
           status={status}
           isFullyPaid={isFullyPaid}
+          hasEndDate={endDate !== null}
           sentEmails={sentEmails}
         />
       )}

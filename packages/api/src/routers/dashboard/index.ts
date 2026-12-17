@@ -37,7 +37,26 @@ const ping = dashboardProcedure
  * Dashboard router - procedures for authenticated store members
  * Add new sub-routers here as features are implemented
  */
-export const dashboardRouter = {
+type DashboardRouter = {
+  ping: typeof ping;
+  aiAdvisor: typeof dashboardAiAdvisorRouter;
+  apiKeys: typeof dashboardApiKeysRouter;
+  categories: typeof dashboardCategoriesRouter;
+  customers: typeof dashboardCustomersRouter;
+  integrations: typeof dashboardIntegrationsRouter;
+  inventoryAudits: typeof dashboardInventoryAuditsRouter;
+  reservations: typeof dashboardReservationsRouter;
+  search: typeof dashboardSearchRouter;
+  onboarding: typeof dashboardOnboardingRouter;
+  onlineStore: typeof dashboardOnlineStoreRouter;
+  payments: typeof dashboardPaymentsRouter;
+  products: typeof dashboardProductsRouter;
+  notifications: typeof dashboardNotificationsRouter;
+  referral: typeof dashboardReferralRouter;
+  variants: typeof dashboardVariantsRouter;
+};
+
+export const dashboardRouter: DashboardRouter = {
   ping,
   aiAdvisor: dashboardAiAdvisorRouter,
   apiKeys: dashboardApiKeysRouter,
