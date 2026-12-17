@@ -92,6 +92,10 @@ export interface CheckoutFormValues {
   notes: string;
   tulipInsuranceOptIn: boolean;
   acceptCgv: boolean;
+  acceptDataProcessing: boolean;
+  acceptMarketing: boolean;
+  acceptCommercialInfo: boolean;
+  acceptTelemarketing: boolean;
 }
 
 export interface DeliveryAddress {

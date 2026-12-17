@@ -7276,7 +7276,8 @@
         "companyNameRequired": "请输入公司名称",
         "invalidCompanyNumber": "公司号码无效",
         "invalidVatNumber": "增值税号无效",
-        "acceptCgv": "您必须接受条款和条件"
+        "acceptCgv": "您必须接受条款和条件",
+        "acceptDataProcessing": "必须同意处理个人数据。"
       },
       "pricing": {
         "subtotal": "租金小计",
@@ -8074,7 +8075,7 @@
       "phone": "电话",
       "message": "留言",
       "messagePlaceholder": "描述您的要求：设备、日期、数量……",
-      "privacyNote": "您的详细信息仅供 {name} 用于回复您。",
+      "privacyNote": "您的信息将由 {name} 用于回复您。",
       "send": "发送消息",
       "sending": "正在发送...",
       "sentTitle": "消息已发送",
@@ -8105,7 +8106,8 @@
         "invalidData": "检查表单字段。",
         "unavailable": "目前无法提供联系表格。",
         "rateLimited": "发送的消息太多。几分钟后重试。",
-        "generic": "您的消息无法发送。请重试或使用其他联系渠道。"
+        "generic": "您的消息无法发送。请重试或使用其他联系渠道。",
+        "dataProcessingRequired": "必须同意处理个人数据。"
       }
     },
     "about": {
@@ -8141,6 +8143,21 @@
       "breakdownTitle": "不同季节的价格",
       "from": "来自",
       "averageRate": "整个日期的平均值"
+    },
+    "consents": {
+      "title": "同意事项",
+      "contact": {
+        "dataProcessing": "我同意 Collegium Da Vinci 为提供有关 eNStudios 业务活动的报价而处理我的个人数据。",
+        "marketing": "我同意 Collegium Da Vinci 为营销和广告目的处理我的个人数据。",
+        "commercialInfo": "我同意接收 Collegium Da Vinci 通过电子通信方式发送的商业信息和宣传材料，其含义见 2002 年 7 月 18 日《通过电子方式提供服务法》（Dz.U.2020.0344）。",
+        "telemarketing": "我同意 Collegium Da Vinci 依据 2004 年 7 月 16 日《电信法》第 172 条第 1 款（Dz.U.2022.1648），使用终端电信设备和自动呼叫系统与我联系，以直接营销 eNStudios 的产品和服务。"
+      },
+      "checkout": {
+        "dataProcessing": "我同意 Collegium Da Vinci 为接受并履行与 eNStudios 业务活动相关的预订而处理我的个人数据。",
+        "marketing": "我同意 Collegium Da Vinci 为营销和广告目的处理我的个人数据。",
+        "commercialInfo": "我同意接收 Collegium Da Vinci 通过电子通信方式发送的商业信息和宣传材料，其含义见 2002 年 7 月 18 日《通过电子方式提供服务法》（Dz.U.2020.0344）。",
+        "telemarketing": "我同意 Collegium Da Vinci 依据 2004 年 7 月 16 日《电信法》第 172 条第 1 款（Dz.U.2022.1648），使用终端电信设备和自动呼叫系统与我联系，以直接营销 eNStudios 的产品和服务。"
+      }
     }
   },
   "onboarding": {

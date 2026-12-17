@@ -7276,7 +7276,8 @@
         "companyNameRequired": "Silakan masukkan nama perusahaan",
         "invalidCompanyNumber": "Nomor perusahaan tidak valid",
         "invalidVatNumber": "Nomor PPN tidak valid",
-        "acceptCgv": "Anda harus menerima syarat dan ketentuan"
+        "acceptCgv": "Anda harus menerima syarat dan ketentuan",
+        "acceptDataProcessing": "Persetujuan untuk pemrosesan data pribadi diperlukan."
       },
       "pricing": {
         "subtotal": "Subtotal sewa",
@@ -8074,7 +8075,7 @@
       "phone": "Telepon",
       "message": "Pesan",
       "messagePlaceholder": "Jelaskan permintaan Anda: peralatan, tanggal, jumlah…",
-      "privacyNote": "Detail Anda hanya digunakan oleh {name} untuk membalas Anda.",
+      "privacyNote": "Detail Anda digunakan oleh {name} untuk membalas Anda.",
       "send": "Kirim pesan",
       "sending": "Mengirim…",
       "sentTitle": "Pesan terkirim",
@@ -8105,7 +8106,8 @@
         "invalidData": "Periksa bidang formulir.",
         "unavailable": "Formulir kontak tidak tersedia saat ini.",
         "rateLimited": "Terlalu banyak pesan yang dikirim. Coba lagi dalam beberapa menit.",
-        "generic": "Pesan Anda tidak dapat dikirim. Coba lagi atau gunakan saluran kontak lain."
+        "generic": "Pesan Anda tidak dapat dikirim. Coba lagi atau gunakan saluran kontak lain.",
+        "dataProcessingRequired": "Persetujuan untuk pemrosesan data pribadi diperlukan."
       }
     },
     "about": {
@@ -8141,6 +8143,21 @@
       "breakdownTitle": "Harga berdasarkan musim",
       "from": "Dari",
       "averageRate": "Rata-rata di seluruh tanggal Anda"
+    },
+    "consents": {
+      "title": "Persetujuan",
+      "contact": {
+        "dataProcessing": "Saya menyetujui pemrosesan data pribadi saya oleh Collegium Da Vinci untuk tujuan menyajikan penawaran mengenai kegiatan eNStudios.",
+        "marketing": "Saya menyetujui pemrosesan data pribadi saya oleh Collegium Da Vinci untuk tujuan pemasaran dan periklanan.",
+        "commercialInfo": "Saya menyetujui penerimaan informasi komersial dan materi promosi dari Collegium Da Vinci melalui sarana komunikasi elektronik dalam pengertian Undang-Undang tanggal 18 Juli 2002 tentang penyelenggaraan layanan secara elektronik (Dz.U.2020.0344).",
+        "telemarketing": "Saya menyetujui untuk dihubungi oleh Collegium Da Vinci dengan menggunakan perangkat telekomunikasi terminal dan sistem panggilan otomatis, sesuai dengan Pasal 172 ayat 1 Undang-Undang tanggal 16 Juli 2004 tentang Telekomunikasi (Dz.U.2022.1648), untuk tujuan pemasaran langsung produk dan layanan eNStudios."
+      },
+      "checkout": {
+        "dataProcessing": "Saya menyetujui pemrosesan data pribadi saya oleh Collegium Da Vinci untuk tujuan menerima dan melaksanakan reservasi mengenai kegiatan eNStudios.",
+        "marketing": "Saya menyetujui pemrosesan data pribadi saya oleh Collegium Da Vinci untuk tujuan pemasaran dan periklanan.",
+        "commercialInfo": "Saya menyetujui penerimaan informasi komersial dan materi promosi dari Collegium Da Vinci melalui sarana komunikasi elektronik dalam pengertian Undang-Undang tanggal 18 Juli 2002 tentang penyelenggaraan layanan secara elektronik (Dz.U.2020.0344).",
+        "telemarketing": "Saya menyetujui untuk dihubungi oleh Collegium Da Vinci dengan menggunakan perangkat telekomunikasi terminal dan sistem panggilan otomatis, sesuai dengan Pasal 172 ayat 1 Undang-Undang tanggal 16 Juli 2004 tentang Telekomunikasi (Dz.U.2022.1648), untuk tujuan pemasaran langsung produk dan layanan eNStudios."
+      }
     }
   },
   "onboarding": {

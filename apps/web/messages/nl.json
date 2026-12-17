@@ -7230,7 +7230,8 @@
         "companyNameRequired": "Vul de bedrijfsnaam in",
         "invalidCompanyNumber": "Ongeldig ondernemingsnummer",
         "invalidVatNumber": "Ongeldig btw-nummer",
-        "acceptCgv": "U moet de algemene voorwaarden accepteren"
+        "acceptCgv": "U moet de algemene voorwaarden accepteren",
+        "acceptDataProcessing": "Toestemming voor de verwerking van persoonsgegevens is vereist."
       },
       "pricing": {
         "subtotal": "Subtotaal verhuur",
@@ -8028,7 +8029,7 @@
       "phone": "Telefoon",
       "message": "Bericht",
       "messagePlaceholder": "Beschrijf uw aanvraag: materiaal, data, aantallen…",
-      "privacyNote": "Uw gegevens worden alleen door {name} gebruikt om u te antwoorden.",
+      "privacyNote": "Uw gegevens worden door {name} gebruikt om u te antwoorden.",
       "send": "Bericht versturen",
       "sending": "Versturen…",
       "sentTitle": "Bericht verstuurd",
@@ -8059,7 +8060,8 @@
         "invalidData": "Controleer de velden van het formulier.",
         "unavailable": "Het contactformulier is momenteel niet beschikbaar.",
         "rateLimited": "Te veel berichten verstuurd. Probeer het over enkele minuten opnieuw.",
-        "generic": "Uw bericht kon niet worden verstuurd. Probeer het opnieuw of gebruik een ander contactkanaal."
+        "generic": "Uw bericht kon niet worden verstuurd. Probeer het opnieuw of gebruik een ander contactkanaal.",
+        "dataProcessingRequired": "Toestemming voor de verwerking van persoonsgegevens is vereist."
       }
     },
     "about": {
@@ -8095,6 +8097,21 @@
       "breakdownTitle": "Prijs per seizoen",
       "from": "Vanaf",
       "averageRate": "Gemiddeld over je periode"
+    },
+    "consents": {
+      "title": "Toestemmingen",
+      "contact": {
+        "dataProcessing": "Ik geef toestemming voor de verwerking van mijn persoonsgegevens door Collegium Da Vinci met als doel een aanbod met betrekking tot de activiteiten van eNStudios te presenteren.",
+        "marketing": "Ik geef toestemming voor de verwerking van mijn persoonsgegevens door Collegium Da Vinci voor marketing- en reclamedoeleinden.",
+        "commercialInfo": "Ik geef toestemming om van Collegium Da Vinci commerciële informatie en promotiemateriaal te ontvangen via elektronische communicatiemiddelen in de zin van de wet van 18 juli 2002 betreffende de verlening van diensten langs elektronische weg (Dz.U.2020.0344).",
+        "telemarketing": "Ik geef toestemming om door Collegium Da Vinci te worden gecontacteerd met gebruik van telecommunicatie-eindapparatuur en geautomatiseerde oproepsystemen, overeenkomstig artikel 172 lid 1 van de wet van 16 juli 2004 — Telecommunicatiewet (Dz.U.2022.1648), met het oog op direct marketing van producten en diensten van eNStudios."
+      },
+      "checkout": {
+        "dataProcessing": "Ik geef toestemming voor de verwerking van mijn persoonsgegevens door Collegium Da Vinci met als doel een reservering met betrekking tot de activiteiten van eNStudios te aanvaarden en uit te voeren.",
+        "marketing": "Ik geef toestemming voor de verwerking van mijn persoonsgegevens door Collegium Da Vinci voor marketing- en reclamedoeleinden.",
+        "commercialInfo": "Ik geef toestemming om van Collegium Da Vinci commerciële informatie en promotiemateriaal te ontvangen via elektronische communicatiemiddelen in de zin van de wet van 18 juli 2002 betreffende de verlening van diensten langs elektronische weg (Dz.U.2020.0344).",
+        "telemarketing": "Ik geef toestemming om door Collegium Da Vinci te worden gecontacteerd met gebruik van telecommunicatie-eindapparatuur en geautomatiseerde oproepsystemen, overeenkomstig artikel 172 lid 1 van de wet van 16 juli 2004 — Telecommunicatiewet (Dz.U.2022.1648), met het oog op direct marketing van producten en diensten van eNStudios."
+      }
     }
   },
   "onboarding": {

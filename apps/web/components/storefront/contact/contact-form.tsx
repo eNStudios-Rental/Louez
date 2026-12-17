@@ -33,6 +33,10 @@ const EMPTY_VALUES: ContactMessageValues = {
   email: "",
   phone: "",
   message: "",
+  acceptDataProcessing: false,
+  acceptMarketing: false,
+  acceptCommercialInfo: false,
+  acceptTelemarketing: false,
   website: "",
 };
 
@@ -54,6 +58,7 @@ class SendContactMessageFailure extends Error {
  */
 export const ContactForm = ({ storeSlug, storeName, phoneField }: ContactFormProps) => {
   const t = useTranslations("storefront.contact");
+  const tConsents = useTranslations("storefront.consents");
   const tErrors = useTranslations("errors");
   const tCommon = useTranslations("common");
   const [sent, setSent] = useState(false);
@@ -196,6 +201,24 @@ export const ContactForm = ({ storeSlug, storeName, phoneField }: ContactFormPro
         </form.Field>
 
         <p className="text-xs text-muted-foreground">{t("privacyNote", { name: storeName })}</p>
+
+        <fieldset className="flex flex-col gap-3">
+          <legend className="mb-1 text-sm font-semibold text-foreground">
+            {tConsents("title")}
+          </legend>
+          <form.AppField name="acceptDataProcessing">
+            {(field) => <field.ConsentCheckbox label={tConsents("contact.dataProcessing")} />}
+          </form.AppField>
+          <form.AppField name="acceptMarketing">
+            {(field) => <field.ConsentCheckbox label={tConsents("contact.marketing")} />}
+          </form.AppField>
+          <form.AppField name="acceptCommercialInfo">
+            {(field) => <field.ConsentCheckbox label={tConsents("contact.commercialInfo")} />}
+          </form.AppField>
+          <form.AppField name="acceptTelemarketing">
+            {(field) => <field.ConsentCheckbox label={tConsents("contact.telemarketing")} />}
+          </form.AppField>
+        </fieldset>
 
         <Button
           type="submit"

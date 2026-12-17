@@ -63,6 +63,7 @@ export const CheckoutContactStep = withForm({
       form.setFieldValue("postalCode", "75001");
       form.setFieldValue("city", "Paris");
       form.setFieldValue("acceptCgv", true);
+      form.setFieldValue("acceptDataProcessing", true);
     };
 
     return (
