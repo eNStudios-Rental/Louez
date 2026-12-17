@@ -12,7 +12,7 @@
 
 import { db } from "@louez/db";
 import { reservations, customers, reminderLogs, adminDigestLogs } from "@louez/db";
-import { eq, and, gte, lte, inArray } from "drizzle-orm";
+import { eq, and, gte, lte, inArray, isNotNull } from "drizzle-orm";
 import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
 import { dispatchCustomerNotification } from "@/lib/notifications/customer-dispatcher";
 import { dispatchAdminReminder, dispatchAdminDigest } from "@/lib/notifications/dispatcher";
@@ -329,7 +329,8 @@ async function findEligibleReservations(
 
   // Deterministic order so the LIMIT picks the earliest-due reservations first;
   // any overflow beyond 50 in one window is picked up on a later run (dedup
-  // makes re-querying safe).
+  // makes re-querying safe). Open-ended reservations have no return date, so
+  // return reminders never target them.
   return db
     .select({ reservation: reservations, customer: customers })
     .from(reservations)
@@ -340,6 +341,7 @@ async function findEligibleReservations(
         eq(reservations.status, status),
         gte(dateColumn, windowStart),
         lte(dateColumn, windowEnd),
+        ...(type === "return" ? [isNotNull(reservations.endDate)] : []),
       ),
     )
     .orderBy(dateColumn)
@@ -385,6 +387,8 @@ async function sendCustomerReminder(
   type: ReminderType,
   { reservation, customer, alreadySent }: ReminderWorkItem,
 ): Promise<ReminderChannel[]> {
+  if (type === "return" && !reservation.endDate) return [];
+
   const eventType = type === "pickup" ? "customer_reminder_pickup" : "customer_reminder_return";
   const reservationUrl = store.slug
     ? getStorefrontUrl(store.slug, `/account/reservations/${reservation.id}`)
@@ -451,6 +455,8 @@ async function sendAdminReminder(
   type: ReminderType,
   { reservation, customer, alreadySent }: ReminderWorkItem,
 ): Promise<ReminderChannel[]> {
+  if (type === "return" && !reservation.endDate) return [];
+
   const eventType =
     type === "pickup" ? "reservation_reminder_pickup" : "reservation_reminder_return";
   const dashboardUrl = `${env.NEXT_PUBLIC_APP_URL}/dashboard/reservations/${reservation.id}`;
@@ -694,6 +700,8 @@ async function findDigestReservations(
   // 'confirmed' (not yet picked up) and 'ongoing' (picked up) — a same-day
   // pickup already collected still belongs in the day's pickups, and a rental
   // due back today that hasn't been picked up yet still belongs in the returns.
+  // Open-ended reservations have no return date, so they never enter the returns
+  // digest.
   return db
     .select({
       number: reservations.number,
@@ -710,6 +718,7 @@ async function findDigestReservations(
         inArray(reservations.status, ["confirmed", "ongoing"]),
         gte(dateColumn, dayStart),
         lte(dateColumn, dayEnd),
+        ...(type === "return" ? [isNotNull(reservations.endDate)] : []),
       ),
     )
     .orderBy(dateColumn)

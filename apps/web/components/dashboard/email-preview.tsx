@@ -4,7 +4,7 @@ import { supplementalMessages, formatSupplementalMessage } from "@/lib/i18n/supp
 import { useMemo } from "react";
 import { format } from "date-fns";
 import { resolveFormatLocale } from "@/lib/i18n/format-locale";
-import type { EmailLocale } from "@/lib/email/i18n";
+import { getEmailTranslations, type EmailLocale } from "@/lib/email/i18n";
 
 interface EmailPreviewProps {
   storeName: string;
@@ -145,7 +145,7 @@ interface EmailPreviewCompactProps {
   customerName: string;
   reservationNumber: string;
   startDate: Date;
-  endDate: Date;
+  endDate: Date | null;
 }
 
 /**
@@ -168,7 +168,9 @@ export function EmailPreviewCompact({
 
   const content = useMemo(() => {
     const formattedStartDate = format(startDate, "PPP", { locale: dateLocale });
-    const formattedEndDate = format(endDate, "PPP", { locale: dateLocale });
+    const formattedEndDate = endDate
+      ? format(endDate, "PPP", { locale: dateLocale })
+      : getEmailTranslations(locale).common.noEndDate;
 
     const titles: Record<string, Record<EmailLocale, string>> = {
       customer_request_received: {
@@ -428,7 +430,7 @@ interface EventEmailPreviewProps {
   customerName: string;
   reservationNumber: string;
   startDate: Date;
-  endDate: Date;
+  endDate: Date | null;
   subject: string;
   additionalMessage?: string;
   eventType: string;
@@ -456,7 +458,9 @@ export function EventEmailPreview(props: EventEmailPreviewProps) {
 
   const content = useMemo(() => {
     const formattedStartDate = format(startDate, "PPP", { locale: dateLocale });
-    const formattedEndDate = format(endDate, "PPP", { locale: dateLocale });
+    const formattedEndDate = endDate
+      ? format(endDate, "PPP", { locale: dateLocale })
+      : getEmailTranslations(locale).common.noEndDate;
 
     const titles: Record<string, Record<EmailLocale, string>> = {
       customer_request_received: {

@@ -151,12 +151,16 @@ export async function buildManualReservationEmailFromContext(
     }
 
     case "reminder_return": {
+      if (!reservation.endDate) {
+        return { error: "errors.reminderReturnRequiresEndDate" };
+      }
+
       const { subject, element } = composeReminderReturnEmail({
         store,
         customer,
         reservation: {
           number: reservation.number,
-          endDate: reservation.endDate ? new Date(reservation.endDate) : null,
+          endDate: new Date(reservation.endDate),
         },
         additionalMessage,
         locale,

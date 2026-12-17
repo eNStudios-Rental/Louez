@@ -70,7 +70,11 @@ interface EmailTemplate {
   id: string;
   Icon: ComponentType<{ className?: string }>;
   accent: DashboardAccent;
-  available: (status: ReservationStatus, isFullyPaid: boolean) => boolean;
+  available: (
+    status: ReservationStatus,
+    isFullyPaid: boolean,
+    hasEndDate: boolean,
+  ) => boolean;
 }
 
 const EMAIL_TEMPLATES: EmailTemplate[] = [
@@ -97,7 +101,7 @@ const EMAIL_TEMPLATES: EmailTemplate[] = [
     id: "reminder_return",
     Icon: ArrowDownRightIcon,
     accent: "submitted",
-    available: (status) => status === "ongoing",
+    available: (status, _isFullyPaid, hasEndDate) => status === "ongoing" && hasEndDate,
   },
   {
     id: "access_link",
@@ -172,6 +176,8 @@ interface SendEmailModalProps {
   customer: Customer;
   status: ReservationStatus;
   isFullyPaid: boolean;
+  /** False for open-ended reservations, which cannot send return reminders. */
+  hasEndDate?: boolean;
   sentEmails?: string[];
   previewContext?: ManualEmailRenderContext;
   readOnly?: boolean;
@@ -187,6 +193,7 @@ export function SendEmailModal({
   customer,
   status,
   isFullyPaid,
+  hasEndDate = true,
   sentEmails = [],
   previewContext,
   readOnly = false,
@@ -255,7 +262,7 @@ export function SendEmailModal({
   );
 
   const availableTemplates = EMAIL_TEMPLATES.filter((template) =>
-    template.available(status, isFullyPaid),
+    template.available(status, isFullyPaid, hasEndDate),
   );
 
   const handleSend = async () => {
