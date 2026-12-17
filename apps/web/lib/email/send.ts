@@ -57,6 +57,9 @@ interface Store {
     currency?: string;
     country?: string;
     timezone?: string;
+    tax?: {
+      displayMode?: "inclusive" | "exclusive";
+    } | null;
   } | null;
   emailSettings?: {
     confirmationEnabled?: boolean;
@@ -261,6 +264,7 @@ export async function sendReservationConfirmationEmail({
       taxRate: reservation.taxRate,
       subtotalExclTax: reservation.subtotalExclTax,
       taxAmount: reservation.taxAmount,
+      taxDisplayMode: store.settings?.tax?.displayMode,
     }),
   );
 
@@ -531,6 +535,7 @@ export async function sendRequestAcceptedEmail({
       taxRate: reservation.taxRate,
       subtotalExclTax: reservation.subtotalExclTax,
       taxAmount: reservation.taxAmount,
+      taxDisplayMode: store.settings?.tax?.displayMode,
     }),
   );
 
@@ -2144,6 +2149,7 @@ export async function sendQuoteSentEmail({
       taxRate: reservation.taxRate,
       subtotalExclTax: reservation.subtotalExclTax,
       taxAmount: reservation.taxAmount,
+      taxDisplayMode: store.settings?.tax?.displayMode,
     }),
   );
 
