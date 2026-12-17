@@ -328,13 +328,11 @@ export function NewReservationStepProducts({
 
   const formatRatePlanBreakdown = (
     plan: Array<{ rate: { period: number; price: number }; quantity: number }>,
-    lineSubtotal?: number,
   ) => {
     if (plan.length === 1) {
       const entry = plan[0];
       const periodLabel = formatPeriodLabel(entry.rate.period);
-      // Show the applied tier period and the actual charged amount
-      return `${periodLabel} · ${formatCurrency(lineSubtotal ?? entry.rate.price, currency)}`;
+      return `${periodLabel} · ${formatCurrency(entry.rate.price, currency)}`;
     }
     return plan
       .sort((a, b) => b.rate.period - a.rate.period)
@@ -673,10 +671,7 @@ export function NewReservationStepProducts({
                                 {summaryPricing.isRateBased &&
                                 summaryPricing.ratePlan &&
                                 summaryPricing.ratePlan.length > 0
-                                  ? formatRatePlanBreakdown(
-                                      summaryPricing.ratePlan,
-                                      summaryPricing.lineSubtotal,
-                                    )
+                                  ? formatRatePlanBreakdown(summaryPricing.ratePlan)
                                   : product.priceNegotiable && !productLines[0]?.priceOverride
                                     ? t("priceNegotiable")
                                     : `${getProductPriceSummary(product, basePrice)}/${getProductPeriodLabel(product, productPricingMode)}`}
@@ -902,10 +897,7 @@ export function NewReservationStepProducts({
                                     pricing.ratePlan.length > 0 ? (
                                       <>
                                         {line.quantity > 1 && `${line.quantity} × `}
-                                        {formatRatePlanBreakdown(
-                                          pricing.ratePlan,
-                                          pricing.lineSubtotal / Math.max(1, line.quantity),
-                                        )}
+                                        {formatRatePlanBreakdown(pricing.ratePlan)}
                                       </>
                                     ) : (
                                       <>

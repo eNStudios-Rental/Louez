@@ -180,6 +180,7 @@ interface ReservationItem {
   quantity: number;
   unitPrice: string;
   totalPrice: string;
+  taxRate?: string | null;
   assignedUnitIdentifiers?: string[];
   /** The breakage/theft coverage of the reservation applies to this line. */
   insured?: boolean;
@@ -290,15 +291,38 @@ export function ContractDocument({
   // Create a currency formatter for this document
   const formatCurrency = (amount: number | string) => formatCurrencyValue(amount, locale, currency);
 
+  const roundCurrency = (value: number) => Math.round(value * 100) / 100;
   const taxAmountValue = reservation.taxAmount ? Number(reservation.taxAmount) : 0;
   const hasTaxRows = Number.isFinite(taxAmountValue) && taxAmountValue > 0;
-  const grossSubtotalInTaxMode = hasTaxRows
-    ? Math.round((Number(reservation.subtotalExclTax ?? reservation.subtotalAmount) + taxAmountValue) * 100) / 100
+  const displayMode = store.settings?.tax?.displayMode ?? "inclusive";
+  const storedUnitLabel = displayMode === "exclusive" ? t.table.unitNet : t.table.unitGross;
+
+  const deliveryFeeValue = Number(reservation.deliveryFee ?? 0);
+  const totalAmountValue = Number(reservation.totalAmount);
+  const fallbackTaxRate = Number(reservation.taxRate ?? 0);
+  const preDiscountGrossSubtotal = hasTaxRows
+    ? displayMode === "inclusive"
+      ? roundCurrency(Number(reservation.subtotalAmount) + deliveryFeeValue)
+      : roundCurrency(
+          reservation.items.reduce((sum, item) => {
+            const rawRate =
+              item.taxRate === null
+                ? 0
+                : item.taxRate === undefined
+                  ? fallbackTaxRate
+                  : Number(item.taxRate);
+            const rate = Number.isFinite(rawRate) && rawRate > 0 ? rawRate : 0;
+            return sum + Number(item.totalPrice) * (1 + rate / 100);
+          }, 0) +
+            deliveryFeeValue *
+              (1 +
+                (Number.isFinite(fallbackTaxRate) && fallbackTaxRate > 0 ? fallbackTaxRate : 0) /
+                  100),
+        )
     : 0;
-  const storedUnitLabel =
-    (store.settings?.tax?.displayMode ?? "inclusive") === "exclusive"
-      ? t.table.unitNet
-      : t.table.unitGross;
+  const discountTotal = hasTaxRows
+    ? roundCurrency(preDiscountGrossSubtotal - totalAmountValue)
+    : Number(reservation.discountAmount ?? 0);
 
   // Date formatting helpers using store timezone
   const formatFullDate = (date: Date) => formatStoreDate(date, timezone, "FULL_DATE", locale);
@@ -581,36 +605,27 @@ export function ContractDocument({
                   <Text style={styles.totalValue}>{formatCurrency(taxAmountValue)}</Text>
                 </View>
               )}
-              {/* In tax mode the engine's base already includes delivery and the summary
-                  discount, so the gross subtotal is their sum and the rows below are omitted. */}
+              {/* In tax mode the gross subtotal is before the summary discount and
+                  already includes delivery, mirroring the stored post-discount base. */}
               {hasTaxRows ? (
                 <View style={styles.totalRow}>
                   <Text style={styles.totalLabel}>{t.totals.totalTTC}</Text>
-                  <Text style={styles.totalValue}>
-                    {formatCurrency(grossSubtotalInTaxMode)}
-                  </Text>
+                  <Text style={styles.totalValue}>{formatCurrency(preDiscountGrossSubtotal)}</Text>
                 </View>
               ) : (
-                <>
-                  {/* Delivery fee line */}
-                  {reservation.deliveryFee && parseFloat(reservation.deliveryFee) > 0 && (
-                    <View style={styles.totalRow}>
-                      <Text style={styles.totalLabel}>{t.totals.deliveryFee}</Text>
-                      <Text style={styles.totalValue}>{
-                        formatCurrency(reservation.deliveryFee)
-                      }</Text>
-                    </View>
-                  )}
-                  {/* Summary discount only: per-line discounts are already in the item prices. */}
-                  {reservation.discountAmount && parseFloat(reservation.discountAmount) > 0 && (
-                    <View style={styles.totalRow}>
-                      <Text style={styles.totalLabel}>{t.totals.discount}</Text>
-                      <Text style={styles.totalValue}>
-                        -{formatCurrency(reservation.discountAmount)}
-                      </Text>
-                    </View>
-                  )}
-                </>
+                reservation.deliveryFee &&
+                deliveryFeeValue > 0 && (
+                  <View style={styles.totalRow}>
+                    <Text style={styles.totalLabel}>{t.totals.deliveryFee}</Text>
+                    <Text style={styles.totalValue}>{formatCurrency(reservation.deliveryFee)}</Text>
+                  </View>
+                )
+              )}
+              {discountTotal > 0 && (
+                <View style={styles.totalRow}>
+                  <Text style={styles.totalLabel}>{t.totals.discount}</Text>
+                  <Text style={styles.totalValue}>-{formatCurrency(discountTotal)}</Text>
+                </View>
               )}
               <View style={[styles.totalRow, styles.totalRowMain]}>
                 <Text style={styles.totalLabelMain}>{t.totals.totalAfterDiscount}</Text>

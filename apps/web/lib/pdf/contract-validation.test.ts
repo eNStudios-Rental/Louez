@@ -119,3 +119,66 @@ test("open-ended reservations show the no end date label instead of the start da
   const text = await renderText(false, false, null);
   assert.ok(text.includes(fr.contract.period.noEndDate));
 });
+
+test("VAT contracts show the summary discount and a distinct pre-discount gross total", async () => {
+  const { ContractDocument } = await import("./contract");
+  const text = textOf(
+    ContractDocument({
+      store: {
+        slug: "test",
+        name: "Test location",
+        address: null,
+        phone: null,
+        email: null,
+        logoUrl: null,
+        siret: null,
+        tvaNumber: null,
+        settings: { tax: { displayMode: "inclusive" } },
+      },
+      reservation: {
+        number: "TEST",
+        startDate: new Date("2026-09-10T09:00:00Z"),
+        endDate: new Date("2026-09-11T09:00:00Z"),
+        createdAt: new Date("2026-09-08T09:00:00Z"),
+        signedAt: new Date("2026-09-08T09:00:00Z"),
+        automaticContractValidation: false,
+        signedAtBooking: false,
+        subtotalAmount: "123.00",
+        totalAmount: "110.70",
+        depositAmount: "0",
+        deliveryFee: "0.00",
+        discountAmount: "12.30",
+        subtotalExclTax: "90.00",
+        taxAmount: "20.70",
+        taxRate: "23.00",
+        customer: {
+          firstName: "Test",
+          lastName: "Client",
+          email: "test@example.invalid",
+          phone: null,
+          address: null,
+        },
+        items: [
+          {
+            productSnapshot: { name: "Paddle" },
+            quantity: 1,
+            unitPrice: "123.00",
+            totalPrice: "123.00",
+            taxRate: "23.00",
+          },
+        ],
+        payments: [],
+      },
+      document: { number: "TEST", generatedAt: new Date("2026-09-08T09:00:00Z") },
+      translations: fr.contract,
+      locale: "fr",
+      currency: "EUR",
+      timezone: "Europe/Paris",
+    }),
+  );
+
+  assert.ok(text.includes(fr.contract.totals.discount));
+  assert.ok(text.includes("123,00"));
+  assert.ok(text.includes("12,30"));
+  assert.ok(text.includes("110,70"));
+});

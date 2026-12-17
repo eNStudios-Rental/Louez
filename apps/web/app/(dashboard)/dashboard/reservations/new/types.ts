@@ -109,6 +109,11 @@ export interface PeriodWarning {
   details?: string;
 }
 
+export interface PricePendingWarning {
+  lineId: string;
+  productName: string;
+}
+
 export interface AvailabilityWarning {
   productId: string;
   productName: string;
