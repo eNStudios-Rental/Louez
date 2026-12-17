@@ -30,3 +30,32 @@ test("shows final item prices and only the reservation-level discount in Polish"
   assert.match(html, /85,00/);
   assert.doesNotMatch(html, /100,00/);
 });
+
+test("shows the summary discount in VAT mode", async () => {
+  const html = await render(
+    QuoteSentEmail({
+      storeName: "Sklep",
+      customerFirstName: "Jan",
+      reservationNumber: "TEST-002",
+      startDate: new Date("2026-09-08T09:00:00Z"),
+      endDate: new Date("2026-09-09T09:00:00Z"),
+      items: [{ name: "Kask", quantity: 1, totalPrice: 123 }],
+      subtotal: 123,
+      discountAmount: 12.3,
+      total: 110.7,
+      taxEnabled: true,
+      taxRate: 23,
+      subtotalExclTax: 90,
+      taxAmount: 20.7,
+      taxDisplayMode: "inclusive",
+      reservationUrl: "https://example.com/quote",
+      locale: "pl",
+      currency: "EUR",
+    }),
+  );
+
+  assert.match(html, /Rabat/);
+  assert.match(html, /123,00/);
+  assert.match(html, /12,30/);
+  assert.match(html, /110,70/);
+});
