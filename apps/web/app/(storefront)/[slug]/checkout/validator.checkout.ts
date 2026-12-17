@@ -32,6 +32,10 @@ export const CHECKOUT_DEFAULT_VALUES: CheckoutFormValues = {
   // EU Consumer Rights Directive art. 22). Required mode is forced server-side.
   tulipInsuranceOptIn: false,
   acceptCgv: false,
+  acceptDataProcessing: false,
+  acceptMarketing: false,
+  acceptCommercialInfo: false,
+  acceptTelemarketing: false,
 };
 
 export const getCheckoutDefaultValues = (
@@ -67,6 +71,10 @@ export const createCheckoutValidator = (
       notes: z.string(),
       tulipInsuranceOptIn: z.boolean(),
       acceptCgv: z.boolean(),
+      acceptDataProcessing: z.boolean(),
+      acceptMarketing: z.boolean(),
+      acceptCommercialInfo: z.boolean(),
+      acceptTelemarketing: z.boolean(),
     })
     .superRefine((data, ctx) => {
       if (data.isBusinessCustomer) {
@@ -101,6 +109,14 @@ export const createCheckoutValidator = (
 
       if (!data.acceptCgv) {
         ctx.addIssue({ code: "custom", message: t("errors.acceptCgv"), path: ["acceptCgv"] });
+      }
+
+      if (!data.acceptDataProcessing) {
+        ctx.addIssue({
+          code: "custom",
+          message: t("errors.acceptDataProcessing"),
+          path: ["acceptDataProcessing"],
+        });
       }
 
       if (options.requireAddress) {

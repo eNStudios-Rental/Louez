@@ -5,6 +5,7 @@ import { FormTextarea } from "@/components/form/form-textarea";
 import { FormSwitch } from "@/components/form/form-switch";
 import { FormSelect } from "@/components/form/form-select";
 import { FormCheckbox } from "@/components/form/form-checkbox";
+import { FormConsentCheckbox } from "@/components/form/form-consent-checkbox";
 import { FormCombobox } from "@/components/form/form-combobox";
 import { FormDuration } from "@/components/form/form-duration";
 import { FormPriceDuration } from "@/components/form/form-price-duration";
@@ -26,6 +27,7 @@ export const { useAppForm, withForm } = createFormHook({
     Switch: FormSwitch,
     Select: FormSelect,
     Checkbox: FormCheckbox,
+    ConsentCheckbox: FormConsentCheckbox,
     Combobox: FormCombobox,
     Otp: FormOtp,
     Password: FormPassword,

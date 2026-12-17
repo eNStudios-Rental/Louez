@@ -7276,7 +7276,8 @@
         "companyNameRequired": "会社名を入力してください",
         "invalidCompanyNumber": "無効な会社番号です",
         "invalidVatNumber": "無効な VAT 番号",
-        "acceptCgv": "利用規約に同意する必要があります"
+        "acceptCgv": "利用規約に同意する必要があります",
+        "acceptDataProcessing": "個人データの処理への同意が必要です。"
       },
       "pricing": {
         "subtotal": "レンタル小計",
@@ -8074,7 +8075,7 @@
       "phone": "電話",
       "message": "メッセージ",
       "messagePlaceholder": "リクエストについて説明してください: 設備、日付、数量など。",
-      "privacyNote": "あなたの詳細は、{name} があなたに返信するためにのみ使用されます。",
+      "privacyNote": "お客様の情報は、{name}が返信するために使用します。",
       "send": "メッセージを送信する",
       "sending": "送信中…",
       "sentTitle": "メッセージが送信されました",
@@ -8105,7 +8106,8 @@
         "invalidData": "フォームのフィールドを確認してください。",
         "unavailable": "現在お問い合わせフォームはご利用いただけません。",
         "rateLimited": "送信されたメッセージが多すぎます。数分後にもう一度試してください。",
-        "generic": "メッセージを送信できませんでした。もう一度試すか、別の連絡チャネルを使用してください。"
+        "generic": "メッセージを送信できませんでした。もう一度試すか、別の連絡チャネルを使用してください。",
+        "dataProcessingRequired": "個人データの処理への同意が必要です。"
       }
     },
     "about": {
@@ -8141,6 +8143,21 @@
       "breakdownTitle": "季節ごとの料金",
       "from": "から",
       "averageRate": "日付全体の平均"
+    },
+    "consents": {
+      "title": "同意事項",
+      "contact": {
+        "dataProcessing": "私は、eNStudiosの活動に関する提案を提示する目的で、Collegium Da Vinciが私の個人データを処理することに同意します。",
+        "marketing": "私は、マーケティングおよび広告目的で、Collegium Da Vinciが私の個人データを処理することに同意します。",
+        "commercialInfo": "私は、2002年7月18日の電子的手段による役務提供に関する法律（Dz.U.2020.0344）の意味における電子通信手段により、Collegium Da Vinciから商業情報および販促資料を受領することに同意します。",
+        "telemarketing": "私は、2004年7月16日の電気通信法第172条第1項（Dz.U.2022.1648）に従い、eNStudiosの製品およびサービスのダイレクトマーケティングの目的で、Collegium Da Vinciが端末電気通信設備および自動発信システムを用いて私に連絡することに同意します。"
+      },
+      "checkout": {
+        "dataProcessing": "私は、eNStudiosの活動に関する予約を受け付け、履行する目的で、Collegium Da Vinciが私の個人データを処理することに同意します。",
+        "marketing": "私は、マーケティングおよび広告目的で、Collegium Da Vinciが私の個人データを処理することに同意します。",
+        "commercialInfo": "私は、2002年7月18日の電子的手段による役務提供に関する法律（Dz.U.2020.0344）の意味における電子通信手段により、Collegium Da Vinciから商業情報および販促資料を受領することに同意します。",
+        "telemarketing": "私は、2004年7月16日の電気通信法第172条第1項（Dz.U.2022.1648）に従い、eNStudiosの製品およびサービスのダイレクトマーケティングの目的で、Collegium Da Vinciが端末電気通信設備および自動発信システムを用いて私に連絡することに同意します。"
+      }
     }
   },
   "onboarding": {

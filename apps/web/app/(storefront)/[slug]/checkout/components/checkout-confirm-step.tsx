@@ -88,6 +88,7 @@ export const CheckoutConfirmStep = withForm({
     termsPrefetch,
   }) => {
     const t = useTranslations("storefront.checkout");
+    const tConsents = useTranslations("storefront.consents");
     const formatMoney = useFormatMoney();
     const values = useStore(form.store, (state) => state.values);
     const submissionAttempts = useStore(form.store, (state) => state.submissionAttempts);
@@ -298,6 +299,24 @@ export const CheckoutConfirmStep = withForm({
               );
             }}
           </form.Field>
+
+          <fieldset className="flex flex-col gap-3">
+            <legend className="mb-1 text-sm font-semibold text-foreground">
+              {tConsents("title")}
+            </legend>
+            <form.AppField name="acceptDataProcessing">
+              {(field) => <field.ConsentCheckbox label={tConsents("checkout.dataProcessing")} />}
+            </form.AppField>
+            <form.AppField name="acceptMarketing">
+              {(field) => <field.ConsentCheckbox label={tConsents("checkout.marketing")} />}
+            </form.AppField>
+            <form.AppField name="acceptCommercialInfo">
+              {(field) => <field.ConsentCheckbox label={tConsents("checkout.commercialInfo")} />}
+            </form.AppField>
+            <form.AppField name="acceptTelemarketing">
+              {(field) => <field.ConsentCheckbox label={tConsents("checkout.telemarketing")} />}
+            </form.AppField>
+          </fieldset>
         </StepContent>
 
         <CheckoutStepActions>

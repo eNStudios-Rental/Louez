@@ -7230,7 +7230,8 @@
         "companyNameRequired": "Por favor ingrese el nombre de la empresa",
         "invalidCompanyNumber": "Número de empresa no válido",
         "invalidVatNumber": "Número de IVA no válido",
-        "acceptCgv": "Debe aceptar los terminos y condiciones"
+        "acceptCgv": "Debe aceptar los terminos y condiciones",
+        "acceptDataProcessing": "Se requiere el consentimiento para el tratamiento de datos personales."
       },
       "pricing": {
         "subtotal": "Subtotal alquiler",
@@ -8028,7 +8029,7 @@
       "phone": "Teléfono",
       "message": "Mensaje",
       "messagePlaceholder": "Describe tu solicitud: material, fechas, cantidades…",
-      "privacyNote": "{name} solo usará tus datos para responderte.",
+      "privacyNote": "{name} usa tus datos para responderte.",
       "send": "Enviar el mensaje",
       "sending": "Enviando…",
       "sentTitle": "Mensaje enviado",
@@ -8059,7 +8060,8 @@
         "invalidData": "Revisa los campos del formulario.",
         "unavailable": "El formulario de contacto no está disponible en este momento.",
         "rateLimited": "Demasiados mensajes enviados. Inténtalo de nuevo en unos minutos.",
-        "generic": "No se pudo enviar tu mensaje. Inténtalo de nuevo o usa otro medio de contacto."
+        "generic": "No se pudo enviar tu mensaje. Inténtalo de nuevo o usa otro medio de contacto.",
+        "dataProcessingRequired": "Se requiere el consentimiento para el tratamiento de datos personales."
       }
     },
     "about": {
@@ -8095,6 +8097,21 @@
       "breakdownTitle": "Precio por temporada",
       "from": "Desde",
       "averageRate": "De media en tus fechas"
+    },
+    "consents": {
+      "title": "Consentimientos",
+      "contact": {
+        "dataProcessing": "Consiento el tratamiento de mis datos personales por Collegium Da Vinci con el fin de presentar una oferta sobre las actividades de eNStudios.",
+        "marketing": "Consiento el tratamiento de mis datos personales por Collegium Da Vinci con fines de marketing y publicidad.",
+        "commercialInfo": "Consiento recibir de Collegium Da Vinci información comercial y materiales promocionales por medios de comunicación electrónica en el sentido de la Ley de 18 de julio de 2002 sobre la prestación de servicios por vía electrónica (Dz.U.2020.0344).",
+        "telemarketing": "Consiento ser contactado por Collegium Da Vinci mediante equipos terminales de telecomunicaciones y sistemas automatizados de llamada, de conformidad con el artículo 172, apartado 1, de la Ley de 16 de julio de 2004 — Derecho de telecomunicaciones (Dz.U.2022.1648), con fines de marketing directo de productos y servicios de eNStudios."
+      },
+      "checkout": {
+        "dataProcessing": "Consiento el tratamiento de mis datos personales por Collegium Da Vinci con el fin de aceptar y ejecutar una reserva sobre las actividades de eNStudios.",
+        "marketing": "Consiento el tratamiento de mis datos personales por Collegium Da Vinci con fines de marketing y publicidad.",
+        "commercialInfo": "Consiento recibir de Collegium Da Vinci información comercial y materiales promocionales por medios de comunicación electrónica en el sentido de la Ley de 18 de julio de 2002 sobre la prestación de servicios por vía electrónica (Dz.U.2020.0344).",
+        "telemarketing": "Consiento ser contactado por Collegium Da Vinci mediante equipos terminales de telecomunicaciones y sistemas automatizados de llamada, de conformidad con el artículo 172, apartado 1, de la Ley de 16 de julio de 2004 — Derecho de telecomunicaciones (Dz.U.2022.1648), con fines de marketing directo de productos y servicios de eNStudios."
+      }
     }
   },
   "onboarding": {

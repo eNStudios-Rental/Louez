@@ -10,7 +10,8 @@ export type ContactMessageErrorKey =
   | "invalidEmail"
   | "phoneRequired"
   | "messageTooShort"
-  | "tooLong";
+  | "tooLong"
+  | "dataProcessingRequired";
 
 type ContactMessageTranslator = (key: ContactMessageErrorKey) => string;
 
@@ -42,6 +43,10 @@ export const buildContactMessageSchema = (
       .trim()
       .min(10, t("messageTooShort"))
       .max(CONTACT_MESSAGE_MAX_LENGTH, t("tooLong")),
+    acceptDataProcessing: z.boolean().refine((value) => value, t("dataProcessingRequired")),
+    acceptMarketing: z.boolean(),
+    acceptCommercialInfo: z.boolean(),
+    acceptTelemarketing: z.boolean(),
     website: z.string().max(200).default(""),
   });
 };

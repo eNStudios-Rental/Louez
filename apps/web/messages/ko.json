@@ -7276,7 +7276,8 @@
         "companyNameRequired": "회사명을 입력해주세요.",
         "invalidCompanyNumber": "잘못된 회사 번호",
         "invalidVatNumber": "잘못된 VAT 번호",
-        "acceptCgv": "이용약관에 동의해야 합니다."
+        "acceptCgv": "이용약관에 동의해야 합니다.",
+        "acceptDataProcessing": "개인 데이터 처리에 대한 동의가 필요합니다."
       },
       "pricing": {
         "subtotal": "임대소계",
@@ -8074,7 +8075,7 @@
       "phone": "전화",
       "message": "메시지",
       "messagePlaceholder": "귀하의 요청을 설명하십시오: 장비, 날짜, 수량…",
-      "privacyNote": "귀하의 세부 정보는 {name}가 귀하에게 답변하는 목적으로만 사용됩니다.",
+      "privacyNote": "귀하의 정보는 {name}이(가) 회신하기 위해 사용합니다.",
       "send": "메시지 보내기",
       "sending": "보내는 중…",
       "sentTitle": "메시지가 전송되었습니다",
@@ -8105,7 +8106,8 @@
         "invalidData": "양식 필드를 확인하세요.",
         "unavailable": "지금은 문의 양식을 사용할 수 없습니다.",
         "rateLimited": "보낸 메시지가 너무 많습니다. 몇 분 후에 다시 시도해 보세요.",
-        "generic": "메시지를 보낼 수 없습니다. 다시 시도하거나 다른 연락 채널을 사용하세요."
+        "generic": "메시지를 보낼 수 없습니다. 다시 시도하거나 다른 연락 채널을 사용하세요.",
+        "dataProcessingRequired": "개인 데이터 처리에 대한 동의가 필요합니다."
       }
     },
     "about": {
@@ -8141,6 +8143,21 @@
       "breakdownTitle": "계절별 가격",
       "from": "에서",
       "averageRate": "선택한 날짜 전체의 평균"
+    },
+    "consents": {
+      "title": "동의 사항",
+      "contact": {
+        "dataProcessing": "나는 eNStudios의 활동에 관한 제안을 제시할 목적으로 Collegium Da Vinci가 내 개인 데이터를 처리하는 것에 동의합니다.",
+        "marketing": "나는 마케팅 및 광고 목적으로 Collegium Da Vinci가 내 개인 데이터를 처리하는 것에 동의합니다.",
+        "commercialInfo": "나는 2002년 7월 18일 전자적 수단에 의한 서비스 제공에 관한 법률(Dz.U.2020.0344)의 의미에 따른 전자 통신 수단을 통해 Collegium Da Vinci로부터 상업 정보 및 판촉 자료를 수신하는 것에 동의합니다.",
+        "telemarketing": "나는 2004년 7월 16일 전기통신법 제172조 제1항(Dz.U.2022.1648)에 따라 eNStudios 제품 및 서비스의 직접 마케팅을 목적으로 Collegium Da Vinci가 단말 전기통신 장비 및 자동 호출 시스템을 사용하여 나에게 연락하는 것에 동의합니다."
+      },
+      "checkout": {
+        "dataProcessing": "나는 eNStudios의 활동에 관한 예약을 접수하고 이행할 목적으로 Collegium Da Vinci가 내 개인 데이터를 처리하는 것에 동의합니다.",
+        "marketing": "나는 마케팅 및 광고 목적으로 Collegium Da Vinci가 내 개인 데이터를 처리하는 것에 동의합니다.",
+        "commercialInfo": "나는 2002년 7월 18일 전자적 수단에 의한 서비스 제공에 관한 법률(Dz.U.2020.0344)의 의미에 따른 전자 통신 수단을 통해 Collegium Da Vinci로부터 상업 정보 및 판촉 자료를 수신하는 것에 동의합니다.",
+        "telemarketing": "나는 2004년 7월 16일 전기통신법 제172조 제1항(Dz.U.2022.1648)에 따라 eNStudios 제품 및 서비스의 직접 마케팅을 목적으로 Collegium Da Vinci가 단말 전기통신 장비 및 자동 호출 시스템을 사용하여 나에게 연락하는 것에 동의합니다."
+      }
     }
   },
   "onboarding": {

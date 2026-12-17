@@ -51,9 +51,12 @@ test("the returning customer's local checkout cannot submit before accepting the
   if (!unchecked.success)
     assert.deepEqual(
       unchecked.error.issues.map((issue) => issue.path),
-      [["acceptCgv"]],
+      [["acceptCgv"], ["acceptDataProcessing"]],
     );
-  assert.equal(validator.safeParse({ ...values, acceptCgv: true }).success, true);
+  assert.equal(
+    validator.safeParse({ ...values, acceptCgv: true, acceptDataProcessing: true }).success,
+    true,
+  );
 });
 
 test("local address search resolves supplied suggestions and rejects unknown input without a fallback", async () => {
