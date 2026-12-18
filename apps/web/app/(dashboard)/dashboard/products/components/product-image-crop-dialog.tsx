@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ChangeEvent, ComponentType, ReactNode } from "react";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowLeftIcon,
   CheckIcon,
@@ -24,6 +24,9 @@ import {
 import { useTranslations } from "next-intl";
 import type { PercentCrop, PixelCrop } from "react-image-crop";
 import ReactCrop from "react-image-crop";
+
+// Scoped to this dashboard editor dialog so ReactCrop CSS stays off the root entry.
+import "react-image-crop/dist/ReactCrop.css";
 
 import {
   Button,

@@ -3,7 +3,7 @@
 import { MessageCircleQuestionIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Button } from "@louez/ui";
+import { Button } from "@louez/ui/components/button";
 import { cn } from "@louez/utils";
 
 interface AdvisorLauncherProps {

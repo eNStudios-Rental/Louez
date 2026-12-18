@@ -1,7 +1,8 @@
 import { CameraIcon, DownloadIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Badge, Button } from "@louez/ui";
+import { Badge } from "@louez/ui/components/badge";
+import { Button } from "@louez/ui/components/button";
 
 import { AccountCard } from "@/components/storefront/account/account-card";
 import { Price } from "@/components/storefront/ui/price";

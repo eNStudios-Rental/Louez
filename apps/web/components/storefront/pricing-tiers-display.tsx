@@ -8,19 +8,16 @@ import { useTranslations } from "next-intl";
 import { useStoreTimezone } from "@/contexts/store-context";
 import { usePricingNow } from "@/hooks/use-pricing-now";
 import type { ProductPromotion, PricingKind, PricingMode } from "@louez/types";
+import { Button } from "@louez/ui/components/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@louez/ui/components/card";
 import {
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
   Drawer,
   DrawerTrigger,
   DrawerPopup,
   DrawerHeader,
   DrawerTitle,
   DrawerPanel,
-} from "@louez/ui";
+} from "@louez/ui/components/drawer";
 import { useMediaQuery } from "@/hooks/use-media-query";
 
 import { RateRows } from "@/components/storefront/product/rate-rows";

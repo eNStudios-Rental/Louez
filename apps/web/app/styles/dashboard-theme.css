@@ -467,6 +467,97 @@
   }
 } */
 
+/* =============================================================================
+   Dashboard-only animations and overrides moved out of the global entry
+   ============================================================================= */
+
+@keyframes ai-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 20px -5px color-mix(in srgb, var(--color-primary) 15%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 25px -3px color-mix(in srgb, var(--color-primary) 22%, transparent);
+  }
+}
+
+@keyframes timeline-dot-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  70% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+@keyframes timeline-dash-flow {
+  to {
+    background-position: 8px 0;
+  }
+}
+
+.timeline-dot-pulse {
+  animation: timeline-dot-pulse 2.4s ease-out infinite;
+}
+
+.timeline-dash-flow {
+  background-image: repeating-linear-gradient(
+    to right,
+    color-mix(in srgb, var(--color-primary) 35%, transparent) 0,
+    color-mix(in srgb, var(--color-primary) 35%, transparent) 4px,
+    transparent 4px,
+    transparent 8px
+  );
+  background-size: 8px 1px;
+  background-repeat: repeat-x;
+  background-position: 0 50%;
+  animation: timeline-dash-flow 1.4s linear infinite;
+}
+
+/* Periodic revolving-door turn on the "What's new" sidebar icon while entries
+   are unread — the badge alone is easy to scroll past. `perspective()` sits in
+   the transform list rather than on the parent so the icon needs no wrapper and
+   the button keeps its stacking context (its hover glow is a `-z-10` pseudo
+   element). The hover zoom uses the standalone `scale` property, which composes
+   with `transform` instead of fighting it. */
+@keyframes whats-new-flip {
+  from {
+    transform: perspective(100px) rotateY(0deg);
+  }
+  to {
+    transform: perspective(100px) rotateY(360deg);
+  }
+}
+
+/* Pure rotation reads best accelerating and decelerating, hence in-out. */
+.animate-whats-new-flip {
+  animation: whats-new-flip 0.9s cubic-bezier(0.645, 0.045, 0.355, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline-dot-pulse,
+  .timeline-dash-flow,
+  .animate-whats-new-flip {
+    animation: none;
+  }
+}
+
+.product-image-crop .ReactCrop__crop-selection {
+  border: 2px solid rgb(255 255 255 / 94%);
+  border-radius: 14px;
+  box-shadow: 0 0 0 9999px rgb(8 11 18 / 64%);
+}
+
+.product-image-crop .ReactCrop__drag-handle {
+  background: rgb(255 255 255 / 96%);
+  border: 2px solid rgb(12 16 24 / 22%);
+  border-radius: 999px;
+  box-shadow: 0 6px 12px rgb(0 0 0 / 22%);
+}
+
 /* Mobile: the sheet is its own opaque panel, so the orbs go straight on it.
    Not scoped under .dashboard — the sheet is portalled to <body>. */
 /* [data-slot="sidebar"][data-mobile="true"] {

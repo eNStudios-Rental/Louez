@@ -1,15 +1,15 @@
 "use client";
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
+import { Button } from "@louez/ui/components/button";
 import {
-  Button,
   Drawer,
   DrawerFooter,
   DrawerHeader,
   DrawerPanel,
   DrawerPopup,
   DrawerTitle,
-} from "@louez/ui";
+} from "@louez/ui/components/drawer";
 import { StorefrontLink } from "@/components/storefront/ui/storefront-link";
 import type { CartItem, CartSummary } from "@/contexts/cart-context";
 import { useMediaQuery } from "@/hooks/use-media-query";

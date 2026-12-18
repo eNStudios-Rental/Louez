@@ -13,8 +13,8 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@louez/ui";
-import { Button } from "@louez/ui";
+} from "@louez/ui/components/menu";
+import { Button } from "@louez/ui/components/button";
 import { CheckIcon, GlobeIcon } from "@louez/ui/icons";
 import { useTranslations } from "next-intl";
 

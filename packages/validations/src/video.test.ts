@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { getYouTubeEmbedUrl, getYouTubeVideoId, isValidYouTubeVideoUrl } from "./video";
+import { getYouTubeEmbedUrl, getYouTubeVideoId, isValidYouTubeVideoUrl } from "./youtube";
 
 const videoId = "AbCdEfGhI_1";
 

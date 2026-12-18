@@ -6,7 +6,7 @@ import type { KeyboardEvent } from "react";
 import { ArrowUpIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Button } from "@louez/ui";
+import { Button } from "@louez/ui/components/button";
 import { cn } from "@louez/utils";
 import { AI_ADVISOR_MESSAGE_MAX_LENGTH } from "@louez/validations";
 

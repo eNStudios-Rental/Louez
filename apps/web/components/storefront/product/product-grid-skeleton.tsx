@@ -1,4 +1,4 @@
-import { Skeleton } from "@louez/ui";
+import { Skeleton } from "@louez/ui/components/skeleton";
 import { cn } from "@louez/utils";
 
 import { productGridClassName } from "./product-grid.constants";

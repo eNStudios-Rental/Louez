@@ -1,7 +1,7 @@
 import { ExternalLinkIcon, StarIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Button } from "@louez/ui";
+import { Button } from "@louez/ui/components/button";
 
 interface ReviewPromptCardProps {
   storeName: string;

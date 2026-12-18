@@ -6,22 +6,14 @@ import { toZonedTime } from "date-fns-tz";
 import { CalendarIcon, Clock } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useFormatLocale } from "@/hooks/use-format-locale";
-import {
-  de,
-  en,
-  es,
-  fr as chronoFr,
-  it,
-  ja,
-  nl,
-  pt,
-  ru,
-  sv,
-  uk,
-  zh,
-  type ParsedResult,
-  type ParsingOption,
-} from "chrono-node";
+import * as de from "chrono-node/de";
+import * as en from "chrono-node/en";
+import * as es from "chrono-node/es";
+import * as chronoFr from "chrono-node/fr";
+import * as it from "chrono-node/it";
+import * as nl from "chrono-node/nl";
+import * as pt from "chrono-node/pt";
+import type { ParsedResult, ParsingOption } from "chrono-node";
 
 import {
   Button,
@@ -66,13 +58,8 @@ const CHRONO_LOCALES: Record<string, ChronoLocale> = {
   es,
   fr: chronoFr,
   it,
-  ja,
   nl,
   pt,
-  ru,
-  sv,
-  uk,
-  zh,
 };
 
 export type ReservationDateRangeLink = {

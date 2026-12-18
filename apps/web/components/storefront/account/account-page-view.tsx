@@ -1,6 +1,6 @@
 import { PackageIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Button } from "@louez/ui";
+import { Button } from "@louez/ui/components/button";
 import { ReservationListSection } from "@/components/storefront/account/reservation-list-section";
 import type { ReservationListItem } from "@/components/storefront/account/reservation-list-card";
 import { isCurrentReservationStatus } from "@/components/storefront/account/reservation-status.constants";

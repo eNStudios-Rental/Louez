@@ -26,6 +26,9 @@ import { AddressInput } from "@/components/ui/address-input";
 
 import type { DeliveryAddress, ReservationLocationOption } from "../types";
 
+// AddressInput's map picker renders MapLibre; load its base styles with this step.
+import "maplibre-gl/dist/maplibre-gl.css";
+
 interface NewReservationStepDeliveryProps {
   deliverySettings: DeliverySettings;
   subtotal: number;

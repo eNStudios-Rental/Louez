@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@louez/ui";
+import { Button } from "@louez/ui/components/button";
 import { BagPlusIcon } from "@louez/ui/icons";
 import { cn } from "@louez/utils";
 

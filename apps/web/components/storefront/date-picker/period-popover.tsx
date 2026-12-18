@@ -4,7 +4,7 @@ import type { SeasonalCalendarPricing } from "@/lib/utils/util.storefront-season
 
 import { useContext, type ReactNode } from "react";
 
-import { Popover, PopoverPopup } from "@louez/ui";
+import { Popover, PopoverPopup } from "@louez/ui/components/popover";
 
 import type { RentalPeriodRules } from "@/lib/utils/util.rental-period";
 

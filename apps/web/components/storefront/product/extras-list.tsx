@@ -3,7 +3,9 @@
 import { CheckCircle2, CircleHelp } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Badge, Checkbox, Tooltip, TooltipPopup, TooltipTrigger } from "@louez/ui";
+import { Badge } from "@louez/ui/components/badge";
+import { Checkbox } from "@louez/ui/components/checkbox";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "@louez/ui/components/tooltip";
 import { cn, isFixedPriceProduct, pricingModeToMinutes } from "@louez/utils";
 
 import { ProductImage } from "@/components/product/product-image";

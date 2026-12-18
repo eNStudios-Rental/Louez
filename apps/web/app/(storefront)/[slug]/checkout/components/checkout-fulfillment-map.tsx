@@ -17,6 +17,9 @@ import { cn } from "@louez/utils";
 
 import { getOpenFreeMapStyleUrl } from "@/lib/maplibre/map-config";
 
+// MapLibre base styles are feature-scoped to the map surface instead of the root entry.
+import "maplibre-gl/dist/maplibre-gl.css";
+
 export interface FulfillmentMapPin {
   id: string;
   latitude: number;

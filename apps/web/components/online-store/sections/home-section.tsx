@@ -16,6 +16,7 @@ import {
 import { VideoIcon, YoutubeIcon } from "lucide-react";
 
 import { withForm } from "@/hooks/form/form";
+import { getHeroVideoErrorCode } from "@/lib/uploads/hero-video-upload";
 
 import { HeroImagesField } from "../fields/hero-images-field";
 import { HeroLayoutField } from "../fields/hero-layout-field";
@@ -163,19 +164,16 @@ export const HomeSection = withForm({
                           field.handleChange(url);
                         })
                         .catch((error: unknown) => {
+                          const code = getHeroVideoErrorCode(error);
                           toastManager.add({
-                            title:
-                              error instanceof Error && error.message === "videoTooLarge"
-                                ? t("videoTooLarge")
-                                : error instanceof Error && error.message === "videoNotMp4"
-                                  ? t("videoNotMp4")
-                                  : tErrors("generic"),
+                            title: code ? t(code) : tErrors("generic"),
                             type: "error",
                           });
                         })
                         .finally(() => setVideoUploading(false));
                     }}
                   />
+                  <p className="text-muted-foreground text-xs">{t("videoUploadHint")}</p>
                 </div>
               )}
             </form.Field>

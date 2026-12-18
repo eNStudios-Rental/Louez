@@ -3,7 +3,7 @@
 import { useCallback, useState } from "react";
 
 import { useMutation } from "@tanstack/react-query";
-import { usePostHog } from "posthog-js/react";
+import { usePostHog } from "@/lib/posthog-facade";
 
 import type { LegMethod } from "@louez/types";
 

@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { useMutation } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { usePostHog } from "posthog-js/react";
+import { usePostHog } from "@/lib/posthog-facade";
 
 import { toastManager } from "@louez/ui";
 

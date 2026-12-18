@@ -5,8 +5,7 @@ import * as React from "react";
 import { GlobeIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Button, Input } from "@louez/ui";
-import { CountryFlag } from "@louez/ui/icons/flags";
+import { Button } from "@louez/ui/components/button";
 import {
   Combobox,
   ComboboxEmpty,
@@ -15,21 +14,29 @@ import {
   ComboboxList,
   ComboboxPopup,
   ComboboxTrigger,
-} from "@louez/ui";
+} from "@louez/ui/components/combobox";
+import { Input } from "@louez/ui/components/input";
+import { CountryFlag } from "@louez/ui/icons/flags";
 import { cn } from "@louez/utils";
 
 import {
   type CountryPhoneOption,
-  formatPhoneInput,
   getCountriesSortedForDisplay,
   getCountryPhoneData,
   getDefaultPhoneCountry,
-  getPhoneInputCountry,
-  normalizePhoneNumber,
-  parsePhoneInput,
-} from "@/lib/sms/phone";
+} from "@/lib/sms/country-phone-data";
+import { loadPhoneClient, type PhoneClientModule } from "@/lib/sms/load-phone-client";
 
 const getPhoneCountryPrefix = (country: string) => `+${getCountryPhoneData(country).code}`;
+
+type PendingPhoneEdit =
+  | { kind: "input"; value: string; fallbackCountry: string }
+  | {
+      kind: "country";
+      option: CountryPhoneOption;
+      inputValue: string;
+      selectedCountry: string | null;
+    };
 
 export interface PhoneInputProps extends Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
@@ -53,78 +60,169 @@ const PhoneInput = React.forwardRef<HTMLInputElement, PhoneInputProps>(
   ({ className, value = "", onChange, defaultCountry = "PL", disabled, ...props }, ref) => {
     const t = useTranslations("common.phoneInput");
     const countries = React.useMemo(() => getCountriesSortedForDisplay(), []);
-    const initialParsed = React.useMemo(
-      () => parsePhoneInput(value, defaultCountry),
-      [defaultCountry, value],
-    );
-
-    const [selectedCountry, setSelectedCountry] = React.useState<string | null>(
-      initialParsed.country,
+    const [selectedCountry, setSelectedCountry] = React.useState<string | null>(() =>
+      getDefaultPhoneCountry(defaultCountry),
     );
     const [inputValue, setInputValue] = React.useState(
-      initialParsed.displayValue || getPhoneCountryPrefix(initialParsed.country),
+      () => value.trim() || getPhoneCountryPrefix(getDefaultPhoneCountry(defaultCountry)),
     );
+
+    const phoneClientRef = React.useRef<PhoneClientModule | null>(null);
+    const pendingEditRef = React.useRef<PendingPhoneEdit | null>(null);
+    const onChangeRef = React.useRef(onChange);
+    const valueRef = React.useRef(value);
+    const defaultCountryRef = React.useRef(defaultCountry);
+
+    React.useEffect(() => {
+      onChangeRef.current = onChange;
+      valueRef.current = value;
+      defaultCountryRef.current = defaultCountry;
+    }, [defaultCountry, onChange, value]);
+
+    const emitChange = React.useCallback(
+      (client: PhoneClientModule | null, country: string, national: string) => {
+        const rawPhone = national.trim();
+        if (!rawPhone || rawPhone === getPhoneCountryPrefix(country)) {
+          onChangeRef.current?.("");
+          return;
+        }
+
+        if (!client) return;
+        onChangeRef.current?.(client.normalizePhoneNumber(rawPhone, country) ?? rawPhone);
+      },
+      [],
+    );
+
+    const syncFromValue = React.useCallback(
+      (client: PhoneClientModule, nextValue: string, nextDefaultCountry: string) => {
+        const parsed = client.parsePhoneInput(nextValue, nextDefaultCountry);
+        if (nextValue.trim()) {
+          setSelectedCountry(parsed.country);
+        } else {
+          setSelectedCountry(getDefaultPhoneCountry(nextDefaultCountry));
+        }
+        setInputValue(parsed.displayValue || getPhoneCountryPrefix(parsed.country));
+      },
+      [],
+    );
+
+    const applyCountryChange = React.useCallback(
+      (
+        client: PhoneClientModule,
+        option: CountryPhoneOption,
+        currentInput: string,
+        currentCountry: string | null,
+      ) => {
+        const country = getDefaultPhoneCountry(option.iso);
+        const parsedInput = client.parsePhoneInput(currentInput, currentCountry);
+        const nationalNumber = parsedInput.nationalNumber.startsWith("+")
+          ? ""
+          : parsedInput.nationalNumber;
+        const nextInputValue = nationalNumber
+          ? client.formatPhoneInput(`+${option.code}${nationalNumber}`, country)
+          : getPhoneCountryPrefix(country);
+
+        setSelectedCountry(country);
+        setInputValue(nextInputValue);
+        emitChange(client, country, nextInputValue);
+      },
+      [emitChange],
+    );
+
+    const applyNumberChange = React.useCallback(
+      (client: PhoneClientModule, input: string, fallbackCountry: string) => {
+        const formatted = client.formatPhoneInput(input, fallbackCountry);
+        const nextCountry = input.trim()
+          ? client.getPhoneInputCountry(input, fallbackCountry)
+          : getDefaultPhoneCountry(fallbackCountry);
+        const nextInputValue = formatted || getPhoneCountryPrefix(nextCountry);
+
+        setSelectedCountry(nextCountry);
+        setInputValue(nextInputValue);
+        emitChange(client, nextCountry, nextInputValue);
+      },
+      [emitChange],
+    );
+
+    React.useEffect(() => {
+      let cancelled = false;
+
+      void loadPhoneClient()
+        .then((client) => {
+          if (cancelled) return;
+          phoneClientRef.current = client;
+
+          const pendingEdit = pendingEditRef.current;
+          pendingEditRef.current = null;
+          if (pendingEdit) {
+            if (pendingEdit.kind === "input") {
+              applyNumberChange(client, pendingEdit.value, pendingEdit.fallbackCountry);
+            } else {
+              applyCountryChange(
+                client,
+                pendingEdit.option,
+                pendingEdit.inputValue,
+                pendingEdit.selectedCountry,
+              );
+            }
+            return;
+          }
+
+          syncFromValue(client, valueRef.current, defaultCountryRef.current);
+        })
+        .catch(() => {
+          // Keep the lightweight country selector and prefix usable if the parser chunk fails.
+        });
+
+      return () => {
+        cancelled = true;
+      };
+    }, [applyCountryChange, applyNumberChange, syncFromValue]);
 
     // Update internal state when value or defaultCountry changes externally.
     // While no number is typed, keep the default country selected so the field
     // stays aligned with the country and currency defaults from the form.
     React.useEffect(() => {
-      const parsed = parsePhoneInput(value, defaultCountry);
-      if (value.trim()) {
-        setSelectedCountry(parsed.country);
-      } else {
-        setSelectedCountry(getDefaultPhoneCountry(defaultCountry));
-      }
-      setInputValue(parsed.displayValue || getPhoneCountryPrefix(parsed.country));
-    }, [defaultCountry, value]);
+      const client = phoneClientRef.current;
+      if (!client) return;
+
+      syncFromValue(client, value, defaultCountry);
+    }, [defaultCountry, syncFromValue, value]);
 
     const selectedOption = React.useMemo(
       () => countries.find((country) => country.iso === selectedCountry) ?? null,
       [countries, selectedCountry],
     );
 
-    // Build E.164 formatted number and call onChange
-    const emitChange = React.useCallback(
-      (country: string, national: string) => {
-        const rawPhone = national.trim();
-        if (!rawPhone || rawPhone === getPhoneCountryPrefix(country)) {
-          onChange?.("");
-          return;
-        }
-
-        onChange?.(normalizePhoneNumber(rawPhone, country) ?? rawPhone);
-      },
-      [onChange],
-    );
-
     const handleCountryChange = (option: CountryPhoneOption | null) => {
       if (option === null) return;
-      const country = getDefaultPhoneCountry(option.iso);
-      const parsedInput = parsePhoneInput(inputValue, selectedCountry ?? defaultCountry);
-      const nationalNumber = parsedInput.nationalNumber.startsWith("+")
-        ? ""
-        : parsedInput.nationalNumber;
-      const nextInputValue = nationalNumber
-        ? formatPhoneInput(`+${option.code}${nationalNumber}`, country)
-        : getPhoneCountryPrefix(country);
 
-      setSelectedCountry(country);
-      setInputValue(nextInputValue);
-      emitChange(country, nextInputValue);
+      const client = phoneClientRef.current;
+      if (!client) {
+        pendingEditRef.current = {
+          kind: "country",
+          option,
+          inputValue,
+          selectedCountry,
+        };
+        setSelectedCountry(getDefaultPhoneCountry(option.iso));
+        return;
+      }
+
+      applyCountryChange(client, option, inputValue, selectedCountry ?? defaultCountry);
     };
 
     const handleNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       const input = e.target.value;
       const fallbackCountry = selectedCountry ?? defaultCountry;
-      const formatted = formatPhoneInput(input, fallbackCountry);
-      const nextCountry = input.trim()
-        ? getPhoneInputCountry(input, fallbackCountry)
-        : getDefaultPhoneCountry(fallbackCountry);
-      const nextInputValue = formatted || getPhoneCountryPrefix(nextCountry);
+      const client = phoneClientRef.current;
+      if (!client) {
+        pendingEditRef.current = { kind: "input", value: input, fallbackCountry };
+        setInputValue(input);
+        return;
+      }
 
-      setSelectedCountry(nextCountry);
-      setInputValue(nextInputValue);
-      emitChange(nextCountry ?? fallbackCountry, nextInputValue);
+      applyNumberChange(client, input, fallbackCountry);
     };
 
     return (

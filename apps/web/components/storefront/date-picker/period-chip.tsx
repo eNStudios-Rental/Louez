@@ -4,7 +4,7 @@ import type { ComponentProps, ReactElement } from "react";
 import { CalendarIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
-import { Button } from "@louez/ui";
+import { Button } from "@louez/ui/components/button";
 import { cn } from "@louez/utils";
 
 import { formatRentalPeriod } from "@/lib/utils/store-date";

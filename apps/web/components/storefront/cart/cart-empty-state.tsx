@@ -3,7 +3,7 @@
 import { ShoppingBagIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Button } from "@louez/ui";
+import { Button } from "@louez/ui/components/button";
 
 import { EmptyState } from "@/components/storefront/ui/empty-state";
 import { StorefrontLink } from "@/components/storefront/ui/storefront-link";

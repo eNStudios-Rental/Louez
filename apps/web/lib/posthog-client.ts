@@ -1,5 +1,4 @@
-import posthog from "posthog-js";
-
+import type { PostHogClient, PostHogSdk } from "@/lib/posthog-facade";
 import type { PublicEnv } from "@/lib/validators/validator.public-env";
 
 const POSTHOG_DISTINCT_ID_FRAGMENT = "ph_distinct_id";
@@ -100,11 +99,42 @@ const resolveSurface = (appDomain: string): { isDashboard: boolean; storeSlug: s
   return { isDashboard: false, storeSlug: null };
 };
 
-export const initializePostHog = (config: PublicEnv): void => {
+const createPostHogClient = (sdk: PostHogSdk): PostHogClient => ({
+  capture: (event, properties) => {
+    sdk.capture(event, properties);
+  },
+  identify: (distinctId, properties) => {
+    sdk.identify(distinctId, properties);
+  },
+  register: (properties) => {
+    sdk.register(properties);
+  },
+  register_for_session: (properties) => {
+    sdk.register_for_session(properties);
+  },
+  unregister_for_session: (property) => {
+    sdk.unregister_for_session(property);
+  },
+  reset: () => {
+    sdk.reset();
+  },
+  opt_out_capturing: () => {
+    sdk.opt_out_capturing();
+  },
+});
+
+export const initializePostHog = (
+  config: PublicEnv,
+  posthogSdk: PostHogSdk,
+): PostHogClient | null => {
   const projectKey = config.NEXT_PUBLIC_POSTHOG_KEY;
 
-  if (!projectKey || initializedProjectKey === projectKey) {
-    return;
+  if (!projectKey) {
+    return null;
+  }
+
+  if (initializedProjectKey === projectKey) {
+    return createPostHogClient(posthogSdk);
   }
 
   const { isDashboard, storeSlug } = resolveSurface(config.NEXT_PUBLIC_APP_DOMAIN);
@@ -113,7 +143,7 @@ export const initializePostHog = (config: PublicEnv): void => {
     projectKey,
   });
 
-  posthog.init(projectKey, {
+  posthogSdk.init(projectKey, {
     api_host: "/ingest",
     ui_host: "https://eu.posthog.com",
     defaults: "2025-11-30",
@@ -141,7 +171,7 @@ export const initializePostHog = (config: PublicEnv): void => {
         }),
   });
 
-  posthog.register({
+  posthogSdk.register({
     surface: isDashboard ? "dashboard" : storeSlug ? "storefront" : "marketing",
     ...(storeSlug ? { store_slug: storeSlug } : {}),
     ...(config.NEXT_PUBLIC_APP_VERSION ? { $app_version: config.NEXT_PUBLIC_APP_VERSION } : {}),
@@ -149,4 +179,6 @@ export const initializePostHog = (config: PublicEnv): void => {
 
   initializedProjectKey = projectKey;
   removeAcquisitionFragment();
+
+  return createPostHogClient(posthogSdk);
 };

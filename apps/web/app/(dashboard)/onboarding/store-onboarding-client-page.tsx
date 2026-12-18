@@ -17,6 +17,9 @@ import { OnboardingStepHeader } from "./_components/step-header";
 import { useOnboardingSteps } from "./_lib/steps-context";
 import { useStoreStep } from "./use-store-step";
 
+// AddressInput's map picker renders MapLibre; load its base styles with the onboarding form.
+import "maplibre-gl/dist/maplibre-gl.css";
+
 interface StoreWithRole {
   id: string;
   name: string;

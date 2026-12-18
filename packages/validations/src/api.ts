@@ -3,7 +3,7 @@ import { productTaxSettingsSchema } from "./product";
 import { z } from "zod";
 
 import { isValidImageUrl } from "./image";
-import { isValidYouTubeVideoUrl } from "./video";
+import { isValidYouTubeVideoUrl } from "./youtube";
 import { reservationStatusSchema } from "./reservation";
 
 const dateTimeOrDateSchema = z

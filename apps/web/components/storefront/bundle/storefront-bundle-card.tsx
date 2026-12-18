@@ -2,7 +2,8 @@
 
 import { Package, Plus } from "lucide-react";
 
-import { Badge, Button } from "@louez/ui";
+import { Badge } from "@louez/ui/components/badge";
+import { Button } from "@louez/ui/components/button";
 import { isFixedPriceProduct, pricingModeToMinutes } from "@louez/utils";
 
 import { ProductImage } from "@/components/product/product-image";
