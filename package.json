@@ -68,10 +68,6 @@
     "turbo": "^2.8.17",
     "typescript": "catalog:"
   },
-  "engines": {
-    "node": ">=22.0.0"
-  },
-  "packageManager": "pnpm@10.27.0",
   "browserslist": [
     "chrome >= 111",
     "edge >= 111",
@@ -79,5 +75,9 @@
     "safari >= 16.4",
     "ios_saf >= 16.4",
     "not dead"
-  ]
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "packageManager": "pnpm@10.27.0"
 }
