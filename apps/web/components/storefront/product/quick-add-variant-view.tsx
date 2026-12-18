@@ -2,7 +2,8 @@
 
 import type { ComponentProps } from "react";
 import { useTranslations } from "next-intl";
-import { Button, DialogFooter, DialogPanel } from "@louez/ui";
+import { Button } from "@louez/ui/components/button";
+import { DialogFooter, DialogPanel } from "@louez/ui/components/dialog";
 import { ProductImage } from "@/components/product/product-image";
 import { Price } from "@/components/storefront/ui/price";
 import { useProductTaxRate } from "@/hooks/use-product-tax-rate";

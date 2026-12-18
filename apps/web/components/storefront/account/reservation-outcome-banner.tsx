@@ -1,7 +1,7 @@
 import { CheckCircle2Icon, ClockIcon, ShieldCheckIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Alert, AlertDescription, AlertTitle } from "@louez/ui";
+import { Alert, AlertDescription, AlertTitle } from "@louez/ui/components/alert";
 
 import type { ReservationOutcomeEvent } from "@/lib/customer-auth/util.account-redirect";
 import type { ReservationPaymentStatus } from "@/lib/reservations/util.payment-status";

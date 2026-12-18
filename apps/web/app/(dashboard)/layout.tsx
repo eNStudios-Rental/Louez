@@ -5,6 +5,9 @@ import { getCurrentStore } from "@/lib/store-context";
 
 import { DashboardLayoutContent } from "./dashboard-layout-content";
 
+// Dashboard-only theme: loaded for the dashboard route group, not the root entry.
+import "../styles/dashboard-theme.css";
+
 export const generateMetadata = async (): Promise<Metadata> => {
   const store = await getCurrentStore();
   const iconUrl = store?.faviconUrl || store?.logoUrl;

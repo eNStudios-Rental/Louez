@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
 
 import { getContrastColor } from "../util.online-store-form";
 import { SKETCH_TRANSITION } from "./sketch-palette";

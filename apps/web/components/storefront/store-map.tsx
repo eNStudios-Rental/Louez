@@ -19,6 +19,9 @@ import { cn } from "@louez/utils";
 import { MapPinMarker } from "@/components/ui/map-pin-marker";
 import { getOpenFreeMapStyleUrl } from "@/lib/maplibre/map-config";
 
+// MapLibre base styles load with this lazily imported map chunk, not the storefront entry.
+import "maplibre-gl/dist/maplibre-gl.css";
+
 interface StoreMapProps {
   latitude: number;
   longitude: number;

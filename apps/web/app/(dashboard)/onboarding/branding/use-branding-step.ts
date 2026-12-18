@@ -8,7 +8,7 @@ import { useStore } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
 import { useTheme } from "next-themes";
 import { useTranslations } from "next-intl";
-import { usePostHog } from "posthog-js/react";
+import { usePostHog } from "@/lib/posthog-facade";
 
 import {
   type BrandingInput,

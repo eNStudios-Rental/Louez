@@ -4,7 +4,8 @@ import { useState } from "react";
 
 import { Package } from "lucide-react";
 
-import { Dialog, DialogHeader, DialogPopup, DialogTitle, toastManager } from "@louez/ui";
+import { Dialog, DialogHeader, DialogPopup, DialogTitle } from "@louez/ui/components/dialog";
+import { toastManager } from "@louez/ui/components/toast";
 import { cn } from "@louez/utils";
 
 import type { RentalPeriodValue } from "@/components/storefront/date-picker/core/types";

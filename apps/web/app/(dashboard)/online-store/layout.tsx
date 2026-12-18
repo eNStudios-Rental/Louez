@@ -13,6 +13,10 @@ import { auth } from "@/lib/auth";
 import { parseKeyboardShortcutOverrides } from "@/lib/keyboard-shortcuts";
 import { getCurrentStore } from "@/lib/store-context";
 
+// The online-store editor's AddressInput map picker renders MapLibre; keep its
+// base styles scoped to this editor route.
+import "maplibre-gl/dist/maplibre-gl.css";
+
 // The session and the active store are read on every request.
 export const instant = false;
 

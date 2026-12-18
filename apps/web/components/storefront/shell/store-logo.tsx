@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 import { cn } from "@louez/utils";
 
 import { StorefrontLink } from "@/components/storefront/ui/storefront-link";
@@ -31,13 +33,26 @@ export const StoreLogo = ({
     )}
   >
     {logoUrl ? (
-      <img
-        src={logoUrl}
-        alt={`${storeName} – Wypożyczalnia sprzętu`}
-        width={140}
-        height={36}
-        className="h-8 w-auto max-w-32 object-contain md:h-9"
-      />
+      logoUrl.startsWith("/") && !logoUrl.startsWith("//") ? (
+        <Image
+          src={logoUrl}
+          alt={`${storeName} – Wypożyczalnia sprzętu`}
+          width={140}
+          height={36}
+          sizes="(min-width: 768px) 144px, 128px"
+          loading="eager"
+          className="h-8 w-auto max-w-32 object-contain md:h-9"
+        />
+      ) : (
+        <img
+          src={logoUrl}
+          alt={`${storeName} – Wypożyczalnia sprzętu`}
+          width={140}
+          height={36}
+          decoding="async"
+          className="h-8 w-auto max-w-32 object-contain md:h-9"
+        />
+      )
     ) : (
       <span className="truncate text-base font-semibold tracking-tight">{storeName}</span>
     )}

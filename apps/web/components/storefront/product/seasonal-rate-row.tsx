@@ -3,7 +3,11 @@
 import { ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@louez/ui";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@louez/ui/components/collapsible";
 
 import { useDiscountVisibility } from "@/contexts/store-context";
 import { Price } from "@/components/storefront/ui/price";

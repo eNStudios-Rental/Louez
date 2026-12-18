@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Badge } from "@louez/ui";
+import { Badge } from "@louez/ui/components/badge";
 import { cn } from "@louez/utils";
 
 import { AccountCard } from "@/components/storefront/account/account-card";

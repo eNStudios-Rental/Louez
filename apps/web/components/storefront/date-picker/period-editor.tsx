@@ -8,7 +8,8 @@ import { format, startOfMonth } from "date-fns";
 
 import { useTranslations } from "next-intl";
 
-import { Button, DialogFooter, DialogPanel } from "@louez/ui";
+import { Button } from "@louez/ui/components/button";
+import { DialogFooter, DialogPanel } from "@louez/ui/components/dialog";
 import { cn } from "@louez/utils";
 
 import { type RentalPeriodRules } from "@/lib/utils/util.rental-period";

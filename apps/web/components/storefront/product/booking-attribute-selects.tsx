@@ -3,7 +3,14 @@
 import { useTranslations } from "next-intl";
 
 import type { BookingAttributeAxis } from "@louez/types";
-import { Label, Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "@louez/ui";
+import { Label } from "@louez/ui/components/label";
+import {
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+} from "@louez/ui/components/select";
 
 interface BookingAttributeSelectsProps {
   axes: BookingAttributeAxis[];

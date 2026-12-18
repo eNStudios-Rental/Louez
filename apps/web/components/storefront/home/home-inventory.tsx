@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 
-import { Button } from "@louez/ui";
+import { Button } from "@louez/ui/components/button";
 import { PackageIcon } from "@louez/ui/icons";
 
 import { CategoryBrowseGrid } from "@/components/storefront/category-browse-grid";

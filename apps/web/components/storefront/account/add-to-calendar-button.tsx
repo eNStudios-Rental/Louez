@@ -2,7 +2,8 @@
 
 import { CalendarPlusIcon, ChevronDownIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Button, Menu, MenuItem, MenuPopup, MenuTrigger } from "@louez/ui";
+import { Button } from "@louez/ui/components/button";
+import { Menu, MenuItem, MenuPopup, MenuTrigger } from "@louez/ui/components/menu";
 
 interface AddToCalendarButtonProps {
   readOnly?: boolean;

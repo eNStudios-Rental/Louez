@@ -1,7 +1,7 @@
 "use client";
 import { useCallback } from "react";
 import { useTranslations } from "next-intl";
-import { toastManager } from "@louez/ui";
+import { toastManager } from "@louez/ui/components/toast";
 import { useCartActions, useCartState, useCartDrawer } from "@/contexts/cart-context";
 import { CartPanelView } from "./cart-panel-view";
 

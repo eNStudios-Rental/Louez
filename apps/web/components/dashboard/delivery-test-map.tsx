@@ -13,6 +13,9 @@ import {
 import { MapPinMarker } from "@/components/ui/map-pin-marker";
 import { DEFAULT_MAP_CENTER, getOpenFreeMapStyleUrl } from "@/lib/maplibre/map-config";
 
+// MapLibre base styles are feature-scoped to the delivery map, not the root entry.
+import "maplibre-gl/dist/maplibre-gl.css";
+
 interface DeliveryTestMapProps {
   storeLatitude: number | null;
   storeLongitude: number | null;

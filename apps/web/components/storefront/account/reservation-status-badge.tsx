@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 
-import { Badge } from "@louez/ui";
+import { Badge } from "@louez/ui/components/badge";
 
 import {
   RESERVATION_STATUS_BADGE_VARIANT,

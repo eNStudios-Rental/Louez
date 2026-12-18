@@ -2,7 +2,7 @@
 
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useTranslations } from "next-intl";
-import { usePostHog } from "posthog-js/react";
+import { usePostHog } from "@/lib/posthog-facade";
 
 import { submitActiveKeyboardShortcutForm } from "@/lib/keyboard-shortcut-actions";
 import {

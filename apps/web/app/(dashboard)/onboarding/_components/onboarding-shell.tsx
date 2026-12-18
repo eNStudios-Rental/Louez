@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { useTranslations } from "next-intl";
-import { usePostHog } from "posthog-js/react";
+import { usePostHog } from "@/lib/posthog-facade";
 
 import { Button, Logo } from "@louez/ui";
 import { ArrowLeftIcon } from "@louez/ui/icons";

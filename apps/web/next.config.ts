@@ -107,6 +107,10 @@ const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: true,
   images: {
     formats: ["image/avif", "image/webp"],
+    // Uploads are stored under a fresh object key on each upload or replacement,
+    // so their URLs are immutable. Cache optimized variants for 31 days instead
+    // of Next's short default to reduce repeat optimization and improve caching.
+    minimumCacheTTL: 2678400,
     remotePatterns: [
       // Google (OAuth profile pictures)
       {

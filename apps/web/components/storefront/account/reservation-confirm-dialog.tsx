@@ -10,9 +10,9 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  Button,
-  Dialog,
-} from "@louez/ui";
+} from "@louez/ui/components/alert-dialog";
+import { Button } from "@louez/ui/components/button";
+import { Dialog } from "@louez/ui/components/dialog";
 
 interface ReservationConfirmDialogProps {
   open: boolean;

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useFiles } from "files-sdk/react";
 
-import { MAX_HERO_VIDEO_SIZE } from "@louez/validations";
+import { getHeroVideoUploadIssue } from "@/lib/uploads/hero-video-upload";
 import { useImageUpload } from "@/hooks/use-image-upload";
 import { getImageKeyFromUrl } from "@/lib/uploads/image-upload";
 
@@ -54,10 +54,8 @@ export const usePendingImageUploads = () => {
 
   const uploadHeroVideo = useCallback(
     async (file: File): Promise<string> => {
-      if (file.type !== "video/mp4" || !file.name.toLowerCase().endsWith(".mp4")) {
-        throw new Error("videoNotMp4");
-      }
-      if (file.size > MAX_HERO_VIDEO_SIZE) throw new Error("videoTooLarge");
+      const issue = getHeroVideoUploadIssue(file);
+      if (issue) throw new Error(issue);
       setInFlight((count) => count + 1);
       try {
         const uploaded = await videoFiles.upload(file, { contentType: "video/mp4" });

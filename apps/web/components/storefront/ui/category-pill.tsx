@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 
-import { Button } from "@louez/ui";
+import { Button } from "@louez/ui/components/button";
 import { cn } from "@louez/utils";
 
 import { StorefrontLink } from "@/components/storefront/ui/storefront-link";

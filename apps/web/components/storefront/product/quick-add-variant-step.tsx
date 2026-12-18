@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 
 import { useTranslations } from "next-intl";
 
-import { toastManager } from "@louez/ui";
+import { toastManager } from "@louez/ui/components/toast";
 import { allocateAcrossCombinations } from "@louez/utils";
 
 import type { StorefrontCatalogProduct } from "@/lib/storefront/storefront.types";

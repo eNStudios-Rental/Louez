@@ -7,6 +7,7 @@ export * from "./catalog";
 export * from "./customer";
 export * from "./image";
 export * from "./video";
+export * from "./youtube";
 export * from "./inspection";
 export * from "./inventory";
 export * from "./legal-profile";

@@ -1,7 +1,7 @@
 import { MessageCircleIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
-import { Button } from "@louez/ui";
+import { Button } from "@louez/ui/components/button";
 import { MailIcon, PhoneCallIcon } from "@louez/ui/icons";
 
 import type { StoreContactPrimaryAction } from "@/lib/storefront/util.store-contact";

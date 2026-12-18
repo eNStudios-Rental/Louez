@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
-import { Badge } from "@louez/ui";
+import { Badge } from "@louez/ui/components/badge";
 import { CheckIcon } from "@louez/ui/icons";
 import { cn } from "@louez/utils";
 

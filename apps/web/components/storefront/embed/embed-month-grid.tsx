@@ -16,7 +16,7 @@ import {
   startOfWeek,
 } from "date-fns";
 import type { Locale } from "date-fns";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 

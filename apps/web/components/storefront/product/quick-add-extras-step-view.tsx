@@ -5,7 +5,9 @@ import { useState } from "react";
 import { CheckCircle2, PlusCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Badge, Button, DialogClose, DialogFooter, DialogPanel } from "@louez/ui";
+import { Badge } from "@louez/ui/components/badge";
+import { Button } from "@louez/ui/components/button";
+import { DialogClose, DialogFooter, DialogPanel } from "@louez/ui/components/dialog";
 import {
   Carousel,
   CarouselContent,
