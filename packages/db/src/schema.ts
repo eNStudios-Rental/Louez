@@ -3376,7 +3376,13 @@ export const pageType = mysqlEnum("page_type", [
   "rental",
 ]);
 
-export const deviceType = mysqlEnum("device_type", ["mobile", "tablet", "desktop"]);
+export const deviceType = mysqlEnum("device_type", [
+  "mobile",
+  "tablet",
+  "desktop",
+  "bot",
+  "other",
+]);
 
 export const pageViews = mysqlTable(
   "page_views",
@@ -3458,6 +3464,8 @@ export const dailyStats = mysqlTable(
     mobileVisitors: int("mobile_visitors").default(0).notNull(),
     tabletVisitors: int("tablet_visitors").default(0).notNull(),
     desktopVisitors: int("desktop_visitors").default(0).notNull(),
+    botVisitors: int("bot_visitors").default(0).notNull(),
+    otherVisitors: int("other_visitors").default(0).notNull(),
     createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { mode: "date" }).defaultNow().notNull(),
   },

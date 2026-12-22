@@ -3592,6 +3592,8 @@
       "mobile": "Mobilny",
       "tablet": "Tablet",
       "desktop": "Komputer",
+      "bot": "Bot",
+      "other": "Inne",
       "noData": "Brak danych",
       "noProducts": "Brak oglądanych produktów",
       "funnel": {

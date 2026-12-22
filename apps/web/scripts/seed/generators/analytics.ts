@@ -37,7 +37,7 @@ export interface GeneratedPageView {
   productId: string | null;
   categoryId: string | null;
   referrer: string | null;
-  device: "mobile" | "tablet" | "desktop";
+  device: "mobile" | "tablet" | "desktop" | "bot" | "other";
   createdAt: Date;
 }
 
@@ -82,6 +82,8 @@ export interface GeneratedDailyStats {
   mobileVisitors: number;
   tabletVisitors: number;
   desktopVisitors: number;
+  botVisitors: number;
+  otherVisitors: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -138,9 +140,11 @@ function generateSession(
 
   const sessionId = generateSessionId();
   const device = weightedRandom([
-    { item: "mobile" as const, weight: 0.6 },
+    { item: "mobile" as const, weight: 0.55 },
     { item: "desktop" as const, weight: 0.35 },
     { item: "tablet" as const, weight: 0.05 },
+    { item: "bot" as const, weight: 0.03 },
+    { item: "other" as const, weight: 0.02 },
   ]);
   const referrer = pickRandom(REFERRERS);
 
@@ -377,6 +381,8 @@ export function generateAnalytics(
     let dayMobile = 0;
     let dayTablet = 0;
     let dayDesktop = 0;
+    let dayBot = 0;
+    let dayOther = 0;
     const uniqueSessions = new Set<string>();
 
     // Conversion rate varies
@@ -408,7 +414,9 @@ export function generateAnalytics(
       const deviceForSession = sessionPageViews[0]?.device;
       if (deviceForSession === "mobile") dayMobile++;
       else if (deviceForSession === "tablet") dayTablet++;
-      else dayDesktop++;
+      else if (deviceForSession === "desktop") dayDesktop++;
+      else if (deviceForSession === "bot") dayBot++;
+      else dayOther++;
 
       // Count events
       for (const event of sessionEvents) {
@@ -477,6 +485,8 @@ export function generateAnalytics(
       mobileVisitors: dayMobile,
       tabletVisitors: dayTablet,
       desktopVisitors: dayDesktop,
+      botVisitors: dayBot,
+      otherVisitors: dayOther,
       createdAt: dayDate,
       updatedAt: now,
     });

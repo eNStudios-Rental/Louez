@@ -2671,6 +2671,8 @@ async function main(): Promise<void> {
 
       const mobile = Math.round(uniqueVisitors * 0.61);
       const tablet = Math.round(uniqueVisitors * 0.08);
+      const bot = Math.round(uniqueVisitors * 0.02);
+      const other = Math.round(uniqueVisitors * 0.01);
 
       dailyStatsRows.push({
         id: id(),
@@ -2690,7 +2692,9 @@ async function main(): Promise<void> {
         ),
         mobileVisitors: mobile,
         tabletVisitors: tablet,
-        desktopVisitors: Math.max(0, uniqueVisitors - mobile - tablet),
+        desktopVisitors: Math.max(0, uniqueVisitors - mobile - tablet - bot - other),
+        botVisitors: bot,
+        otherVisitors: other,
         createdAt: startOfDay(cursor),
         updatedAt: startOfDay(cursor),
       });

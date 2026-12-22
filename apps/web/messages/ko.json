@@ -3631,6 +3631,8 @@
       "mobile": "모바일",
       "tablet": "태블릿",
       "desktop": "데스크탑",
+      "bot": "봇",
+      "other": "기타",
       "noData": "아직 데이터가 없습니다",
       "noProducts": "본 제품이 없습니다.",
       "funnel": {

@@ -3,7 +3,7 @@
 import { Tablet } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { MobileIcon, MonitorIcon } from "@louez/ui/icons";
+import { BotIcon, HelpCircleIcon, MobileIcon, MonitorIcon } from "@louez/ui/icons";
 import { cn } from "@louez/utils";
 
 import {
@@ -16,18 +16,24 @@ export interface DeviceStats {
   mobile: number;
   tablet: number;
   desktop: number;
+  bot: number;
+  other: number;
 }
 
 const DEVICE_ACCENTS: Record<keyof DeviceStats, DashboardAccent> = {
   mobile: "progress",
   desktop: "success",
   tablet: "pending",
+  bot: "review",
+  other: "neutral",
 };
 
 const DEVICE_ICONS = {
   mobile: MobileIcon,
   desktop: MonitorIcon,
   tablet: Tablet,
+  bot: BotIcon,
+  other: HelpCircleIcon,
 };
 
 interface DeviceBreakdownProps {

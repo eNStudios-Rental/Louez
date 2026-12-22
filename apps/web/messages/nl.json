@@ -3566,6 +3566,8 @@
       "mobile": "Mobiel",
       "tablet": "Tablet",
       "desktop": "Desktop",
+      "bot": "Bot",
+      "other": "Overig",
       "noData": "Nog geen gegevens",
       "noProducts": "Geen producten bekeken",
       "funnel": {

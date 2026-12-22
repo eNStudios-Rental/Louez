@@ -3631,6 +3631,8 @@
       "mobile": "Seluler",
       "tablet": "tablet",
       "desktop": "Desktop",
+      "bot": "Bot",
+      "other": "Lainnya",
       "noData": "Belum ada datanya",
       "noProducts": "Tidak ada produk yang dilihat",
       "funnel": {

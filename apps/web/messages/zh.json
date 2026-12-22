@@ -3631,6 +3631,8 @@
       "mobile": "手机",
       "tablet": "平板电脑",
       "desktop": "桌面",
+      "bot": "机器人",
+      "other": "其他",
       "noData": "还没有数据",
       "noProducts": "没有查看任何产品",
       "funnel": {

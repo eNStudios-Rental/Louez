@@ -44,6 +44,8 @@ export async function aggregateDailyAnalytics() {
           mobileVisitors: sql<number>`COUNT(DISTINCT CASE WHEN ${pageViews.device} = 'mobile' THEN ${pageViews.sessionId} END)`,
           tabletVisitors: sql<number>`COUNT(DISTINCT CASE WHEN ${pageViews.device} = 'tablet' THEN ${pageViews.sessionId} END)`,
           desktopVisitors: sql<number>`COUNT(DISTINCT CASE WHEN ${pageViews.device} = 'desktop' THEN ${pageViews.sessionId} END)`,
+          botVisitors: sql<number>`COUNT(DISTINCT CASE WHEN ${pageViews.device} = 'bot' THEN ${pageViews.sessionId} END)`,
+          otherVisitors: sql<number>`COUNT(DISTINCT CASE WHEN ${pageViews.device} = 'other' THEN ${pageViews.sessionId} END)`,
         })
         .from(pageViews)
         .where(
@@ -113,6 +115,8 @@ export async function aggregateDailyAnalytics() {
           mobileVisitors: Number(pvStats?.mobileVisitors) || 0,
           tabletVisitors: Number(pvStats?.tabletVisitors) || 0,
           desktopVisitors: Number(pvStats?.desktopVisitors) || 0,
+          botVisitors: Number(pvStats?.botVisitors) || 0,
+          otherVisitors: Number(pvStats?.otherVisitors) || 0,
         })
         .onDuplicateKeyUpdate({
           set: {
@@ -129,6 +133,8 @@ export async function aggregateDailyAnalytics() {
             mobileVisitors: Number(pvStats?.mobileVisitors) || 0,
             tabletVisitors: Number(pvStats?.tabletVisitors) || 0,
             desktopVisitors: Number(pvStats?.desktopVisitors) || 0,
+            botVisitors: Number(pvStats?.botVisitors) || 0,
+            otherVisitors: Number(pvStats?.otherVisitors) || 0,
             updatedAt: new Date(),
           },
         });

@@ -3,6 +3,7 @@ import { db } from "@louez/db";
 import { pageViews, storefrontEvents, stores } from "@louez/db";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
+import { DEVICE_TYPES, detectDeviceType } from "@/lib/analytics/device";
 import { getClientIp } from "@/lib/request";
 
 // Validation schemas
@@ -23,7 +24,7 @@ const pageViewSchema = z.object({
   productId: z.string().length(21).optional(),
   categoryId: z.string().length(21).optional(),
   referrer: z.string().max(500).optional(),
-  device: z.enum(["mobile", "tablet", "desktop"]).optional(),
+  device: z.enum(DEVICE_TYPES).optional(),
 });
 
 const eventSchema = z.object({
@@ -230,6 +231,11 @@ export async function POST(request: NextRequest) {
 
     // Insert data asynchronously (fire-and-forget for performance)
     if (data.type === "page_view") {
+      // The request UA is authoritative: bots and tablets are often misreported
+      // by the client-side hint, which stays as a fallback when UA is absent.
+      const userAgent = request.headers.get("user-agent");
+      const device = userAgent ? detectDeviceType(userAgent) : (data.device ?? "desktop");
+
       // Don't await - fire and forget for performance
       db.insert(pageViews)
         .values({
@@ -239,7 +245,7 @@ export async function POST(request: NextRequest) {
           productId: data.productId,
           categoryId: data.categoryId,
           referrer: data.referrer,
-          device: data.device || "desktop",
+          device,
         })
         .catch((err) => console.error("[Analytics] Failed to insert page view:", err));
     } else {

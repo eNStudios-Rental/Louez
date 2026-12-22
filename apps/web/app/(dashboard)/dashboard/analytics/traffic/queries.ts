@@ -45,6 +45,8 @@ const getRawTrafficStats = async (storeId: string, startDate: Date, endDate: Dat
         mobileVisitors: sql<number>`COUNT(DISTINCT CASE WHEN ${pageViews.device} = 'mobile' THEN ${pageViews.sessionId} END)`,
         tabletVisitors: sql<number>`COUNT(DISTINCT CASE WHEN ${pageViews.device} = 'tablet' THEN ${pageViews.sessionId} END)`,
         desktopVisitors: sql<number>`COUNT(DISTINCT CASE WHEN ${pageViews.device} = 'desktop' THEN ${pageViews.sessionId} END)`,
+        botVisitors: sql<number>`COUNT(DISTINCT CASE WHEN ${pageViews.device} = 'bot' THEN ${pageViews.sessionId} END)`,
+        otherVisitors: sql<number>`COUNT(DISTINCT CASE WHEN ${pageViews.device} = 'other' THEN ${pageViews.sessionId} END)`,
       })
       .from(pageViews)
       .where(
@@ -80,6 +82,8 @@ const getRawTrafficStats = async (storeId: string, startDate: Date, endDate: Dat
     mobileVisitors: toNumber(pageView?.mobileVisitors),
     tabletVisitors: toNumber(pageView?.tabletVisitors),
     desktopVisitors: toNumber(pageView?.desktopVisitors),
+    botVisitors: toNumber(pageView?.botVisitors),
+    otherVisitors: toNumber(pageView?.otherVisitors),
   };
 };
 
@@ -174,6 +178,8 @@ export async function getTrafficStats(storeId: string, period: Period) {
             mobileVisitors: sql<number>`COALESCE(SUM(${dailyStats.mobileVisitors}), 0)`,
             tabletVisitors: sql<number>`COALESCE(SUM(${dailyStats.tabletVisitors}), 0)`,
             desktopVisitors: sql<number>`COALESCE(SUM(${dailyStats.desktopVisitors}), 0)`,
+            botVisitors: sql<number>`COALESCE(SUM(${dailyStats.botVisitors}), 0)`,
+            otherVisitors: sql<number>`COALESCE(SUM(${dailyStats.otherVisitors}), 0)`,
           })
           .from(dailyStats)
           .where(
@@ -244,6 +250,8 @@ export async function getTrafficStats(storeId: string, period: Period) {
         mobile: toNumber(current?.mobileVisitors) + todayStats.mobileVisitors,
         tablet: toNumber(current?.tabletVisitors) + todayStats.tabletVisitors,
         desktop: toNumber(current?.desktopVisitors) + todayStats.desktopVisitors,
+        bot: toNumber(current?.botVisitors) + todayStats.botVisitors,
+        other: toNumber(current?.otherVisitors) + todayStats.otherVisitors,
       } satisfies DeviceStats,
       funnel: [
         { label: "Visiteurs", value: visitors },
@@ -266,7 +274,7 @@ export async function getTrafficStats(storeId: string, period: Period) {
       conversionRateChange: 0,
       revenue: 0,
       revenueChange: 0,
-      devices: { mobile: 0, tablet: 0, desktop: 0 } as DeviceStats,
+      devices: { mobile: 0, tablet: 0, desktop: 0, bot: 0, other: 0 } as DeviceStats,
       funnel: [
         { label: "Visiteurs", value: 0 },
         { label: "Vues produits", value: 0 },
@@ -524,6 +532,8 @@ export async function getRawEventStats(storeId: string, period: Period) {
         mobile: rawStats.mobileVisitors,
         tablet: rawStats.tabletVisitors,
         desktop: rawStats.desktopVisitors,
+        bot: rawStats.botVisitors,
+        other: rawStats.otherVisitors,
       } satisfies DeviceStats,
       funnel: [
         { label: "Visiteurs", value: visitors },
@@ -545,7 +555,7 @@ export async function getRawEventStats(storeId: string, period: Period) {
       conversionRateChange: 0,
       revenue: 0,
       revenueChange: 0,
-      devices: { mobile: 0, tablet: 0, desktop: 0 } as DeviceStats,
+      devices: { mobile: 0, tablet: 0, desktop: 0, bot: 0, other: 0 } as DeviceStats,
       funnel: [
         { label: "Visiteurs", value: 0 },
         { label: "Vues produits", value: 0 },
