@@ -38,10 +38,8 @@ import {
   dashboardReservationUpdateStatusInputSchema,
   dashboardReservationsListInputSchema,
   reservationSignInputSchema,
-  digitsOnly,
-  isPlausibleVatNumber,
-  isValidCompanyNumber,
-  resolveCompanyNumberScheme,
+  isValidPolishNip,
+  normalizePolishNip,
 } from "@louez/validations";
 
 import { dashboardProcedure, requirePermission } from "../../procedures";
@@ -383,7 +381,6 @@ const updateBilling = requirePermission("write")
           eq(reservations.id, input.reservationId),
           eq(reservations.storeId, context.store.id),
         ),
-        with: { customer: { columns: { country: true } } },
       });
       if (!reservation) {
         throw new ORPCError("NOT_FOUND", { message: "errors.reservationNotFound" });
@@ -394,25 +391,15 @@ const updateBilling = requirePermission("write")
         if (!input.companyName) {
           throw new ORPCError("BAD_REQUEST", { message: "errors.companyNameRequired" });
         }
-        const country = reservation.customer.country || "FR";
-        if (input.companyNumber && !isValidCompanyNumber(country, input.companyNumber)) {
-          throw new ORPCError("BAD_REQUEST", { message: "errors.invalidCompanyNumber" });
+        const vatNumber = normalizePolishNip(input.vatNumber);
+        if (vatNumber.length > 0 && !isValidPolishNip(vatNumber)) {
+          throw new ORPCError("BAD_REQUEST", { message: "errors.invalidNip" });
         }
-        const vatNumber = input.vatNumber.replace(/\s/g, "").toUpperCase();
-        if (!isPlausibleVatNumber(country, vatNumber)) {
-          throw new ORPCError("BAD_REQUEST", { message: "errors.invalidVatNumber" });
-        }
-        const scheme = resolveCompanyNumberScheme(country);
-        const companyNumber = input.companyNumber
-          ? scheme
-            ? digitsOnly(input.companyNumber)
-            : input.companyNumber
-          : null;
         billingSnapshot = {
           customerType: "business",
           companyName: input.companyName,
-          companyNumber,
-          companyNumberScheme: companyNumber ? scheme : null,
+          companyNumber: null,
+          companyNumberScheme: null,
           vatNumber: vatNumber || null,
         };
       }

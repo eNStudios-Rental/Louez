@@ -56,7 +56,7 @@ const InvoicingSettingsPage = async ({ searchParams }: InvoicingSettingsPageProp
     searchParams,
   ]);
   const profile = profileResult.status === "success" ? profileResult.profile : null;
-  const defaultCountry = store.settings?.billingAddress?.country ?? "FR";
+  const defaultCountry = store.settings?.billingAddress?.country ?? "PL";
 
   const formValues = toLegalProfileFormValues(profile, defaultCountry);
   const view = resolvePdpTransmissionView({ enrollment, profile: formValues });

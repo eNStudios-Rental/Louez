@@ -17,7 +17,6 @@ export interface CheckoutInitialCustomer {
   phone: string;
   isBusinessCustomer: boolean;
   companyName: string;
-  companyNumber: string;
   vatNumber: string;
   address: string;
   city: string;
@@ -61,7 +60,7 @@ export interface CheckoutFormProps {
   storeLatitude?: number | null;
   storeLongitude?: number | null;
   storeName?: string;
-  /** ISO-2 country of the store — drives the company-identity fields (SIREN/BCE). */
+  /** ISO-2 country of the store — drives country-specific checkout copy. */
   storeCountry: string;
   locations?: CheckoutLocationOption[];
   tulipInsurance?: CheckoutTulipInsurance;
@@ -83,8 +82,7 @@ export interface CheckoutFormValues {
   phone: string;
   isBusinessCustomer: boolean;
   companyName: string;
-  /** SIREN (FR) / BCE (BE) — optional: absent means the invoice stays B2C. */
-  companyNumber: string;
+  /** Polish NIP — optional: absent means the invoice stays B2C. */
   vatNumber: string;
   address: string;
   city: string;

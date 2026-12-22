@@ -112,7 +112,12 @@ function renderAddressBlock(
 export const InvoiceDocument = (props: InvoiceDocumentProps) => {
   const t = getInvoicePdfTranslations(props.locale);
   const styles = createContractStyles(props.primaryColor ?? "#0066FF", props.locale);
-  const sellerRegistration = props.seller.companyNumberScheme === "be_bce" ? "BCE" : "SIREN";
+  const sellerRegistration =
+    props.seller.companyNumberScheme === "be_bce"
+      ? "BCE"
+      : props.seller.companyNumberScheme === "fr_siren"
+        ? "SIREN"
+        : t.labels.nipNumber;
   const buyerName =
     props.buyer.customerType === "business" && props.buyer.companyName
       ? props.buyer.companyName
@@ -198,7 +203,8 @@ export const InvoiceDocument = (props: InvoiceDocumentProps) => {
             ) : null}
             {props.buyer.vatNumber ? (
               <Text style={invoiceStyles.legalLine}>
-                {t.labels.vatNumber} : {props.buyer.vatNumber}
+                {props.buyer.companyNumberScheme ? t.labels.vatNumber : t.labels.nipNumber} :{" "}
+                {props.buyer.vatNumber}
               </Text>
             ) : null}
           </View>

@@ -16,8 +16,8 @@ interface CheckoutBusinessFieldsProps {
 
 /**
  * Company identity of a business buyer. Only the company name is required:
- * SIREN and VAT stay optional so a buyer in a hurry is never blocked; the
- * invoice simply degrades to B2C.
+ * the NIP stays optional so a buyer in a hurry is never blocked; the invoice
+ * simply degrades to B2C.
  */
 export const CheckoutBusinessFields = withForm({
   ...checkoutFormOptions,
@@ -25,16 +25,8 @@ export const CheckoutBusinessFields = withForm({
   render: ({ form, storeId, country }) => {
     const t = useTranslations("storefront.checkout");
 
-    const companyNumberLabel =
-      country === "FR"
-        ? t("companyNumberSiren")
-        : country === "BE"
-          ? t("companyNumberBce")
-          : t("companyNumber");
-
     const handleCompanySelect = (company: CompanySearchResult) => {
       form.setFieldValue("companyName", company.legalName);
-      form.setFieldValue("companyNumber", company.siren);
       form.setFieldValue("vatNumber", company.vatNumber);
     };
 
@@ -54,27 +46,16 @@ export const CheckoutBusinessFields = withForm({
           )}
         </form.AppField>
 
-        <div className="grid gap-3 sm:grid-cols-2">
-          <form.AppField name="companyNumber">
-            {(field) => (
-              <field.Input
-                label={companyNumberLabel}
-                placeholder={t("companyNumberPlaceholder")}
-                inputMode="numeric"
-                autoComplete="off"
-              />
-            )}
-          </form.AppField>
-          <form.AppField name="vatNumber">
-            {(field) => (
-              <field.Input
-                label={t("vatNumber")}
-                placeholder={t("vatNumberPlaceholder")}
-                autoComplete="off"
-              />
-            )}
-          </form.AppField>
-        </div>
+        <form.AppField name="vatNumber">
+          {(field) => (
+            <field.Input
+              label={t("nipNumber")}
+              placeholder={t("nipNumberPlaceholder")}
+              inputMode="numeric"
+              autoComplete="off"
+            />
+          )}
+        </form.AppField>
       </div>
     );
   },

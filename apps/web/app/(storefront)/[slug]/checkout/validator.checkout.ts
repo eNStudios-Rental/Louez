@@ -1,7 +1,7 @@
 import { formOptions, revalidateLogic } from "@tanstack/react-form";
 import { z } from "zod";
 
-import { isPlausibleVatNumber, isValidCompanyNumber } from "@louez/validations";
+import { isValidPolishNip } from "@louez/validations";
 
 import { isValidPhoneFormat } from "@/lib/sms/phone";
 
@@ -11,8 +11,6 @@ type CheckoutTranslator = (key: string, values?: Record<string, string | number>
 
 interface CheckoutValidatorOptions {
   requireAddress: boolean;
-  /** ISO-2 country the buyer's company identifiers are checked against. */
-  country: string;
 }
 
 export const CHECKOUT_DEFAULT_VALUES: CheckoutFormValues = {
@@ -22,7 +20,6 @@ export const CHECKOUT_DEFAULT_VALUES: CheckoutFormValues = {
   phone: "",
   isBusinessCustomer: false,
   companyName: "",
-  companyNumber: "",
   vatNumber: "",
   address: "",
   city: "",
@@ -63,7 +60,6 @@ export const createCheckoutValidator = (
         .refine((value) => isValidPhoneFormat(value), t("errors.invalidPhone")),
       isBusinessCustomer: z.boolean(),
       companyName: z.string(),
-      companyNumber: z.string().max(64),
       vatNumber: z.string().max(64),
       address: z.string().trim(),
       city: z.string().trim(),
@@ -86,22 +82,13 @@ export const createCheckoutValidator = (
           });
         }
 
-        // SIREN / VAT stay optional (the invoice degrades to B2C when absent),
-        // but a value that IS typed must be usable on an invoice.
-        const companyNumber = data.companyNumber.trim();
-        if (companyNumber.length > 0 && !isValidCompanyNumber(options.country, companyNumber)) {
-          ctx.addIssue({
-            code: "custom",
-            message: t("errors.invalidCompanyNumber"),
-            path: ["companyNumber"],
-          });
-        }
-
+        // The NIP stays optional (the invoice degrades to B2C when absent),
+        // but a value that IS typed must be a valid Polish NIP.
         const vatNumber = data.vatNumber.trim();
-        if (vatNumber.length > 0 && !isPlausibleVatNumber(options.country, vatNumber)) {
+        if (vatNumber.length > 0 && !isValidPolishNip(vatNumber)) {
           ctx.addIssue({
             code: "custom",
-            message: t("errors.invalidVatNumber"),
+            message: t("errors.invalidNip"),
             path: ["vatNumber"],
           });
         }
@@ -141,7 +128,6 @@ export const checkoutFormOptions = formOptions({
   validators: {
     onSubmit: createCheckoutValidator(passthroughTranslator, {
       requireAddress: true,
-      country: "FR",
     }),
   },
 });

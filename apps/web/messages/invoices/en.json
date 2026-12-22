@@ -10,6 +10,7 @@
     "buyer": "Customer",
     "contact": "Contact",
     "companyNumber": "Company number",
+    "nipNumber": "NIP number",
     "siret": "SIRET",
     "vatNumber": "VAT number",
     "rcs": "Trade register",

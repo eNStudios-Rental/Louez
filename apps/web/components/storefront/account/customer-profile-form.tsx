@@ -41,7 +41,7 @@ export const CustomerProfileForm = ({
   const validator: z.ZodType<CheckoutFormValues, CheckoutFormValues> = z
     .custom<CheckoutFormValues>()
     .superRefine((value, ctx) => {
-      const result = createCustomerProfileSchema(country).safeParse(value);
+      const result = createCustomerProfileSchema().safeParse(value);
       if (!result.success)
         for (const issue of result.error.issues)
           ctx.addIssue({

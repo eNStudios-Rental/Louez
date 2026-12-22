@@ -39,7 +39,6 @@ export const CheckoutPaymentScene = ({ period }: FeatureSceneProps) => {
     validators: {
       onSubmit: createCheckoutValidator((key, params) => t(key, params), {
         requireAddress: true,
-        country: "FR",
       }),
     },
     onSubmit: () => {

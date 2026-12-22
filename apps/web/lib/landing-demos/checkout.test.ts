@@ -45,7 +45,7 @@ test("checkout and paid outcome keep the same two bikes, customer, period and am
 
 test("the returning customer's local checkout cannot submit before accepting the real terms", () => {
   const { values } = getDemoCheckout(createDemoPeriod(), "fr");
-  const validator = createCheckoutValidator((key) => key, { requireAddress: true, country: "FR" });
+  const validator = createCheckoutValidator((key) => key, { requireAddress: true });
   const unchecked = validator.safeParse(values);
   assert.equal(unchecked.success, false);
   if (!unchecked.success)

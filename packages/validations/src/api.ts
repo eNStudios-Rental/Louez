@@ -351,12 +351,11 @@ export const dashboardReservationUpdateNotesInputSchema = z.object({
   notes: z.string().max(100000).default(""),
 });
 
-/** Billing identity a reservation is invoiced under; identifiers are checked against the buyer country server-side. */
+/** Billing identity a reservation is invoiced under; the NIP is validated server-side. */
 export const dashboardReservationUpdateBillingInputSchema = z.object({
   reservationId: z.string().length(21),
   customerType: z.enum(["individual", "business"]),
   companyName: z.string().trim().max(255).default(""),
-  companyNumber: z.string().trim().max(64).default(""),
   vatNumber: z.string().trim().max(64).default(""),
 });
 

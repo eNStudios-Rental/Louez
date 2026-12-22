@@ -284,7 +284,7 @@ const prepareReservation = async (
     return failReservation("errors.invalidData");
   }
 
-  const companyIdentity = resolveCustomerCompanyIdentity(input.customer, storeCountry);
+  const companyIdentity = resolveCustomerCompanyIdentity(input.customer);
   if (!companyIdentity) {
     return failReservation("errors.invalidData");
   }

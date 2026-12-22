@@ -18,6 +18,7 @@ export interface InvoicePdfTranslations {
     buyer: string;
     contact: string;
     companyNumber: string;
+    nipNumber: string;
     siret: string;
     vatNumber: string;
     rcs: string;

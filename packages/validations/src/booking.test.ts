@@ -60,8 +60,7 @@ test("accepts professional customer identity and requires its legal name", () =>
       lastName: "Example",
       customerType: "business",
       companyName: "Lumy",
-      companyNumber: "123456789",
-      vatNumber: "FR12123456789",
+      vatNumber: "1234563218",
     },
   };
 
@@ -70,6 +69,13 @@ test("accepts professional customer identity and requires its legal name", () =>
     bookingHoldInputSchema.safeParse({
       ...base,
       customer: { ...base.customer, companyName: undefined },
+    }).success,
+    false,
+  );
+  assert.equal(
+    bookingHoldInputSchema.safeParse({
+      ...base,
+      customer: { ...base.customer, vatNumber: "1234563219" },
     }).success,
     false,
   );

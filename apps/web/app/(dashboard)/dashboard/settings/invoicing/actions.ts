@@ -12,16 +12,14 @@ import {
   storeSuperPdpIntegrations,
 } from "@louez/db";
 import {
-  companySearchSchema,
+  normalizePolishNip,
   normalizeShareCapital,
-  resolveCompanyNumberScheme,
   storeLegalProfileSchema,
   type StoreLegalProfileInput,
 } from "@louez/validations";
 
 import { syncSuperPdpVatRegime } from "@/lib/integrations/providers/superpdp/company";
 import { SUPERPDP_PROVIDER_KEY } from "@/lib/integrations/providers/superpdp/superpdp-client";
-import { searchFrenchCompanies, type CompanySearchResult } from "@/lib/recherche-entreprises";
 import { getCurrentStore, hasPermission } from "@/lib/store-context";
 
 export type StoreLegalProfileRecord = typeof storeLegalProfiles.$inferSelect;
@@ -72,11 +70,11 @@ export async function upsertStoreLegalProfile(
   const values = {
     legalName: input.legalName,
     legalForm: input.legalForm,
-    companyNumber: input.companyNumber,
-    // Derived server-side so the scheme can never contradict the country.
-    companyNumberScheme: resolveCompanyNumberScheme(input.country),
+    // The NIP is the single company/tax identifier for a Polish business.
+    companyNumber: normalizePolishNip(input.nipNumber),
+    companyNumberScheme: null,
     siret: emptyToNull(input.siret),
-    vatNumber: emptyToNull(input.vatNumber),
+    vatNumber: null,
     rcsCity: emptyToNull(input.rcsCity),
     shareCapital: normalizeShareCapital(input.shareCapital),
     registeredAddress: input.registeredAddress,
@@ -145,21 +143,4 @@ export async function resetInvoicingSetupForDev(): Promise<StoreLegalProfileActi
   return { status: "success" };
 }
 
-/** Look up a French company in the public registry to prefill the form. */
-export async function searchCompanyRegistry(query: string): Promise<{
-  error?: string;
-  results: CompanySearchResult[];
-}> {
-  const store = await getCurrentStore();
-  if (!store) {
-    return { error: "errors.unauthorized", results: [] };
-  }
 
-  const validated = companySearchSchema.safeParse({ query });
-  if (!validated.success) {
-    return { error: "errors.invalidData", results: [] };
-  }
-
-  const results = await searchFrenchCompanies(validated.data.query);
-  return { results };
-}

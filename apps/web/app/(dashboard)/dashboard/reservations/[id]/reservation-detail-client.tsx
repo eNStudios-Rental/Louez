@@ -329,9 +329,9 @@ export function ReservationDetailClient({
                     <Pencil className="h-3.5 w-3.5" />
                   </Button>
                 </div>
-                {isBusinessBilling(billing) && (billing.companyNumber || billing.vatNumber) && (
+                {isBusinessBilling(billing) && (billing.vatNumber || billing.companyNumber) && (
                   <p className="text-xs text-muted-foreground truncate">
-                    {[billing.companyNumber, billing.vatNumber].filter(Boolean).join(" · ")}
+                    {billing.vatNumber ?? billing.companyNumber}
                   </p>
                 )}
 

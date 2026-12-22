@@ -30,11 +30,7 @@ interface ReservationBillingDialogProps {
   onClose: () => void;
 }
 
-const BILLING_ERROR_KEYS = new Set([
-  "companyNameRequired",
-  "invalidCompanyNumber",
-  "invalidVatNumber",
-]);
+const BILLING_ERROR_KEYS = new Set(["companyNameRequired", "invalidNip"]);
 
 /**
  * Edits who this reservation is billed to. Only the reservation's billing
@@ -52,7 +48,6 @@ export const ReservationBillingDialog = ({
   const router = useRouter();
   const [isBusiness, setIsBusiness] = useState(billing.customerType === "business");
   const [companyName, setCompanyName] = useState(billing.companyName ?? "");
-  const [companyNumber, setCompanyNumber] = useState(billing.companyNumber ?? "");
   const [vatNumber, setVatNumber] = useState(billing.vatNumber ?? "");
 
   const updateBillingMutation = useMutation(
@@ -73,7 +68,6 @@ export const ReservationBillingDialog = ({
         reservationId,
         customerType: isBusiness ? "business" : "individual",
         companyName: isBusiness ? companyName : "",
-        companyNumber: isBusiness ? companyNumber : "",
         vatNumber: isBusiness ? vatNumber : "",
       });
       toastManager.add({ title: t("saved"), type: "success" });
@@ -119,17 +113,11 @@ export const ReservationBillingDialog = ({
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="reservation-billing-company-number">{t("companyNumber")}</Label>
+                  <Label htmlFor="reservation-billing-nip">{t("nipNumber")}</Label>
                   <Input
-                    id="reservation-billing-company-number"
-                    value={companyNumber}
-                    onChange={(event) => setCompanyNumber(event.target.value)}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="reservation-billing-vat-number">{t("vatNumber")}</Label>
-                  <Input
-                    id="reservation-billing-vat-number"
+                    id="reservation-billing-nip"
+                    inputMode="numeric"
+                    autoComplete="off"
                     value={vatNumber}
                     onChange={(event) => setVatNumber(event.target.value)}
                   />

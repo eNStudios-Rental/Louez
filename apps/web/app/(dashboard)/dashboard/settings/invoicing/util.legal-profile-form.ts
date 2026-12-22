@@ -15,9 +15,8 @@ export const toLegalProfileFormValues = (
 ): StoreLegalProfileInput => ({
   legalName: orEmpty(profile?.legalName),
   legalForm: orEmpty(profile?.legalForm),
-  companyNumber: orEmpty(profile?.companyNumber),
+  nipNumber: orEmpty(profile?.companyNumber),
   siret: orEmpty(profile?.siret),
-  vatNumber: orEmpty(profile?.vatNumber),
   rcsCity: orEmpty(profile?.rcsCity),
   shareCapital: orEmpty(profile?.shareCapital),
   registeredAddress: orEmpty(profile?.registeredAddress),
@@ -37,7 +36,7 @@ export const toLegalProfileFormValues = (
 export const isLegalIdentityComplete = (values: StoreLegalProfileInput): boolean =>
   values.legalName.trim().length > 0 &&
   values.legalForm.trim().length > 0 &&
-  values.companyNumber.trim().length > 0 &&
+  values.nipNumber.trim().length > 0 &&
   values.registeredAddress.trim().length > 0 &&
   values.registeredPostalCode.trim().length > 0 &&
   values.registeredCity.trim().length > 0 &&
