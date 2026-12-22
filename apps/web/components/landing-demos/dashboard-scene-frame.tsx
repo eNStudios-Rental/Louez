@@ -17,6 +17,9 @@ import { UserAvatar } from "@/components/dashboard/shared/user-avatar";
 import { getDemoText } from "@/lib/landing-demos/text";
 import { useDemoLocale } from "./use-demo-locale";
 
+// Demo scenes mirror the dashboard shell and rely on the dashboard-only theme.
+import "@/app/styles/dashboard-theme.css";
+
 // The sidebar entry each demo page lights up, and its label in `dashboard.navigation`.
 const PAGES = {
   dashboard: { href: "/dashboard", label: "home" },

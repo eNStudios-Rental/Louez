@@ -2,7 +2,14 @@
 
 import { ClockIcon } from "lucide-react";
 
-import { Label, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@louez/ui";
+import { Label } from "@louez/ui/components/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@louez/ui/components/select";
 import { cn } from "@louez/utils";
 
 interface TimeSelectFieldProps {

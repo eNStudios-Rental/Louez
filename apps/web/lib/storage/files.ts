@@ -8,6 +8,7 @@ import { validation } from "files-sdk/validation";
 
 import { env } from "@/env";
 import { publicImageAssets } from "@/lib/storage/public-image-assets-plugin";
+import { heroVideoTranscodePlugin } from "@/lib/uploads/hero-video-transcode-plugin";
 import { IMAGE_UPLOAD_MIME_TYPES } from "@/lib/uploads/image-upload";
 
 let imageFiles: ReturnType<typeof createImageFiles> | undefined;
@@ -106,6 +107,9 @@ const createHeroVideoFiles = () => {
         allowedTypes: ["video/mp4"],
         key: /^[a-zA-Z0-9/_-]+\.mp4$/i,
       }),
+      // Innermost: validates and sniffs the original bytes first, then stores
+      // only the transcoded, web-optimized MP4.
+      heroVideoTranscodePlugin(),
     ],
   });
 };

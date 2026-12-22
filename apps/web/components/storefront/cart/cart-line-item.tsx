@@ -4,7 +4,8 @@ import type { MouseEventHandler } from "react";
 import { Trash2Icon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Button, InputQuantity } from "@louez/ui";
+import { Button } from "@louez/ui/components/button";
+import { InputQuantity } from "@louez/ui/components/input-quantity";
 import { cn, isFixedPriceProduct, type StockQuantityLimit } from "@louez/utils";
 
 import { ProductImage } from "@/components/product/product-image";

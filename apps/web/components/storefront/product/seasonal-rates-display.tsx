@@ -4,7 +4,7 @@ import { useStoreTimezone } from "@/contexts/store-context";
 import { usePricingNow } from "@/hooks/use-pricing-now";
 import { useProductTaxRate } from "@/hooks/use-product-tax-rate";
 import { useTranslations } from "next-intl";
-import { Card, CardContent, CardHeader, CardTitle } from "@louez/ui";
+import { Card, CardContent, CardHeader, CardTitle } from "@louez/ui/components/card";
 
 import type { StorefrontProductPricing } from "@/lib/storefront/storefront.types";
 import { getStorefrontSeasonalRates } from "@/lib/utils/util.storefront-seasonal-pricing";

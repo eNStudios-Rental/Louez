@@ -78,6 +78,11 @@ const DESCRIPTION_CLASS_NAME = "max-w-prose text-pretty";
 const DESCRIPTION_ON_PHOTO_CLASS_NAME =
   "prose-invert prose-p:text-white/85 prose-li:text-white/85 prose-headings:text-white prose-strong:text-white prose-a:text-white prose-blockquote:text-white/85 prose-hr:border-white/30";
 
+/** Full-bleed cover media fills the viewport width at every breakpoint. */
+const HERO_COVER_SIZES = "100vw";
+/** Split media sits in the 6/11 column of max-w-7xl from lg (1024px) upward (~600px). */
+const HERO_SPLIT_SIZES = "(min-width: 1024px) 600px, 100vw";
+
 /**
  * Home hero: the store's name, its description, the badges and the period search.
  *
@@ -153,6 +158,7 @@ export const StoreHero = ({
               imageAlts={backgroundImageAlts}
               youtubeUrl={backgroundYouTubeUrl}
               videoUrl={backgroundVideoUrl}
+              sizes={HERO_SPLIT_SIZES}
               storeName={name}
             />
           </div>
@@ -190,6 +196,7 @@ export const StoreHero = ({
             imageAlts={backgroundImageAlts}
             youtubeUrl={backgroundYouTubeUrl}
             videoUrl={backgroundVideoUrl}
+            sizes={HERO_COVER_SIZES}
             storeName={name}
           />
           <div

@@ -8,7 +8,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 
 import type { GoogleReview } from "@louez/types";
-import { Button } from "@louez/ui";
+import { Button } from "@louez/ui/components/button";
 import { StarIcon } from "@louez/ui/icons";
 import { cn, formatRelativeTime } from "@louez/utils";
 

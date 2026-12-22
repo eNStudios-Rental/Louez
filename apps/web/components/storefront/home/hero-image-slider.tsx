@@ -21,6 +21,8 @@ interface HeroImageSliderProps {
   imageAlts?: Record<string, string>;
   youtubeUrl?: string | null;
   videoUrl?: string | null;
+  /** Layout-aware `sizes` for the hero images (cover: 100vw, split: framed column width). */
+  sizes: string;
   className?: string;
   storeName?: string;
 }
@@ -48,6 +50,7 @@ export const HeroImageSlider = ({
   imageAlts,
   youtubeUrl,
   videoUrl,
+  sizes,
   className,
   storeName,
 }: HeroImageSliderProps) => {
@@ -66,6 +69,9 @@ export const HeroImageSlider = ({
   ];
   const count = slides.length;
   const activeIndex = count > 0 ? index % count : 0;
+  // The first hero image doubles as the video's paint poster; the data model
+  // has no dedicated poster field yet.
+  const videoPoster = images[0];
   const youtubeSlideIndex = youtubeEmbedUrl
     ? slides.findIndex((slide) => slide.kind === "youtube")
     : -1;
@@ -126,17 +132,20 @@ export const HeroImageSlider = ({
                   fill
                   priority={slide === 0}
                   fetchPriority={slide === 0 ? "high" : "auto"}
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 100vw, 1920px"
+                  sizes={sizes}
                   className="object-cover"
                 />
               ) : media.kind === "video" ? (
+                // Hero videos must start on their own; eager preload is cheap
+                // now that uploads are transcoded to a small budget.
                 <video
                   src={media.src}
+                  poster={videoPoster}
                   autoPlay={!reducedMotion}
                   muted
                   loop
                   playsInline
-                  preload={slide === activeIndex ? "metadata" : "none"}
+                  preload={slide === activeIndex ? "auto" : "none"}
                   aria-hidden="true"
                   className="absolute inset-0 size-full object-cover"
                 />

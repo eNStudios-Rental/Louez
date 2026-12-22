@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
-import { Dialog, DialogHeader, DialogPopup, DialogTitle } from "@louez/ui";
+import { Dialog, DialogHeader, DialogPopup, DialogTitle } from "@louez/ui/components/dialog";
 import { cn } from "@louez/utils";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import type { QuickAddStep } from "./use-quick-add";

@@ -2,7 +2,7 @@
 
 import { CalendarDaysIcon, UserIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Menu, MenuTrigger, MenuPopup, MenuItem, MenuSeparator } from "@louez/ui";
+import { Menu, MenuTrigger, MenuPopup, MenuItem, MenuSeparator } from "@louez/ui/components/menu";
 import { LogoutButton } from "@/components/storefront/logout-button";
 import { StorefrontLink } from "@/components/storefront/ui/storefront-link";
 

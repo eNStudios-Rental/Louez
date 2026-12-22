@@ -9,7 +9,14 @@ import {
   startOfISOWeek,
   startOfMonth,
 } from "date-fns";
-import { de, en, es, fr, it, nl, pt, type ParsedResult, type ParsingOption } from "chrono-node";
+import * as de from "chrono-node/de";
+import * as en from "chrono-node/en";
+import * as es from "chrono-node/es";
+import * as fr from "chrono-node/fr";
+import * as it from "chrono-node/it";
+import * as nl from "chrono-node/nl";
+import * as pt from "chrono-node/pt";
+import type { ParsedResult, ParsingOption } from "chrono-node";
 
 type ChronoLocale = {
   parse: (text: string, referenceDate?: Date, options?: ParsingOption) => ParsedResult[];

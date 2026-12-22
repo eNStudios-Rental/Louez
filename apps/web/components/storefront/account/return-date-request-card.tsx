@@ -7,7 +7,7 @@ import { formatInTimeZone, fromZonedTime } from "date-fns-tz";
 import { useRouter } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
-import { Button } from "@louez/ui";
+import { Button } from "@louez/ui/components/button";
 import { AccountCard } from "@/components/storefront/account/account-card";
 import { useAppForm } from "@/hooks/form/form";
 import { requestReturnDateChange } from "@/app/(storefront)/[slug]/account/reservations/[reservationId]/date-change-actions";

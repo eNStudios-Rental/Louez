@@ -12,7 +12,7 @@ import { useStore } from "@/contexts/store-context";
 import { useRouter } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { toastManager } from "@louez/ui";
+import { toastManager } from "@louez/ui/components/toast";
 import { customerProfileMutations } from "@/lib/queries/customer-profile.queries";
 import type {
   CheckoutInitialCustomer,

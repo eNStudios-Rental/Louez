@@ -6,7 +6,14 @@ import type { UIMessage } from "@ai-sdk/react";
 import { RotateCcwIcon, ShieldCheckIcon, SparklesIcon, XIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Button, Sheet, SheetClose, SheetDescription, SheetPopup, SheetTitle } from "@louez/ui";
+import { Button } from "@louez/ui/components/button";
+import {
+  Sheet,
+  SheetClose,
+  SheetDescription,
+  SheetPopup,
+  SheetTitle,
+} from "@louez/ui/components/sheet";
 import { cn } from "@louez/utils";
 
 import type { AdvisorIntent } from "@/contexts/advisor-context";

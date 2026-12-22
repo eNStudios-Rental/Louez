@@ -6,7 +6,7 @@ import { useContext } from "react";
 import { PeriodInteractionContext } from "./period-interaction-context";
 import { useTranslations } from "next-intl";
 
-import { Dialog, DialogHeader, DialogPopup, DialogTitle } from "@louez/ui";
+import { Dialog, DialogHeader, DialogPopup, DialogTitle } from "@louez/ui/components/dialog";
 
 import type { RentalPeriodRules } from "@/lib/utils/util.rental-period";
 

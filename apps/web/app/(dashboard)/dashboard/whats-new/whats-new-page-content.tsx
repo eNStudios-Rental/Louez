@@ -4,7 +4,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 
 import { CheckCheck, Sparkles } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { usePostHog } from "posthog-js/react";
+import { usePostHog } from "@/lib/posthog-facade";
 
 import { Button, Card, Separator } from "@louez/ui";
 

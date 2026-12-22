@@ -6,7 +6,7 @@ import { useMutation } from "@tanstack/react-query";
 import { ShieldCheckIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Button } from "@louez/ui";
+import { Button } from "@louez/ui/components/button";
 
 import { createDepositAuthorizationLink } from "@/app/(storefront)/[slug]/account/reservations/[reservationId]/actions";
 

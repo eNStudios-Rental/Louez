@@ -10,7 +10,7 @@ import { useContext, useId } from "react";
 import { addYears, startOfMonth, format } from "date-fns";
 import { useTranslations } from "next-intl";
 
-import { Calendar } from "@louez/ui";
+import { Calendar } from "@louez/ui/components/calendar";
 import { LoaderIcon } from "@louez/ui/icons";
 import { cn, findSeasonalPricingForDate } from "@louez/utils";
 

@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Gift, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { usePostHog } from "posthog-js/react";
+import { usePostHog } from "@/lib/posthog-facade";
 
 import { cn } from "@louez/utils";
 

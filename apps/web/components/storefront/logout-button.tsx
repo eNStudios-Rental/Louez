@@ -6,7 +6,9 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { LogOutIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Button, MenuItem, toastManager } from "@louez/ui";
+import { Button } from "@louez/ui/components/button";
+import { MenuItem } from "@louez/ui/components/menu";
+import { toastManager } from "@louez/ui/components/toast";
 
 import { logout } from "@/app/(storefront)/[slug]/account/actions";
 import { useStorefrontBasePath } from "@/contexts/store-context";

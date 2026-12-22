@@ -19,7 +19,7 @@ import {
   ShieldCheckIcon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { usePostHog } from "posthog-js/react";
+import { usePostHog } from "@/lib/posthog-facade";
 
 import type { PricingMode, UnitAttributes } from "@louez/types";
 import { toastManager } from "@louez/ui";

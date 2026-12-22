@@ -6,7 +6,7 @@ import Link from "next/link";
 
 import { Gift } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { usePostHog } from "posthog-js/react";
+import { usePostHog } from "@/lib/posthog-facade";
 
 import {
   referralAnalyticsBaseProperties,

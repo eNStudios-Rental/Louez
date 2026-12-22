@@ -5,7 +5,7 @@ import { useCallback } from "react";
 import { usePathname } from "next/navigation";
 
 import { useTranslations } from "next-intl";
-import { usePostHog } from "posthog-js/react";
+import { usePostHog } from "@/lib/posthog-facade";
 
 import { toastManager } from "@louez/ui";
 

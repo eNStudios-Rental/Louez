@@ -1,6 +1,6 @@
 "use client";
 
-import { Label } from "@louez/ui";
+import { Label } from "@louez/ui/components/label";
 
 import { PhoneInput, type PhoneInputProps } from "@/components/ui/phone-input";
 

@@ -6,7 +6,8 @@ import { useState } from "react";
 import { ArrowRightIcon, GlobeIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Button, PopoverTrigger } from "@louez/ui";
+import { Button } from "@louez/ui/components/button";
+import { PopoverTrigger } from "@louez/ui/components/popover";
 import { useDialogDrawerMediaQuery } from "@louez/ui/hooks/use-dialog-mode";
 import { cn } from "@louez/utils";
 

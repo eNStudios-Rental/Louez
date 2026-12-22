@@ -1,9 +1,9 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowRightIcon } from "lucide-react";
 
-import { Button } from "@louez/ui";
+import { Button } from "@louez/ui/components/button";
 
 interface EmbedCtaProps {
   ready: boolean;

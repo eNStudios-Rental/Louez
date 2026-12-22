@@ -8,7 +8,8 @@ import { AlertCircleIcon, CheckCircle2Icon, SendIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import type { StoreContactPhoneField } from "@louez/types";
-import { Alert, AlertDescription, Button } from "@louez/ui";
+import { Alert, AlertDescription } from "@louez/ui/components/alert";
+import { Button } from "@louez/ui/components/button";
 
 import {
   sendContactMessage,

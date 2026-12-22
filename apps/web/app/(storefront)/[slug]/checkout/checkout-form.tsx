@@ -8,7 +8,7 @@ import { useStore } from "@tanstack/react-form";
 import { getCheckoutReturnHref } from "@/lib/utils/util.checkout-return";
 import { AlertCircle } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { usePostHog } from "posthog-js/react";
+import { usePostHog } from "@/lib/posthog-facade";
 
 import { Alert, AlertDescription, AlertTitle, Button } from "@louez/ui";
 

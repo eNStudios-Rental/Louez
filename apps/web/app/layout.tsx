@@ -8,7 +8,7 @@ import { getLocale } from "next-intl/server";
 
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 
-import { AnchoredToastProvider, ToastProvider } from "@louez/ui";
+import { AnchoredToastProvider, ToastProvider } from "@louez/ui/components/toast";
 
 import { EvlogProvider } from "@/components/evlog-provider";
 import { InstanceProvider } from "@/components/instance-provider";

@@ -2,7 +2,7 @@
 
 import { ShieldCheck } from "lucide-react";
 
-import { Tooltip, TooltipPopup, TooltipTrigger } from "@louez/ui";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "@louez/ui/components/tooltip";
 import { cn } from "@louez/utils";
 
 interface InsuredProductShieldProps {

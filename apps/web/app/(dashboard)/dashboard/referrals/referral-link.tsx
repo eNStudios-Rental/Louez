@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { Check, Copy, Crown, Gift } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { usePostHog } from "posthog-js/react";
+import { usePostHog } from "@/lib/posthog-facade";
 
 import { Button } from "@louez/ui";
 import { Input } from "@louez/ui";

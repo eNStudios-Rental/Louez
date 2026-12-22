@@ -2,7 +2,8 @@
 
 import { useTranslations } from "next-intl";
 
-import { InputQuantity, Label } from "@louez/ui";
+import { InputQuantity } from "@louez/ui/components/input-quantity";
+import { Label } from "@louez/ui/components/label";
 import type { StockQuantityLimit } from "@louez/utils";
 
 interface QuantityStepperProps {

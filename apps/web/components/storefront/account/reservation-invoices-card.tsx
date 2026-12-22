@@ -1,7 +1,7 @@
 import { DownloadIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Button } from "@louez/ui";
+import { Button } from "@louez/ui/components/button";
 
 import { AccountCard } from "@/components/storefront/account/account-card";
 import { Price } from "@/components/storefront/ui/price";

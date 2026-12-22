@@ -25,6 +25,9 @@ import { AddressInput } from "@/components/ui/address-input";
 import type { DeliveryLegAddress, DeliveryLegState } from "../hooks/use-edit-reservation-delivery";
 import type { ReservationLocationOption } from "../types";
 
+// AddressInput's map picker renders MapLibre; load its base styles with this section.
+import "maplibre-gl/dist/maplibre-gl.css";
+
 interface DeliveryLegCardProps {
   variant: "outbound" | "return";
   icon: React.ReactNode;

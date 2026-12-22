@@ -5,7 +5,7 @@ import { useState } from "react";
 import { CreditCardIcon, DownloadIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Button } from "@louez/ui";
+import { Button } from "@louez/ui/components/button";
 
 import { ReservationConfirmDialog } from "@/components/storefront/account/reservation-confirm-dialog";
 import { useReservationActions } from "@/components/storefront/account/use-reservation-actions";

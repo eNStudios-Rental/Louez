@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 
-import { Badge } from "@louez/ui";
+import { Badge } from "@louez/ui/components/badge";
 
 import { AccountCard } from "@/components/storefront/account/account-card";
 import { Price } from "@/components/storefront/ui/price";
