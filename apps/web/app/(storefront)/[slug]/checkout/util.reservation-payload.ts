@@ -104,7 +104,6 @@ export const buildReservationPayload = ({
       phone: normalizePhoneNumber(values.phone) ?? values.phone,
       customerType: values.isBusinessCustomer ? "business" : "individual",
       companyName: values.isBusinessCustomer ? values.companyName.trim() : undefined,
-      companyNumber: values.isBusinessCustomer ? optionalTrimmed(values.companyNumber) : undefined,
       vatNumber: values.isBusinessCustomer ? optionalTrimmed(values.vatNumber) : undefined,
       address: values.address || undefined,
       city: values.city || undefined,

@@ -10,6 +10,7 @@
     "buyer": "Клиент",
     "contact": "Контакт",
     "companyNumber": "Номер компании",
+    "nipNumber": "Номер NIP",
     "siret": "СИРЕТ",
     "vatNumber": "номер НДС",
     "rcs": "Торговый реестр",

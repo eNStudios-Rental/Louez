@@ -5,10 +5,8 @@ import type {
 } from "@louez/types";
 import { INDIVIDUAL_BILLING } from "@louez/utils";
 import {
-  digitsOnly,
-  isPlausibleVatNumber,
-  isValidCompanyNumber,
-  resolveCompanyNumberScheme,
+  isValidPolishNip,
+  normalizePolishNip,
   type CreateReservationCustomerInput,
 } from "@louez/validations";
 
@@ -19,13 +17,13 @@ export interface CustomerCompanyIdentity {
 }
 
 /**
- * Normalize and validate company identifiers before persisting invoice data.
- * Null means the business identity is invalid (missing company name, bad
- * SIREN/BCE, implausible VAT number).
+ * Normalize and validate the business identity before persisting invoice data.
+ * The sole company identifier is the Polish NIP, stored as `vatNumber`; the
+ * legacy `companyNumber` fields are always cleared. Null means the business
+ * identity is invalid (missing company name or checksum-invalid NIP).
  */
 export const resolveCustomerCompanyIdentity = (
   customer: CreateReservationCustomerInput,
-  country: string,
 ): CustomerCompanyIdentity | null => {
   const empty: CustomerCompanyIdentity = {
     companyNumber: null,
@@ -36,21 +34,12 @@ export const resolveCustomerCompanyIdentity = (
   if (customer.customerType !== "business") return empty;
   if (!customer.companyName?.trim()) return null;
 
-  const scheme = resolveCompanyNumberScheme(country);
-  const rawCompanyNumber = customer.companyNumber?.trim() ?? "";
-  let companyNumber: string | null = null;
-
-  if (rawCompanyNumber) {
-    if (!isValidCompanyNumber(country, rawCompanyNumber)) return null;
-    companyNumber = scheme ? digitsOnly(rawCompanyNumber) : rawCompanyNumber;
-  }
-
-  const vatNumber = customer.vatNumber?.replace(/\s/g, "").toUpperCase() ?? "";
-  if (!isPlausibleVatNumber(country, vatNumber)) return null;
+  const vatNumber = normalizePolishNip(customer.vatNumber ?? "");
+  if (vatNumber.length > 0 && !isValidPolishNip(vatNumber)) return null;
 
   return {
-    companyNumber,
-    companyNumberScheme: companyNumber ? scheme : null,
+    companyNumber: null,
+    companyNumberScheme: null,
     vatNumber: vatNumber || null,
   };
 };

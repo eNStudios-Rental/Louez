@@ -62,11 +62,7 @@ const NO_COORDINATES: Coordinates = { latitude: null, longitude: null };
 
 const CONTACT_FIELDS: Array<keyof CheckoutFormValues> = ["email", "firstName", "lastName", "phone"];
 const ADDRESS_FIELDS: Array<keyof CheckoutFormValues> = ["address", "city", "postalCode"];
-const COMPANY_FIELDS: Array<keyof CheckoutFormValues> = [
-  "companyName",
-  "companyNumber",
-  "vatNumber",
-];
+const COMPANY_FIELDS: Array<keyof CheckoutFormValues> = ["companyName", "vatNumber"];
 
 export const CheckoutForm = ({
   storeSlug,
@@ -143,9 +139,8 @@ export const CheckoutForm = ({
     () =>
       createCheckoutValidator((key, params) => t(key, params), {
         requireAddress: requireCustomerAddress,
-        country: storeCountry,
       }),
-    [requireCustomerAddress, storeCountry, t],
+    [requireCustomerAddress, t],
   );
 
   const form = useAppForm({

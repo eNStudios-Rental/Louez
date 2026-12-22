@@ -1,6 +1,8 @@
 import { supportedLocales } from "@louez/types";
 import { z } from "zod";
 
+import { isValidPolishNip } from "./polish-nip";
+
 const bookingAttributesSchema = z.record(z.string(), z.string());
 
 const bookingCustomerSchema = z
@@ -25,11 +27,17 @@ const bookingCustomerSchema = z
           path: ["companyName"],
         });
       }
-      if (!customer.companyNumber) {
+      if (!customer.vatNumber) {
         context.addIssue({
           code: "custom",
-          message: "companyNumber is required for business customers",
-          path: ["companyNumber"],
+          message: "vatNumber (NIP) is required for business customers",
+          path: ["vatNumber"],
+        });
+      } else if (!isValidPolishNip(customer.vatNumber)) {
+        context.addIssue({
+          code: "custom",
+          message: "vatNumber must be a valid Polish NIP",
+          path: ["vatNumber"],
         });
       }
     }

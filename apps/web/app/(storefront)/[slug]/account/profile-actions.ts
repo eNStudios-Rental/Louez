@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { customers, db } from "@louez/db";
+import { normalizePolishNip } from "@louez/validations";
 import { getCustomerSessionBySlug } from "@/lib/customer-auth/session";
 import {
   customerProfileSchema,
@@ -23,17 +24,16 @@ export const updateCustomerProfile = async (
   const session = await getCustomerSessionBySlug(storeSlug);
   if (!session) return { ok: false };
   const store = await getStoreBySlug(storeSlug);
-  if (
-    !store ||
-    !createCustomerProfileSchema(store.settings?.country ?? "FR").safeParse(profile).success
-  )
-    return { ok: false };
+  if (!store || !createCustomerProfileSchema().safeParse(profile).success) return { ok: false };
   const { isBusinessCustomer, ...fields } = profile;
   try {
     await db
       .update(customers)
       .set({
         ...fields,
+        vatNumber: isBusinessCustomer ? normalizePolishNip(fields.vatNumber) : "",
+        companyNumber: null,
+        companyNumberScheme: null,
         customerType: isBusinessCustomer ? "business" : "individual",
         updatedAt: new Date(),
       })

@@ -7,7 +7,6 @@ interface CustomerRowLike {
   phone: string | null;
   customerType?: "individual" | "business" | null;
   companyName?: string | null;
-  companyNumber?: string | null;
   vatNumber?: string | null;
   address?: string | null;
   city?: string | null;
@@ -23,7 +22,6 @@ export const toCheckoutInitialCustomer = (customer: CustomerRowLike): CheckoutIn
   phone: customer.phone ?? "",
   isBusinessCustomer: customer.customerType === "business",
   companyName: customer.companyName ?? "",
-  companyNumber: customer.companyNumber ?? "",
   vatNumber: customer.vatNumber ?? "",
   address: customer.address ?? "",
   city: customer.city ?? "",

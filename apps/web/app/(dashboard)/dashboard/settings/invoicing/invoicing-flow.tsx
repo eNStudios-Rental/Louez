@@ -43,23 +43,16 @@ import {
   InfoCircleIcon,
   MailIcon,
   SendIcon,
-  WarningIcon,
 } from "@louez/ui/icons";
-import {
-  createStoreLegalProfileSchema,
-  isPlausibleVatNumber,
-  vatRegimeValues,
-} from "@louez/validations";
+import { createStoreLegalProfileSchema, vatRegimeValues } from "@louez/validations";
 import { cn } from "@louez/utils";
 
 import { FloatingSaveBar } from "@/components/dashboard/floating-save-bar";
 import { RootError } from "@/components/form/root-error";
-import type { CompanySearchResult } from "@/lib/recherche-entreprises";
 import { getFieldError } from "@/hooks/form/form-context";
 import { useAppForm } from "@/hooks/form/form";
 
 import { upsertStoreLegalProfile, type StoreLegalProfileRecord } from "./actions";
-import { CompanySearchField } from "./company-search-field";
 import { isLegalIdentityComplete, toLegalProfileFormValues } from "./util.legal-profile-form";
 import type { PdpTransmissionState, PdpVerificationStatus } from "./util.pdp-transmission";
 import {
@@ -140,7 +133,6 @@ export const InvoicingFlow = ({
   const [step, setStep] = useState(() => resolveInitialSetupStep(progress));
   const [direction, setDirection] = useState<"forward" | "backward">("forward");
   const [rootError, setRootError] = useState<string | null>(null);
-  const [isPrefilled, setIsPrefilled] = useState(false);
   const [isEditingIdentity, setIsEditingIdentity] = useState(false);
   const [invoicingChoice, setInvoicingChoice] = useState<InvoicingChoice | null>(
     savedInvoicingChoice,
@@ -176,7 +168,6 @@ export const InvoicingFlow = ({
         return;
       }
       toastManager.add({ title: t("saved"), type: "success" });
-      setIsPrefilled(false);
       setIsEditingIdentity(false);
       form.options.defaultValues = value;
       form.reset();
@@ -209,11 +200,10 @@ export const InvoicingFlow = ({
 
   const isDirty = useStore(form.store, (s) => s.isDirty);
   const country = useStore(form.store, (s) => s.values.country);
-  const vatNumber = useStore(form.store, (s) => s.values.vatNumber);
   const invoicingEnabled = useStore(form.store, (s) => s.values.invoicingEnabled);
   const legalName = useStore(form.store, (s) => s.values.legalName);
   const legalForm = useStore(form.store, (s) => s.values.legalForm);
-  const companyNumber = useStore(form.store, (s) => s.values.companyNumber);
+  const nipNumber = useStore(form.store, (s) => s.values.nipNumber);
   const registeredAddress = useStore(form.store, (s) => s.values.registeredAddress);
   const registeredPostalCode = useStore(form.store, (s) => s.values.registeredPostalCode);
   const registeredCity = useStore(form.store, (s) => s.values.registeredCity);
@@ -222,39 +212,12 @@ export const InvoicingFlow = ({
   const isSaving = saveMutation.isPending || isRefreshing;
 
   const isFrance = country === "FR";
-  const isBelgium = country === "BE";
-  const showsVatWarning = !isPlausibleVatNumber(country, vatNumber);
-
-  const companyNumberLabel = isFrance
-    ? t("identity.siren")
-    : isBelgium
-      ? t("identity.bce")
-      : t("identity.companyNumber");
-  const companyNumberDescription = isFrance
-    ? t("identity.sirenDescription")
-    : isBelgium
-      ? t("identity.bceDescription")
-      : t("identity.companyNumberDescription");
 
   const handleCountryChange = (nextCountry: string) => {
     if (nextCountry !== "FR") {
       form.setFieldValue("siret", "");
       form.setFieldValue("rcsCity", "");
     }
-  };
-
-  const handleRegistrySelect = (company: CompanySearchResult) => {
-    form.setFieldValue("legalName", company.legalName);
-    if (company.legalForm) form.setFieldValue("legalForm", company.legalForm);
-    form.setFieldValue("companyNumber", company.siren);
-    form.setFieldValue("siret", company.siret);
-    form.setFieldValue("vatNumber", company.vatNumber);
-    form.setFieldValue("rcsCity", company.rcsCity);
-    form.setFieldValue("registeredAddress", company.address);
-    form.setFieldValue("registeredAddressComplement", company.addressComplement);
-    form.setFieldValue("registeredPostalCode", company.postalCode);
-    form.setFieldValue("registeredCity", company.city);
-    setIsPrefilled(true);
   };
 
   const identityBadge = (
@@ -307,16 +270,6 @@ export const InvoicingFlow = ({
         )}
       </form.AppField>
 
-      {isFrance && <CompanySearchField onSelect={handleRegistrySelect} />}
-
-      {isPrefilled && (
-        <Alert variant="info">
-          <InfoCircleIcon />
-          <AlertTitle>{t("identity.search.prefilledTitle")}</AlertTitle>
-          <AlertDescription>{t("identity.search.prefilledDescription")}</AlertDescription>
-        </Alert>
-      )}
-
       <div className="grid gap-4 sm:grid-cols-2">
         <form.AppField name="legalName">
           {(field) => (
@@ -338,12 +291,13 @@ export const InvoicingFlow = ({
           )}
         </form.AppField>
 
-        <form.AppField name="companyNumber">
+        <form.AppField name="nipNumber">
           {(field) => (
             <field.Input
-              label={companyNumberLabel}
-              description={companyNumberDescription}
+              label={t("identity.nipNumber")}
+              placeholder={t("identity.nipNumberPlaceholder")}
               inputMode="numeric"
+              autoComplete="off"
             />
           )}
         </form.AppField>
@@ -359,16 +313,6 @@ export const InvoicingFlow = ({
             )}
           </form.AppField>
         )}
-
-        <form.AppField name="vatNumber">
-          {(field) => (
-            <field.Input
-              label={`${t("identity.vatNumber")} (${tCommon("optional")})`}
-              placeholder={isBelgium ? "BE0123456789" : "FR12345678901"}
-              description={t("identity.vatNumberDescription")}
-            />
-          )}
-        </form.AppField>
 
         {isFrance && (
           <form.AppField name="rcsCity">
@@ -391,16 +335,6 @@ export const InvoicingFlow = ({
           )}
         </form.AppField>
       </div>
-
-      {showsVatWarning && (
-        <Alert variant="warning">
-          <WarningIcon />
-          <AlertTitle>{t("identity.vatNumberWarningTitle")}</AlertTitle>
-          <AlertDescription>
-            {isBelgium ? t("identity.vatNumberWarningBe") : t("identity.vatNumberWarningFr")}
-          </AlertDescription>
-        </Alert>
-      )}
 
       <div className="space-y-4 border-t pt-6">
         <p className="text-muted-foreground text-sm font-medium">{t("identity.addressSection")}</p>
@@ -651,7 +585,7 @@ export const InvoicingFlow = ({
                             <div className="min-w-0 text-sm">
                               <p className="truncate font-medium">{legalName}</p>
                               <p className="text-muted-foreground">
-                                {companyNumberLabel} {companyNumber}
+                                {t("identity.nipNumber")} {nipNumber}
                               </p>
                             </div>
                             <Button
@@ -809,8 +743,7 @@ export const InvoicingFlow = ({
                     )}
                   </p>
                   <p className="text-muted-foreground">
-                    {companyNumberLabel} {companyNumber}
-                    {vatNumber.trim().length > 0 && ` · ${t("identity.vatNumber")} ${vatNumber}`}
+                    {t("identity.nipNumber")} {nipNumber}
                   </p>
                   <p className="text-muted-foreground">
                     {registeredAddress}, {registeredPostalCode} {registeredCity}

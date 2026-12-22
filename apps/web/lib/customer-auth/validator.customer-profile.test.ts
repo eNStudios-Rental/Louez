@@ -12,12 +12,11 @@ const profile = {
   postalCode: "75001",
   isBusinessCustomer: false,
   companyName: "",
-  companyNumber: "",
   vatNumber: "",
 };
 
 test("profile update only accepts editable fields and normalizes identity", () => {
-  const value = createCustomerProfileSchema("FR").parse({
+  const value = createCustomerProfileSchema().parse({
     ...profile,
     email: "other@example.test",
     id: "other-customer",
@@ -29,19 +28,19 @@ test("profile update only accepts editable fields and normalizes identity", () =
 });
 
 test("profile rejects blank identity, malformed phone and invalid business identifiers", () => {
-  const schema = createCustomerProfileSchema("FR");
+  const schema = createCustomerProfileSchema();
   for (const patch of [
     { firstName: " " },
     { phone: "abc" },
     { isBusinessCustomer: true },
-    { isBusinessCustomer: true, companyName: "Example", companyNumber: "bad" },
+    { isBusinessCustomer: true, companyName: "Example", vatNumber: "1234563219" },
   ]) {
     assert.equal(schema.safeParse({ ...profile, ...patch }).success, false);
   }
 });
 
 test("saved profile fields are reused by checkout prefill", () => {
-  const { isBusinessCustomer, ...fields } = createCustomerProfileSchema("FR").parse(profile);
+  const { isBusinessCustomer, ...fields } = createCustomerProfileSchema().parse(profile);
   const result = toCheckoutInitialCustomer({
     ...fields,
     email: "alice@example.test",

@@ -12,25 +12,31 @@ const businessCheckout = {
   lastName: "T",
   customerType: "business" as const,
   companyName: " LUMY ",
-  companyNumber: "552 100 554",
-  vatNumber: "fr 40 552100554",
+  vatNumber: "123-456-32-18",
 };
 
-test("a business checkout freezes the normalized company identity on the reservation", () => {
-  const identity = resolveCustomerCompanyIdentity(businessCheckout, "FR");
+test("a business checkout freezes the normalized NIP on the reservation", () => {
+  const identity = resolveCustomerCompanyIdentity(businessCheckout);
   assert.ok(identity);
   assert.deepEqual(buildReservationBillingSnapshot(businessCheckout, identity), {
     customerType: "business",
     companyName: "LUMY",
-    companyNumber: "552100554",
-    companyNumberScheme: "fr_siren",
-    vatNumber: "FR40552100554",
+    companyNumber: null,
+    companyNumberScheme: null,
+    vatNumber: "1234563218",
   });
+});
+
+test("a business checkout with an invalid NIP is rejected", () => {
+  assert.equal(
+    resolveCustomerCompanyIdentity({ ...businessCheckout, vatNumber: "1234563219" }),
+    null,
+  );
 });
 
 test("an individual checkout carries no company, whatever the form still holds", () => {
   const checkout = { ...businessCheckout, customerType: "individual" as const };
-  const identity = resolveCustomerCompanyIdentity(checkout, "FR");
+  const identity = resolveCustomerCompanyIdentity(checkout);
   assert.ok(identity);
   assert.deepEqual(buildReservationBillingSnapshot(checkout, identity), {
     customerType: "individual",
@@ -43,13 +49,13 @@ test("an individual checkout carries no company, whatever the form still holds",
 
 test("a checkout without a type is billed as an individual", () => {
   const { customerType: _type, ...checkout } = businessCheckout;
-  const identity = resolveCustomerCompanyIdentity(checkout, "FR");
+  const identity = resolveCustomerCompanyIdentity(checkout);
   assert.ok(identity);
   assert.equal(buildReservationBillingSnapshot(checkout, identity).customerType, "individual");
 });
 
 test("a checkout freezes the store tax configuration on the reservation", () => {
-  const identity = resolveCustomerCompanyIdentity(businessCheckout, "FR");
+  const identity = resolveCustomerCompanyIdentity(businessCheckout);
   assert.ok(identity);
   const taxSettings = {
     enabled: true,
@@ -62,9 +68,9 @@ test("a checkout freezes the store tax configuration on the reservation", () => 
   assert.deepEqual(buildReservationBillingSnapshot(businessCheckout, identity, taxSettings), {
     customerType: "business",
     companyName: "LUMY",
-    companyNumber: "552100554",
-    companyNumberScheme: "fr_siren",
-    vatNumber: "FR40552100554",
+    companyNumber: null,
+    companyNumberScheme: null,
+    vatNumber: "1234563218",
     tax: {
       enabled: true,
       displayMode: "inclusive",
@@ -76,7 +82,7 @@ test("a checkout freezes the store tax configuration on the reservation", () => 
 
 test("an individual checkout with tax settings carries no company but keeps the tax snapshot", () => {
   const checkout = { ...businessCheckout, customerType: "individual" as const };
-  const identity = resolveCustomerCompanyIdentity(checkout, "FR");
+  const identity = resolveCustomerCompanyIdentity(checkout);
   assert.ok(identity);
 
   assert.deepEqual(

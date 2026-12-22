@@ -2,11 +2,7 @@ import { and, eq } from "drizzle-orm";
 
 import type { Transaction } from "@louez/db";
 import { customers } from "@louez/db";
-import {
-  isValidCompanyNumber,
-  resolveCompanyNumberScheme,
-  type CreateReservationCustomerInput,
-} from "@louez/validations";
+import type { CreateReservationCustomerInput } from "@louez/validations";
 
 import type { CustomerCompanyIdentity } from "./billing-snapshot";
 
@@ -53,8 +49,8 @@ export const upsertCustomer = async ({
         lastName: customer.lastName,
         customerType: customer.customerType || "individual",
         companyName: customer.companyName || null,
-        companyNumber: companyIdentity.companyNumber,
-        companyNumberScheme: companyIdentity.companyNumberScheme,
+        companyNumber: null,
+        companyNumberScheme: null,
         vatNumber: companyIdentity.vatNumber,
         phone,
         address: customer.address || null,
@@ -67,13 +63,9 @@ export const upsertCustomer = async ({
     return (await tx.query.customers.findFirst({ where: eq(customers.id, inserted.id) })) ?? null;
   }
 
-  // Identifiers already on file survive a checkout that omits them; the
-  // scheme is re-derived from the buyer's own country, never trusted.
+  // The NIP already on file survives a checkout that omits it. A business
+  // checkout always clears the legacy company-number fields.
   const isBusinessCheckout = customer.customerType === "business";
-  const effectiveCompanyNumber = isBusinessCheckout
-    ? (companyIdentity.companyNumber ?? existing.companyNumber)
-    : existing.companyNumber;
-  const buyerCountry = existing.country || storeCountry;
 
   await tx
     .update(customers)
@@ -83,11 +75,8 @@ export const upsertCustomer = async ({
       companyName: isBusinessCheckout
         ? (customer.companyName ?? existing.companyName)
         : existing.companyName,
-      companyNumber: effectiveCompanyNumber,
-      companyNumberScheme:
-        effectiveCompanyNumber && isValidCompanyNumber(buyerCountry, effectiveCompanyNumber)
-          ? resolveCompanyNumberScheme(buyerCountry)
-          : null,
+      companyNumber: isBusinessCheckout ? null : existing.companyNumber,
+      companyNumberScheme: isBusinessCheckout ? null : existing.companyNumberScheme,
       vatNumber: isBusinessCheckout
         ? (companyIdentity.vatNumber ?? existing.vatNumber)
         : existing.vatNumber,

@@ -1,7 +1,9 @@
 const nipWeights = [6, 5, 7, 2, 3, 4, 5, 6, 7] as const;
 
+export const normalizePolishNip = (value: string): string => value.replace(/[\s-]/g, "");
+
 export const isValidPolishNip = (value: string): boolean => {
-  const normalized = value.replace(/[\s-]/g, "");
+  const normalized = normalizePolishNip(value);
   if (!/^\d{10}$/.test(normalized)) return false;
 
   const checksum = nipWeights.reduce(

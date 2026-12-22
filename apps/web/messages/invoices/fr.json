@@ -10,6 +10,7 @@
     "buyer": "Client",
     "contact": "Contact",
     "companyNumber": "SIREN / BCE",
+    "nipNumber": "Numéro NIP",
     "siret": "SIRET",
     "vatNumber": "N° TVA",
     "rcs": "RCS",

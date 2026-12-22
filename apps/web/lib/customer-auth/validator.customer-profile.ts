@@ -1,4 +1,4 @@
-import { isPlausibleVatNumber, isValidCompanyNumber } from "@louez/validations";
+import { isValidPolishNip } from "@louez/validations";
 import { z } from "zod";
 import { isValidPhoneFormat } from "@/lib/sms/phone";
 
@@ -16,7 +16,6 @@ export const customerProfileSchema = z
     postalCode: z.string().trim().max(20),
     isBusinessCustomer: z.boolean(),
     companyName: z.string().trim().max(255),
-    companyNumber: z.string().trim().max(64),
     vatNumber: z.string().trim().max(64),
   })
   .refine((value) => !value.isBusinessCustomer || value.companyName.length > 0, {
@@ -25,11 +24,9 @@ export const customerProfileSchema = z
 
 export type CustomerProfileInput = z.infer<typeof customerProfileSchema>;
 
-export const createCustomerProfileSchema = (country: string) =>
+export const createCustomerProfileSchema = () =>
   customerProfileSchema.superRefine((value, ctx) => {
     if (!value.isBusinessCustomer) return;
-    if (value.companyNumber && !isValidCompanyNumber(country, value.companyNumber))
-      ctx.addIssue({ code: "custom", path: ["companyNumber"], message: "invalidCompanyNumber" });
-    if (value.vatNumber && !isPlausibleVatNumber(country, value.vatNumber))
-      ctx.addIssue({ code: "custom", path: ["vatNumber"], message: "invalidVatNumber" });
+    if (value.vatNumber && !isValidPolishNip(value.vatNumber))
+      ctx.addIssue({ code: "custom", path: ["vatNumber"], message: "invalidNip" });
   });

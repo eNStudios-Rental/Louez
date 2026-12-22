@@ -108,8 +108,7 @@ export const createReservationCustomerSchema = z.object({
   phone: optionalReservationText(50),
   customerType: z.enum(["individual", "business"]).optional(),
   companyName: optionalReservationText(255),
-  /** SIREN (FR) / BCE (BE). Absent keeps the invoice B2C. */
-  companyNumber: optionalReservationText(64),
+  /** Polish NIP. Absent keeps the customer without a tax identifier. */
   vatNumber: optionalReservationText(64),
   address: optionalReservationText(500),
   city: optionalReservationText(255),

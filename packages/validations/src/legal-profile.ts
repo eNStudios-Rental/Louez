@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { isValidPolishNip } from "./polish-nip";
+
 /** Company-number schemes understood by the PDP network (mirrors the DB enum). */
 export const companyNumberSchemeValues = ["fr_siren", "be_bce"] as const;
 export type CompanyNumberScheme = (typeof companyNumberSchemeValues)[number];
@@ -85,7 +87,7 @@ const buildStoreLegalProfileSchema = (t: TranslateFn) =>
         .trim()
         .min(1, t("required"))
         .max(100, t("maxLength", { max: 100 })),
-      companyNumber: z
+      nipNumber: z
         .string()
         .trim()
         .min(1, t("required"))
@@ -94,10 +96,6 @@ const buildStoreLegalProfileSchema = (t: TranslateFn) =>
         .string()
         .trim()
         .max(20, t("maxLength", { max: 20 })),
-      vatNumber: z
-        .string()
-        .trim()
-        .max(64, t("maxLength", { max: 64 })),
       rcsCity: z
         .string()
         .trim()
@@ -134,19 +132,11 @@ const buildStoreLegalProfileSchema = (t: TranslateFn) =>
       hasVatOnDebits: z.boolean(),
     })
     .superRefine((data, ctx) => {
-      if (data.country === "FR" && digitsOnly(data.companyNumber).length !== SIREN_LENGTH) {
+      if (!isValidPolishNip(data.nipNumber)) {
         ctx.addIssue({
           code: "custom",
-          message: t("invalidFormat"),
-          path: ["companyNumber"],
-        });
-      }
-
-      if (data.country === "BE" && digitsOnly(data.companyNumber).length !== BCE_LENGTH) {
-        ctx.addIssue({
-          code: "custom",
-          message: t("invalidFormat"),
-          path: ["companyNumber"],
+          message: t("invalidNip"),
+          path: ["nipNumber"],
         });
       }
 
