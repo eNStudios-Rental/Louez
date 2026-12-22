@@ -10,6 +10,8 @@ import {
   type ReactNode,
 } from "react";
 
+import { detectDeviceType, type DeviceType } from "@/lib/analytics/device";
+
 /** Storefront pages the funnel distinguishes. */
 export type PageType =
   | "home"
@@ -20,7 +22,6 @@ export type PageType =
   | "confirmation"
   | "account"
   | "rental";
-type DeviceType = "mobile" | "tablet" | "desktop";
 type SalesChannel = "marketplace";
 export type AnalyticsEventType =
   | "product_view"
@@ -72,16 +73,8 @@ const NOOP_ANALYTICS: AnalyticsContextValue = {
   sessionId: null,
 };
 
-const getDeviceType = (): DeviceType => {
-  const userAgent = navigator.userAgent.toLowerCase();
-  if (/(tablet|ipad|playbook|silk)|(android(?!.*mobi))/i.test(userAgent)) {
-    return "tablet";
-  }
-  if (/mobile|android|iphone|ipod|blackberry|opera mini|iemobile/i.test(userAgent)) {
-    return "mobile";
-  }
-  return "desktop";
-};
+const getDeviceType = (): DeviceType =>
+  detectDeviceType(navigator.userAgent, navigator.maxTouchPoints);
 
 /** Per-tab session id, created once and kept in sessionStorage. */
 const getOrCreateSessionId = (): string => {

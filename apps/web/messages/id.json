@@ -3626,11 +3626,35 @@
       "conversionFunnelDescription": "Dari kunjungan hingga pemesanan",
       "topProducts": "Produk populer",
       "topProductsDescription": "Produk yang paling banyak dilihat",
+      "conversionUntracked": "Lebih banyak pemesanan daripada tampilan produk yang dilacak",
       "devices": "Perangkat",
       "devicesDescription": "Perincian berdasarkan jenis perangkat",
       "mobile": "Seluler",
       "tablet": "tablet",
       "desktop": "Desktop",
+      "bot": "Bot",
+      "other": "Lainnya",
+      "deviceDetails": {
+        "browser": "Browser",
+        "os": "Sistem operasi",
+        "browserTypes": {
+          "chrome": "Chrome",
+          "safari": "Safari",
+          "firefox": "Firefox",
+          "edge": "Edge",
+          "opera": "Opera",
+          "other": "Lainnya"
+        },
+        "osTypes": {
+          "ios": "iOS",
+          "android": "Android",
+          "windows": "Windows",
+          "macos": "macOS",
+          "linux": "Linux",
+          "chromeos": "ChromeOS",
+          "other": "Lainnya"
+        }
+      },
       "noData": "Belum ada datanya",
       "noProducts": "Tidak ada produk yang dilihat",
       "funnel": {

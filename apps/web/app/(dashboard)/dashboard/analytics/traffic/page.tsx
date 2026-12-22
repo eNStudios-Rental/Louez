@@ -27,7 +27,7 @@ import { parsePeriod, type Period } from "../period";
 import { STATS_GRID_CLASS_NAME, StatsGridSkeleton } from "../stats-grid";
 import { TopProductsAnalytics } from "../top-products-analytics";
 import { TrendChart } from "../trend-chart";
-import { getRawEventStats, getTopProductsByViews, getTrafficStats, getTrendData } from "./queries";
+import { getDeviceBreakdown, getRawEventStats, getTopProductsByViews, getTrafficStats, getTrendData } from "./queries";
 
 // TODO: Cache Components adoption. Refactor this route so this opt-out can be removed.
 // See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
@@ -113,13 +113,13 @@ async function FunnelSection({ storeId, period }: { storeId: string; period: Per
 }
 
 async function DeviceSection({ storeId, period }: { storeId: string; period: Period }) {
-  let stats = await getTrafficStats(storeId, period);
+  const [initialStats, details] = await Promise.all([
+    getTrafficStats(storeId, period),
+    getDeviceBreakdown(storeId, period),
+  ]);
+  const stats = initialStats.visitors === 0 ? await getRawEventStats(storeId, period) : initialStats;
 
-  if (stats.visitors === 0) {
-    stats = await getRawEventStats(storeId, period);
-  }
-
-  return <DeviceBreakdown data={stats.devices} />;
+  return <DeviceBreakdown data={stats.devices} details={details} />;
 }
 
 async function TopProductsByViewsSection({ storeId, period }: { storeId: string; period: Period }) {

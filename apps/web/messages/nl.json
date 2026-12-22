@@ -3561,11 +3561,35 @@
       "conversionFunnelDescription": "Van bezoek tot bestelling",
       "topProducts": "Populaire producten",
       "topProductsDescription": "Meest bekeken producten",
+      "conversionUntracked": "Meer boekingen dan geregistreerde productweergaven",
       "devices": "Apparaten",
       "devicesDescription": "Uitsplitsing per apparaattype",
       "mobile": "Mobiel",
       "tablet": "Tablet",
       "desktop": "Desktop",
+      "bot": "Bot",
+      "other": "Overig",
+      "deviceDetails": {
+        "browser": "Browser",
+        "os": "Besturingssysteem",
+        "browserTypes": {
+          "chrome": "Chrome",
+          "safari": "Safari",
+          "firefox": "Firefox",
+          "edge": "Edge",
+          "opera": "Opera",
+          "other": "Overig"
+        },
+        "osTypes": {
+          "ios": "iOS",
+          "android": "Android",
+          "windows": "Windows",
+          "macos": "macOS",
+          "linux": "Linux",
+          "chromeos": "ChromeOS",
+          "other": "Overig"
+        }
+      },
       "noData": "Nog geen gegevens",
       "noProducts": "Geen producten bekeken",
       "funnel": {

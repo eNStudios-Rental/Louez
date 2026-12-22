@@ -3561,11 +3561,35 @@
       "conversionFunnelDescription": "Dalla visita all'ordine",
       "topProducts": "Prodotti popolari",
       "topProductsDescription": "Prodotti più visualizzati",
+      "conversionUntracked": "Più prenotazioni che visualizzazioni del prodotto tracciate",
       "devices": "Dispositivi",
       "devicesDescription": "Suddivisione per tipo di dispositivo",
       "mobile": "Mobile",
       "tablet": "Tablet",
       "desktop": "Desktop",
+      "bot": "Bot",
+      "other": "Altro",
+      "deviceDetails": {
+        "browser": "Browser",
+        "os": "Sistema operativo",
+        "browserTypes": {
+          "chrome": "Chrome",
+          "safari": "Safari",
+          "firefox": "Firefox",
+          "edge": "Edge",
+          "opera": "Opera",
+          "other": "Altro"
+        },
+        "osTypes": {
+          "ios": "iOS",
+          "android": "Android",
+          "windows": "Windows",
+          "macos": "macOS",
+          "linux": "Linux",
+          "chromeos": "ChromeOS",
+          "other": "Altro"
+        }
+      },
       "noData": "Ancora nessun dato",
       "noProducts": "Nessun prodotto visualizzato",
       "funnel": {

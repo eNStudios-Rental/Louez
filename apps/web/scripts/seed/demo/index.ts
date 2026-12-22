@@ -2651,6 +2651,40 @@ async function main(): Promise<void> {
       null,
       null,
     ];
+
+    const DEVICE_ENVIRONMENTS: Record<
+      "mobile" | "tablet" | "desktop",
+      Array<{
+        item: {
+          os: "ios" | "android" | "windows" | "macos" | "linux" | "chromeos" | "other";
+          browser: "chrome" | "safari" | "firefox" | "edge" | "opera" | "other";
+        };
+        weight: number;
+      }>
+    > = {
+      mobile: [
+        { item: { os: "android", browser: "chrome" }, weight: 50 },
+        { item: { os: "ios", browser: "safari" }, weight: 40 },
+        { item: { os: "android", browser: "firefox" }, weight: 5 },
+        { item: { os: "ios", browser: "chrome" }, weight: 3 },
+        { item: { os: "other", browser: "other" }, weight: 2 },
+      ],
+      tablet: [
+        { item: { os: "ios", browser: "safari" }, weight: 55 },
+        { item: { os: "android", browser: "chrome" }, weight: 40 },
+        { item: { os: "other", browser: "other" }, weight: 5 },
+      ],
+      desktop: [
+        { item: { os: "windows", browser: "chrome" }, weight: 45 },
+        { item: { os: "windows", browser: "edge" }, weight: 15 },
+        { item: { os: "macos", browser: "safari" }, weight: 15 },
+        { item: { os: "macos", browser: "chrome" }, weight: 10 },
+        { item: { os: "windows", browser: "firefox" }, weight: 6 },
+        { item: { os: "linux", browser: "firefox" }, weight: 4 },
+        { item: { os: "linux", browser: "chrome" }, weight: 3 },
+        { item: { os: "chromeos", browser: "chrome" }, weight: 2 },
+      ],
+    };
     const analyticsStart = startOfDay(addDays(now, -Math.min(options.months * 30, 400)));
     const pageViewWindowStart = startOfDay(addDays(now, -120));
     const activeProducts = [...resolved.values()].filter(
@@ -2671,6 +2705,8 @@ async function main(): Promise<void> {
 
       const mobile = Math.round(uniqueVisitors * 0.61);
       const tablet = Math.round(uniqueVisitors * 0.08);
+      const bot = Math.round(uniqueVisitors * 0.02);
+      const other = Math.round(uniqueVisitors * 0.01);
 
       dailyStatsRows.push({
         id: id(),
@@ -2690,7 +2726,9 @@ async function main(): Promise<void> {
         ),
         mobileVisitors: mobile,
         tabletVisitors: tablet,
-        desktopVisitors: Math.max(0, uniqueVisitors - mobile - tablet),
+        desktopVisitors: Math.max(0, uniqueVisitors - mobile - tablet - bot - other),
+        botVisitors: bot,
+        otherVisitors: other,
         createdAt: startOfDay(cursor),
         updatedAt: startOfDay(cursor),
       });
@@ -2726,6 +2764,7 @@ async function main(): Promise<void> {
           { item: "desktop" as const, weight: 31 },
           { item: "tablet" as const, weight: 8 },
         ]);
+        const { os, browser } = pickWeighted(DEVICE_ENVIRONMENTS[device]);
         const referrer = pick(REFERRERS);
         const visitAt = addMinutes(startOfDay(cursor), randomInt(8 * 60, 22 * 60));
 
@@ -2738,6 +2777,8 @@ async function main(): Promise<void> {
           categoryId: null,
           referrer,
           device,
+          os,
+          browser,
           createdAt: visitAt,
         });
 
@@ -2751,6 +2792,8 @@ async function main(): Promise<void> {
             categoryId: pick([...categoryIdByName.values()]),
             referrer,
             device,
+            os,
+            browser,
             createdAt: addMinutes(visitAt, randomInt(1, 4)),
           });
         }
@@ -2769,15 +2812,8 @@ async function main(): Promise<void> {
             categoryId: product.categoryId,
             referrer,
             device,
-            createdAt: viewedAt,
-          });
-          eventRows.push({
-            id: id(),
-            storeId,
-            sessionId,
-            customerId: null,
-            eventType: "product_view",
-            metadata: { productId: product.id, name: product.spec.name },
+            os,
+            browser,
             createdAt: viewedAt,
           });
 

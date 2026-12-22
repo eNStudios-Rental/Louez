@@ -37,7 +37,9 @@ export interface GeneratedPageView {
   productId: string | null;
   categoryId: string | null;
   referrer: string | null;
-  device: "mobile" | "tablet" | "desktop";
+  device: "mobile" | "tablet" | "desktop" | "bot" | "other";
+  os: "ios" | "android" | "windows" | "macos" | "linux" | "chromeos" | "other";
+  browser: "chrome" | "safari" | "firefox" | "edge" | "opera" | "other";
   createdAt: Date;
 }
 
@@ -82,6 +84,8 @@ export interface GeneratedDailyStats {
   mobileVisitors: number;
   tabletVisitors: number;
   desktopVisitors: number;
+  botVisitors: number;
+  otherVisitors: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -120,6 +124,43 @@ const REFERRERS = [
   null,
 ];
 
+type GeneratedDevice = GeneratedPageView["device"];
+type GeneratedOs = GeneratedPageView["os"];
+type GeneratedBrowser = GeneratedPageView["browser"];
+
+const DEVICE_ENVIRONMENT: Record<
+  GeneratedDevice,
+  Array<{
+    item: { os: GeneratedOs; browser: GeneratedBrowser };
+    weight: number;
+  }>
+> = {
+  mobile: [
+    { item: { os: "android", browser: "chrome" }, weight: 50 },
+    { item: { os: "ios", browser: "safari" }, weight: 40 },
+    { item: { os: "android", browser: "firefox" }, weight: 5 },
+    { item: { os: "ios", browser: "chrome" }, weight: 3 },
+    { item: { os: "other", browser: "other" }, weight: 2 },
+  ],
+  tablet: [
+    { item: { os: "ios", browser: "safari" }, weight: 55 },
+    { item: { os: "android", browser: "chrome" }, weight: 40 },
+    { item: { os: "other", browser: "other" }, weight: 5 },
+  ],
+  desktop: [
+    { item: { os: "windows", browser: "chrome" }, weight: 45 },
+    { item: { os: "windows", browser: "edge" }, weight: 15 },
+    { item: { os: "macos", browser: "safari" }, weight: 15 },
+    { item: { os: "macos", browser: "chrome" }, weight: 10 },
+    { item: { os: "windows", browser: "firefox" }, weight: 6 },
+    { item: { os: "linux", browser: "firefox" }, weight: 4 },
+    { item: { os: "linux", browser: "chrome" }, weight: 3 },
+    { item: { os: "chromeos", browser: "chrome" }, weight: 2 },
+  ],
+  bot: [{ item: { os: "other", browser: "other" }, weight: 1 }],
+  other: [{ item: { os: "other", browser: "other" }, weight: 1 }],
+};
+
 /**
  * Generate a user session with multiple page views and events
  */
@@ -138,10 +179,13 @@ function generateSession(
 
   const sessionId = generateSessionId();
   const device = weightedRandom([
-    { item: "mobile" as const, weight: 0.6 },
+    { item: "mobile" as const, weight: 0.55 },
     { item: "desktop" as const, weight: 0.35 },
     { item: "tablet" as const, weight: 0.05 },
+    { item: "bot" as const, weight: 0.03 },
+    { item: "other" as const, weight: 0.02 },
   ]);
+  const { os, browser } = weightedRandom(DEVICE_ENVIRONMENT[device]);
   const referrer = pickRandom(REFERRERS);
 
   // Possibly logged in customer
@@ -162,6 +206,8 @@ function generateSession(
     categoryId: null,
     referrer,
     device,
+    os,
+    browser,
     createdAt: currentTime,
   });
   currentTime = addMinutes(currentTime, randomInt(10, 60));
@@ -177,6 +223,8 @@ function generateSession(
       categoryId: null,
       referrer: null,
       device,
+      os,
+      browser,
       createdAt: currentTime,
     });
     currentTime = addMinutes(currentTime, randomInt(20, 120));
@@ -194,18 +242,11 @@ function generateSession(
         categoryId: viewedProduct.categoryId,
         referrer: null,
         device,
+        os,
+        browser,
         createdAt: currentTime,
       });
 
-      events.push({
-        id: generateId(),
-        storeId,
-        sessionId,
-        customerId,
-        eventType: "product_view",
-        metadata: { productId: viewedProduct.id, productName: viewedProduct.name },
-        createdAt: currentTime,
-      });
       currentTime = addMinutes(currentTime, randomInt(30, 180));
 
       // 35% add to cart
@@ -234,6 +275,8 @@ function generateSession(
           categoryId: null,
           referrer: null,
           device,
+          os,
+          browser,
           createdAt: currentTime,
         });
         currentTime = addMinutes(currentTime, randomInt(5, 30));
@@ -249,6 +292,8 @@ function generateSession(
             categoryId: null,
             referrer: null,
             device,
+            os,
+            browser,
             createdAt: currentTime,
           });
 
@@ -306,6 +351,8 @@ function generateSession(
               categoryId: null,
               referrer: null,
               device,
+              os,
+              browser,
               createdAt: currentTime,
             });
           } else {
@@ -377,6 +424,8 @@ export function generateAnalytics(
     let dayMobile = 0;
     let dayTablet = 0;
     let dayDesktop = 0;
+    let dayBot = 0;
+    let dayOther = 0;
     const uniqueSessions = new Set<string>();
 
     // Conversion rate varies
@@ -408,27 +457,28 @@ export function generateAnalytics(
       const deviceForSession = sessionPageViews[0]?.device;
       if (deviceForSession === "mobile") dayMobile++;
       else if (deviceForSession === "tablet") dayTablet++;
-      else dayDesktop++;
+      else if (deviceForSession === "desktop") dayDesktop++;
+      else if (deviceForSession === "bot") dayBot++;
+      else dayOther++;
+
+      // Count product page views (one row per product page visited).
+      for (const pageView of sessionPageViews) {
+        if (pageView.page !== "product" || !pageView.productId) continue;
+        dayProductViews++;
+
+        const dateKey = dayDate.toISOString().split("T")[0];
+        if (!productStatsMap.has(pageView.productId)) {
+          productStatsMap.set(pageView.productId, new Map());
+        }
+        const productMap = productStatsMap.get(pageView.productId)!;
+        if (!productMap.has(dateKey)) {
+          productMap.set(dateKey, { views: 0, cartAdditions: 0, reservations: 0, revenue: 0 });
+        }
+        productMap.get(dateKey)!.views++;
+      }
 
       // Count events
       for (const event of sessionEvents) {
-        if (event.eventType === "product_view") {
-          dayProductViews++;
-
-          // Update product stats
-          const productId = (event.metadata as { productId?: string })?.productId;
-          if (productId) {
-            const dateKey = dayDate.toISOString().split("T")[0];
-            if (!productStatsMap.has(productId)) {
-              productStatsMap.set(productId, new Map());
-            }
-            const productMap = productStatsMap.get(productId)!;
-            if (!productMap.has(dateKey)) {
-              productMap.set(dateKey, { views: 0, cartAdditions: 0, reservations: 0, revenue: 0 });
-            }
-            productMap.get(dateKey)!.views++;
-          }
-        }
         if (event.eventType === "add_to_cart") {
           dayCartAdditions++;
 
@@ -477,6 +527,8 @@ export function generateAnalytics(
       mobileVisitors: dayMobile,
       tabletVisitors: dayTablet,
       desktopVisitors: dayDesktop,
+      botVisitors: dayBot,
+      otherVisitors: dayOther,
       createdAt: dayDate,
       updatedAt: now,
     });

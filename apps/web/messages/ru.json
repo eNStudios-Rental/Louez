@@ -3626,11 +3626,35 @@
       "conversionFunnelDescription": "От визита до заказа",
       "topProducts": "Популярные продукты",
       "topProductsDescription": "Самые просматриваемые товары",
+      "conversionUntracked": "Бронирований больше, чем отслеживаемых просмотров товара",
       "devices": "Устройства",
       "devicesDescription": "Разбивка по типу устройства",
       "mobile": "мобильный",
       "tablet": "Таблетка",
       "desktop": "Рабочий стол",
+      "bot": "Бот",
+      "other": "Другое",
+      "deviceDetails": {
+        "browser": "Браузер",
+        "os": "ОС",
+        "browserTypes": {
+          "chrome": "Chrome",
+          "safari": "Safari",
+          "firefox": "Firefox",
+          "edge": "Edge",
+          "opera": "Opera",
+          "other": "Другое"
+        },
+        "osTypes": {
+          "ios": "iOS",
+          "android": "Android",
+          "windows": "Windows",
+          "macos": "macOS",
+          "linux": "Linux",
+          "chromeos": "ChromeOS",
+          "other": "Другое"
+        }
+      },
       "noData": "Данных пока нет",
       "noProducts": "Нет просмотренных товаров",
       "funnel": {

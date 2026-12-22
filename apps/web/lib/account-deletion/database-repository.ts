@@ -871,6 +871,9 @@ const purgeOwnedData = async (
         .delete(schema.dailyStats)
         .where(inArray(schema.dailyStats.storeId, storeIds));
       await transaction
+        .delete(schema.dailyDeviceStats)
+        .where(inArray(schema.dailyDeviceStats.storeId, storeIds));
+      await transaction
         .delete(schema.adminDigestLogs)
         .where(inArray(schema.adminDigestLogs.storeId, storeIds));
       await transaction

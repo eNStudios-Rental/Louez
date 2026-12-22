@@ -3626,11 +3626,35 @@
       "conversionFunnelDescription": "从参观到订购",
       "topProducts": "热门产品",
       "topProductsDescription": "浏览次数最多的产品",
+      "conversionUntracked": "预订量超过已追踪的商品浏览量",
       "devices": "设备",
       "devicesDescription": "按设备类型细分",
       "mobile": "手机",
       "tablet": "平板电脑",
       "desktop": "桌面",
+      "bot": "机器人",
+      "other": "其他",
+      "deviceDetails": {
+        "browser": "浏览器",
+        "os": "操作系统",
+        "browserTypes": {
+          "chrome": "Chrome",
+          "safari": "Safari",
+          "firefox": "Firefox",
+          "edge": "Edge",
+          "opera": "Opera",
+          "other": "其他"
+        },
+        "osTypes": {
+          "ios": "iOS",
+          "android": "Android",
+          "windows": "Windows",
+          "macos": "macOS",
+          "linux": "Linux",
+          "chromeos": "ChromeOS",
+          "other": "其他"
+        }
+      },
       "noData": "还没有数据",
       "noProducts": "没有查看任何产品",
       "funnel": {

@@ -3376,7 +3376,32 @@ export const pageType = mysqlEnum("page_type", [
   "rental",
 ]);
 
-export const deviceType = mysqlEnum("device_type", ["mobile", "tablet", "desktop"]);
+export const deviceType = mysqlEnum("device_type", [
+  "mobile",
+  "tablet",
+  "desktop",
+  "bot",
+  "other",
+]);
+
+export const deviceOsType = mysqlEnum("device_os_type", [
+  "ios",
+  "android",
+  "windows",
+  "macos",
+  "linux",
+  "chromeos",
+  "other",
+]);
+
+export const deviceBrowserType = mysqlEnum("device_browser_type", [
+  "chrome",
+  "safari",
+  "firefox",
+  "edge",
+  "opera",
+  "other",
+]);
 
 export const pageViews = mysqlTable(
   "page_views",
@@ -3389,6 +3414,8 @@ export const pageViews = mysqlTable(
     categoryId: varchar("category_id", { length: 21 }), // If filtering by category
     referrer: varchar("referrer", { length: 500 }), // Where the user came from
     device: deviceType.default("desktop"),
+    os: deviceOsType.default("other").notNull(),
+    browser: deviceBrowserType.default("other").notNull(),
     createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
   },
   (table) => ({
@@ -3458,6 +3485,8 @@ export const dailyStats = mysqlTable(
     mobileVisitors: int("mobile_visitors").default(0).notNull(),
     tabletVisitors: int("tablet_visitors").default(0).notNull(),
     desktopVisitors: int("desktop_visitors").default(0).notNull(),
+    botVisitors: int("bot_visitors").default(0).notNull(),
+    otherVisitors: int("other_visitors").default(0).notNull(),
     createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { mode: "date" }).defaultNow().notNull(),
   },
@@ -3466,6 +3495,31 @@ export const dailyStats = mysqlTable(
     storeIdx: index("daily_stats_store_idx").on(table.storeId),
     dateIdx: index("daily_stats_date_idx").on(table.date),
     storeDateIdx: index("daily_stats_store_date_idx").on(table.storeId, table.date),
+  }),
+);
+
+export const dailyDeviceStats = mysqlTable(
+  "daily_device_stats",
+  {
+    id: id(),
+    storeId: varchar("store_id", { length: 21 }).notNull(),
+    date: timestamp("date", { mode: "date" }).notNull(),
+    device: deviceType.notNull(),
+    os: deviceOsType.notNull(),
+    browser: deviceBrowserType.notNull(),
+    visitors: int("visitors").default(0).notNull(),
+    createdAt: timestamp("created_at", { mode: "date" }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { mode: "date" }).defaultNow().notNull(),
+  },
+  (table) => ({
+    uniqueStoreDateDevice: unique("daily_device_stats_unique").on(
+      table.storeId,
+      table.date,
+      table.device,
+      table.os,
+      table.browser,
+    ),
+    storeDateIdx: index("daily_device_stats_store_date_idx").on(table.storeId, table.date),
   }),
 );
 

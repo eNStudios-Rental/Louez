@@ -3626,11 +3626,35 @@
       "conversionFunnelDescription": "방문부터 주문까지",
       "topProducts": "인기상품",
       "topProductsDescription": "가장 많이 본 상품",
+      "conversionUntracked": "추적된 상품 조회수보다 예약이 많습니다",
       "devices": "장치",
       "devicesDescription": "기기 유형별 분석",
       "mobile": "모바일",
       "tablet": "태블릿",
       "desktop": "데스크탑",
+      "bot": "봇",
+      "other": "기타",
+      "deviceDetails": {
+        "browser": "브라우저",
+        "os": "OS",
+        "browserTypes": {
+          "chrome": "Chrome",
+          "safari": "Safari",
+          "firefox": "Firefox",
+          "edge": "Edge",
+          "opera": "Opera",
+          "other": "기타"
+        },
+        "osTypes": {
+          "ios": "iOS",
+          "android": "Android",
+          "windows": "Windows",
+          "macos": "macOS",
+          "linux": "Linux",
+          "chromeos": "ChromeOS",
+          "other": "기타"
+        }
+      },
       "noData": "아직 데이터가 없습니다",
       "noProducts": "본 제품이 없습니다.",
       "funnel": {
