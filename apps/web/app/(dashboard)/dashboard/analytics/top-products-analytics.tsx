@@ -34,8 +34,11 @@ export const TopProductsAnalytics = ({ products }: TopProductsAnalyticsProps) =>
     <div className="space-y-2">
       {products.map((product, index) => {
         const viewsPercentage = (product.views / maxViews) * 100;
-        const conversionRate =
-          product.views > 0 ? ((product.conversions / product.views) * 100).toFixed(1) : "0";
+        const conversionComparable =
+          product.views > 0 && product.conversions <= product.views;
+        const conversionRate = conversionComparable
+          ? ((product.conversions / product.views) * 100).toFixed(1)
+          : null;
 
         return (
           <div key={product.productId} className="relative overflow-hidden rounded-xl border p-3">
@@ -71,8 +74,17 @@ export const TopProductsAnalytics = ({ products }: TopProductsAnalyticsProps) =>
                   <CartSolidIcon className="size-4" />
                   <span className="tabular-nums">{product.cartAdditions.toLocaleString()}</span>
                 </span>
-                <Badge variant="expired" className="tabular-nums">
-                  {conversionRate}%
+                <Badge
+                  variant="expired"
+                  className="tabular-nums"
+                  title={conversionRate === null ? t("conversionUntracked") : undefined}
+                  aria-label={
+                    conversionRate === null
+                      ? t("conversionUntracked")
+                      : `${conversionRate}%`
+                  }
+                >
+                  {conversionRate === null ? "—" : `${conversionRate}%`}
                 </Badge>
               </div>
             </div>

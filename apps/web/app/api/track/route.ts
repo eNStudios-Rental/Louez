@@ -3,7 +3,7 @@ import { db } from "@louez/db";
 import { pageViews, storefrontEvents, stores } from "@louez/db";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { DEVICE_TYPES, detectDeviceType } from "@/lib/analytics/device";
+import { DEVICE_TYPES, detectClient } from "@/lib/analytics/device";
 import { getClientIp } from "@/lib/request";
 
 // Validation schemas
@@ -234,7 +234,10 @@ export async function POST(request: NextRequest) {
       // The request UA is authoritative: bots and tablets are often misreported
       // by the client-side hint, which stays as a fallback when UA is absent.
       const userAgent = request.headers.get("user-agent");
-      const device = userAgent ? detectDeviceType(userAgent) : (data.device ?? "desktop");
+      const detected = userAgent ? detectClient(userAgent) : null;
+      const device = detected?.device ?? data.device ?? "desktop";
+      const os = detected?.os ?? "other";
+      const browser = detected?.browser ?? "other";
 
       // Don't await - fire and forget for performance
       db.insert(pageViews)
@@ -246,6 +249,8 @@ export async function POST(request: NextRequest) {
           categoryId: data.categoryId,
           referrer: data.referrer,
           device,
+          os,
+          browser,
         })
         .catch((err) => console.error("[Analytics] Failed to insert page view:", err));
     } else {

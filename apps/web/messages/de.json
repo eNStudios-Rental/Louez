@@ -3600,6 +3600,7 @@
       "conversionFunnelDescription": "Von Besuch bis Bestellung",
       "topProducts": "Beliebte Produkte",
       "topProductsDescription": "Meistangesehene Produkte",
+      "conversionUntracked": "Mehr Buchungen als erfasste Produktaufrufe",
       "devices": "Geräte",
       "devicesDescription": "Aufschlüsselung nach Gerätetyp",
       "mobile": "Mobil",
@@ -3607,6 +3608,27 @@
       "desktop": "Desktop",
       "bot": "Bot",
       "other": "Sonstige",
+      "deviceDetails": {
+        "browser": "Browser",
+        "os": "Betriebssystem",
+        "browserTypes": {
+          "chrome": "Chrome",
+          "safari": "Safari",
+          "firefox": "Firefox",
+          "edge": "Edge",
+          "opera": "Opera",
+          "other": "Sonstige"
+        },
+        "osTypes": {
+          "ios": "iOS",
+          "android": "Android",
+          "windows": "Windows",
+          "macos": "macOS",
+          "linux": "Linux",
+          "chromeos": "ChromeOS",
+          "other": "Sonstige"
+        }
+      },
       "noData": "Noch keine Daten",
       "noProducts": "Keine Produkte angesehen",
       "funnel": {

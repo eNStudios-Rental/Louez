@@ -3626,6 +3626,7 @@
       "conversionFunnelDescription": "ご来店からご注文まで",
       "topProducts": "人気の商品",
       "topProductsDescription": "最も閲覧されている商品",
+      "conversionUntracked": "記録された商品閲覧数より予約数が多い",
       "devices": "デバイス",
       "devicesDescription": "デバイスタイプ別の内訳",
       "mobile": "モバイル",
@@ -3633,6 +3634,27 @@
       "desktop": "デスクトップ",
       "bot": "ボット",
       "other": "その他",
+      "deviceDetails": {
+        "browser": "ブラウザ",
+        "os": "OS",
+        "browserTypes": {
+          "chrome": "Chrome",
+          "safari": "Safari",
+          "firefox": "Firefox",
+          "edge": "Edge",
+          "opera": "Opera",
+          "other": "その他"
+        },
+        "osTypes": {
+          "ios": "iOS",
+          "android": "Android",
+          "windows": "Windows",
+          "macos": "macOS",
+          "linux": "Linux",
+          "chromeos": "ChromeOS",
+          "other": "その他"
+        }
+      },
       "noData": "まだデータがありません",
       "noProducts": "閲覧された製品はありません",
       "funnel": {

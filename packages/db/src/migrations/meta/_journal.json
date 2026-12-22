@@ -729,6 +729,13 @@
       "when": 1797935419372,
       "tag": "0098_add_bot_other_device_types",
       "breakpoints": true
+    },
+    {
+      "idx": 99,
+      "version": "5",
+      "when": 1797937111165,
+      "tag": "0099_add_device_os_browser_analytics",
+      "breakpoints": true
     }
   ]
 }

@@ -3,6 +3,7 @@ import {
   pageViews,
   storefrontEvents,
   dailyStats,
+  dailyDeviceStats,
   productStats,
   stores,
   reservations,
@@ -92,6 +93,23 @@ export async function aggregateDailyAnalytics() {
       const evStats = eventStats[0];
       const resStats = reservationStats[0];
 
+      const deviceBreakdownStats = await db
+        .select({
+          device: pageViews.device,
+          os: pageViews.os,
+          browser: pageViews.browser,
+          visitors: sql<number>`COUNT(DISTINCT ${pageViews.sessionId})`,
+        })
+        .from(pageViews)
+        .where(
+          and(
+            eq(pageViews.storeId, store.id),
+            gte(pageViews.createdAt, yesterday),
+            lt(pageViews.createdAt, today),
+          ),
+        )
+        .groupBy(pageViews.device, pageViews.os, pageViews.browser);
+
       const checkoutCompletedCount = Number(evStats?.checkoutCompleted) || 0;
       const revenue = parseFloat(resStats?.revenue || "0");
       const avgCartValue = checkoutCompletedCount > 0 ? revenue / checkoutCompletedCount : 0;
@@ -140,6 +158,29 @@ export async function aggregateDailyAnalytics() {
         });
 
       results.dailyStatsCreated++;
+
+      // Rebuild the day's device × OS/browser breakdown snapshot. Deleting
+      // first makes a re-run of the aggregation idempotent when combos vanish.
+      await db.transaction(async (tx) => {
+        await tx
+          .delete(dailyDeviceStats)
+          .where(
+            and(eq(dailyDeviceStats.storeId, store.id), eq(dailyDeviceStats.date, yesterday)),
+          );
+
+        if (deviceBreakdownStats.length > 0) {
+          await tx.insert(dailyDeviceStats).values(
+            deviceBreakdownStats.map((row) => ({
+              storeId: store.id,
+              date: yesterday,
+              device: row.device ?? "other",
+              os: row.os,
+              browser: row.browser,
+              visitors: Number(row.visitors) || 0,
+            })),
+          );
+        }
+      });
 
       // Aggregate product stats
       const productViewStats = await db

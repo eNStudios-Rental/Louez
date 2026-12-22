@@ -1,10 +1,11 @@
 import { eachDayOfInterval, endOfDay, format, startOfDay, subDays } from "date-fns";
 import type { Locale as DateFnsLocale } from "date-fns";
 
-import { and, count, eq, gte, lt, lte, ne, sql } from "drizzle-orm";
+import { and, count, eq, gte, inArray, lt, lte, sql } from "drizzle-orm";
 
 import { db } from "@louez/db";
 import {
+  dailyDeviceStats,
   dailyStats,
   pageViews,
   productStats,
@@ -14,7 +15,18 @@ import {
   storefrontEvents,
 } from "@louez/db";
 
-import type { DeviceStats } from "../device-breakdown";
+import {
+  DEVICE_TYPES,
+  type BrowserType,
+  type DeviceOs,
+  type DeviceType,
+} from "@/lib/analytics/device";
+
+import type {
+  DeviceBreakdownDetails,
+  DeviceBreakdownEntry,
+  DeviceStats,
+} from "../device-breakdown";
 import type { FunnelStep } from "../funnel-chart";
 import { getPeriodConfig, type Period } from "../period";
 import type { TopProductData } from "../top-products-analytics";
@@ -86,6 +98,122 @@ const getRawTrafficStats = async (storeId: string, startDate: Date, endDate: Dat
     otherVisitors: toNumber(pageView?.otherVisitors),
   };
 };
+
+interface DeviceBreakdownRow {
+  device: DeviceType | null;
+  os: DeviceOs;
+  browser: BrowserType;
+  visitors: NumericValue;
+}
+
+const createEmptyDeviceBreakdown = (): DeviceBreakdownDetails => ({
+  mobile: { browser: [], os: [] },
+  tablet: { browser: [], os: [] },
+  desktop: { browser: [], os: [] },
+  bot: { browser: [], os: [] },
+  other: { browser: [], os: [] },
+});
+
+const toSortedDeviceEntries = <K extends string>(
+  counts: Map<K, number> | undefined,
+): DeviceBreakdownEntry<K>[] => {
+  if (!counts) return [];
+  return [...counts.entries()]
+    .map(([key, visitors]) => ({ key, visitors }))
+    .sort((a, b) => b.visitors - a.visitors || a.key.localeCompare(b.key));
+};
+
+const accumulateDeviceBreakdown = (rows: DeviceBreakdownRow[]): DeviceBreakdownDetails => {
+  const osCounts = new Map<DeviceType, Map<DeviceOs, number>>();
+  const browserCounts = new Map<DeviceType, Map<BrowserType, number>>();
+
+  for (const row of rows) {
+    const visitors = toNumber(row.visitors);
+    if (visitors <= 0) continue;
+    const device = row.device ?? "other";
+
+    const osByDevice = osCounts.get(device) ?? new Map<DeviceOs, number>();
+    osByDevice.set(row.os, (osByDevice.get(row.os) ?? 0) + visitors);
+    osCounts.set(device, osByDevice);
+
+    const browserByDevice = browserCounts.get(device) ?? new Map<BrowserType, number>();
+    browserByDevice.set(row.browser, (browserByDevice.get(row.browser) ?? 0) + visitors);
+    browserCounts.set(device, browserByDevice);
+  }
+
+  const details = createEmptyDeviceBreakdown();
+  for (const device of DEVICE_TYPES) {
+    details[device] = {
+      os: toSortedDeviceEntries(osCounts.get(device)),
+      browser: toSortedDeviceEntries(browserCounts.get(device)),
+    };
+  }
+  return details;
+};
+
+const getRawDeviceBreakdown = async (storeId: string, startDate: Date, endDate: Date) =>
+  db
+    .select({
+      device: pageViews.device,
+      os: pageViews.os,
+      browser: pageViews.browser,
+      visitors: sql<number>`COUNT(DISTINCT ${pageViews.sessionId})`,
+    })
+    .from(pageViews)
+    .where(
+      and(
+        eq(pageViews.storeId, storeId),
+        gte(pageViews.createdAt, startDate),
+        lte(pageViews.createdAt, endDate),
+      ),
+    )
+    .groupBy(pageViews.device, pageViews.os, pageViews.browser);
+
+/**
+ * Per-device OS and browser split: completed days come from the daily rollup,
+ * today from raw page views. When no rollup exists yet (fresh install or seed),
+ * the whole period is read from raw page views.
+ */
+export async function getDeviceBreakdown(
+  storeId: string,
+  period: Period,
+): Promise<DeviceBreakdownDetails> {
+  const now = new Date();
+  const { startDate, endDate } = getPeriodBounds(period, now);
+  const todayStart = startOfDay(now);
+  const completedDaysEnd = endOfDay(subDays(now, 1));
+
+  try {
+    const [aggregatedRows, todayRows] = await Promise.all([
+      db
+        .select({
+          device: dailyDeviceStats.device,
+          os: dailyDeviceStats.os,
+          browser: dailyDeviceStats.browser,
+          visitors: sql<number>`COALESCE(SUM(${dailyDeviceStats.visitors}), 0)`,
+        })
+        .from(dailyDeviceStats)
+        .where(
+          and(
+            eq(dailyDeviceStats.storeId, storeId),
+            gte(dailyDeviceStats.date, startDate),
+            lte(dailyDeviceStats.date, completedDaysEnd),
+          ),
+        )
+        .groupBy(dailyDeviceStats.device, dailyDeviceStats.os, dailyDeviceStats.browser),
+      getRawDeviceBreakdown(storeId, todayStart, endDate),
+    ]);
+
+    if (aggregatedRows.length === 0) {
+      return accumulateDeviceBreakdown(await getRawDeviceBreakdown(storeId, startDate, endDate));
+    }
+
+    return accumulateDeviceBreakdown([...aggregatedRows, ...todayRows]);
+  } catch (error) {
+    console.error("[Analytics] Error fetching device breakdown:", error);
+    return createEmptyDeviceBreakdown();
+  }
+}
 
 /**
  * Recent product views are rebuilt from both raw sources so modal opens and
@@ -448,7 +576,12 @@ export async function getTopProductsByViews(
           .where(
             and(
               eq(reservations.storeId, storeId),
-              ne(reservations.status, "cancelled"),
+              // Only storefront online bookings are attributable to product views;
+              // manual, phone and marketplace reservations have no tracked view.
+              eq(reservations.source, "online"),
+              // Only real booking states count as a conversion; quotes, declines,
+              // rejections and cancellations are not reservations.
+              inArray(reservations.status, ["pending", "confirmed", "ongoing", "completed"]),
               gte(reservations.createdAt, startDate),
               lte(reservations.createdAt, endDate),
             ),
